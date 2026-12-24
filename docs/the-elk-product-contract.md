@@ -29,7 +29,8 @@ product from any of those manufacturers.
 - Monophonic Bass/Perc section, normally assigned below a configurable split
   point.
 - The first Bass/Perc pass uses a fixed F3 split (MIDI 53), lowest-note
-  priority, retrigger on priority changes, and K2 level control.
+  priority, retrigger on priority changes, and K2 level control. Notes below
+  the split add Bass/Perc without removing the corresponding string voice.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
   the centered blend to Shimmer emphasis while preserving total bank level.
 - K4 initially controls the Elkorus-inspired stereo Ensemble wet mix. The

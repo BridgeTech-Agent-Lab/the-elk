@@ -86,7 +86,8 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
                                   event->velocity);
         else
             fm_mono_voice_note_off(&bass_voice, event->note);
-    } else if (event->on) {
+    }
+    if (event->on) {
         fm_string_engine_note_on(&string_engine, event->note,
                                  event->velocity);
     } else {
