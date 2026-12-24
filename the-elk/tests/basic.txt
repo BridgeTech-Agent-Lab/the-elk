@@ -18,7 +18,9 @@ press EDIT
 # host's 16 ms UI cadence.
 wait 1600
 expect credits_page 1
+expect credits_home_led 1
 release EDIT
 tap HOME
 wait 10
 expect credits_page 0
+expect credits_home_led 0

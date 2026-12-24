@@ -7,11 +7,13 @@
 #include "framework/display.h"
 #include "framework/gesture.h"
 #include "framework/instrument.c"
+#include "framework/led.h"
 #include "framework/touch.h"
 
 static int product_note = -1;
 static FmDisplayState starter_display;
 static FmGestureRouter starter_gestures;
+static FmLedFrame starter_leds;
 static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
@@ -53,11 +55,30 @@ static void starter_draw(void)
     cv_blit(0, 0);
 }
 
+static void starter_update_lights(void)
+{
+    const uint32_t all_buttons = (1u << NB) - 1u;
+    const uint32_t all_keys = (1u << NKEYS) - 1u;
+    uint32_t bright_buttons = 0u;
+
+    if (starter_credits)
+        bright_buttons |= (1u << B_EDIT) | (1u << B_HOME);
+    else if (starter_dev)
+        bright_buttons |= 1u << B_EDIT;
+    fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
+                   0u, 0u, 1);
+    plat_lights(starter_leds.bright_buttons, starter_leds.bright_keys,
+                starter_leds.dim_buttons, starter_leds.dim_keys,
+                starter_leds.enabled);
+    plat_lights_mid(starter_leds.mid_buttons, starter_leds.mid_keys);
+}
+
 void app_init(void)
 {
     product_note = -1;
     starter_display = (FmDisplayState){0};
     starter_gestures = (FmGestureRouter){0};
+    starter_leds = (FmLedFrame){0};
     starter_boot_sampled = 0u;
     starter_dev = 0u;
     starter_credits = 0u;
@@ -119,6 +140,7 @@ void app_frame(void)
     } else if (events.long_press & (1u << B_EDIT)) {
         starter_credits = 1u;
     }
+    starter_update_lights();
     starter_draw();
 }
 
@@ -146,6 +168,10 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "credits_page")) {
         *got = starter_credits;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "credits_home_led")) {
+        *got = (starter_leds.bright_buttons & (1u << B_HOME)) != 0u;
         return 1;
     }
     if (!__builtin_strcmp(what, "splash_contract")) {
