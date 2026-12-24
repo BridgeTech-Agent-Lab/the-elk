@@ -1,0 +1,72 @@
+# The Elk product contract
+
+This is the initial product contract for The Elk. The first native candidate
+contains safe silence only; the audio and interface sections below describe
+the approved direction for subsequent work.
+
+## Product identity
+
+The Elk is a focused cinematic string machine for the M-VAVE FM-1. It draws
+from the shared character of the Roland VP-330, Solina String Ensemble, Logan
+String Melody, Freeman String Symphonizer, and the Waldorf Streichfett's
+immediate interface philosophy.
+
+It is a clean-room behavioral instrument, not a circuit clone or an official
+product from any of those manufacturers.
+
+## Initial voice contract
+
+- String section: divide-down-inspired polyphonic string voice.
+- Initial simultaneous string-note target: 49 notes.
+- Expansion target: 61 notes only if target CPU, RAM, and audio-stability
+  measurements pass.
+- Three master oscillator banks per string note, with shared pitch generation
+  where practical and per-note keying/gating.
+- Monophonic Bass/Perc section, normally assigned below a configurable split
+  point.
+- Explicit Bass/Perc note-priority and retrigger behavior.
+- Stereo output through the signature ensemble effect.
+- Safe default output level and no uncontrolled gain at boot.
+
+The supported MIDI note range and the number of simultaneously sounding notes
+are separate contracts. The FM-1's 27 physical keys do not limit external MIDI
+to the same range.
+
+## Signature effect
+
+The first product should use one signature stereo Ensemble effect rather than a
+generic FX menu. The intended model is Synthoma's Elkorus family:
+
+- three short modulated delay lines;
+- two sine LFOs with separate slow and fast roles;
+- summed and de-phased modulation;
+- line phase relationships suitable for 120-degree and 180-degree behavior;
+- controlled line levels, tone/EQ, and stereo placement;
+- bounded dry/wet mixing and safe output gain.
+
+The reusable Library may also receive standalone Phaser, Flanger, and Chorus
+effects. Those modules are fallback, test, and reuse assets; The Elk does not
+need to expose all of them in its first product interface if the Elkorus-style
+Ensemble succeeds.
+
+## Interface direction
+
+The player-facing interface should be immediate and Streichfett-inspired:
+
+- Strings section with registration, tone, attack, release, and Ensemble;
+- Bass/Perc section with mode, level, envelope, and split;
+- stereo balance and master output behavior that remain safe and obvious;
+- DEV pages for deeper oscillator-bank and Ensemble calibration;
+- presets later, after the voice and Ensemble behavior are stable.
+
+## Validation gates
+
+Before a public release, host and hardware evidence must cover:
+
+1. held-note count at the selected 49- or 61-note target;
+2. note-on/off, retrigger, split, and Bass/Perc priority behavior;
+3. three-bank tuning, phase, and detune behavior;
+4. stereo Ensemble movement and mono compatibility;
+5. CPU deadline, RAM, output level, and clipping behavior;
+6. USB/headphone recording at safe physical volume; and
+7. mirror captures for every player-facing page.

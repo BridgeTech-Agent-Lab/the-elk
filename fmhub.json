@@ -1,0 +1,9 @@
+{
+  "what": "A focused cinematic string machine with lush polyphonic strings, a monophonic Bass/Perc section, and a signature stereo ensemble sound inspired by 1970s instruments.",
+  "displayname": "The Elk",
+  "author": "Haze Anderson",
+  "kinds": ["synth"],
+  "color": "#45B8C8",
+  "sounds": "none",
+  "verify": "hub-00000000"
+}
