@@ -22,6 +22,8 @@ static FmInputPump starter_input;
 static FmNoteTracker starter_notes;
 static FmStringEngine string_engine;
 static FmMainOutput main_output;
+static int32_t starter_output_peak;
+static uint8_t starter_output_clip;
 static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
@@ -140,6 +142,8 @@ void app_init(void)
     fm_note_tracker_init(&starter_notes);
     fm_string_engine_init(&string_engine);
     fm_main_output_init(&main_output);
+    starter_output_peak = 0;
+    starter_output_clip = 0u;
     {
         const FmInputCallbacks callbacks = {
             starter_input_note, starter_input_cc,
@@ -157,8 +161,16 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     starter_drain_midi();
     fm_string_engine_render(&string_engine, lr, n, master_q12);
-    for (uint32_t index = 0; index < 2u * n; ++index)
+    for (uint32_t index = 0; index < 2u * n; ++index) {
         lr[index] = fm_main_output_apply(&main_output, lr[index]);
+        if (lr[index] > 8388607 || lr[index] < -8388608)
+            starter_output_clip = 1u;
+        {
+            int32_t magnitude = lr[index] < 0 ? -lr[index] : lr[index];
+            if (magnitude > starter_output_peak)
+                starter_output_peak = magnitude;
+        }
+    }
 }
 
 void app_panic(void)
@@ -251,11 +263,11 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "string_output_peak")) {
-        *got = string_engine.output_peak;
+        *got = starter_output_peak;
         return 1;
     }
     if (!__builtin_strcmp(what, "string_output_clip")) {
-        *got = string_engine.output_clip;
+        *got = starter_output_clip;
         return 1;
     }
     if (!__builtin_strcmp(what, "splash_contract")) {

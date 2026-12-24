@@ -20,7 +20,7 @@ int main(void)
     fm_string_engine_note_on(&engine, 60u, 127u);
     CHECK(fm_string_engine_active_voices(&engine) == 1u);
     fm_string_engine_render(&engine, block, 512u, 4096u);
-    CHECK(engine.output_peak > 0);
+    CHECK(engine.output_peak > 1000000);
     CHECK(engine.output_clip == 0u);
 
     for (uint8_t note = 36u; note < 85u; ++note)

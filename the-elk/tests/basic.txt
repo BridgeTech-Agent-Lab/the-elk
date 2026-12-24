@@ -30,7 +30,7 @@ key w0 down
 wait 100
 expect string_held 1
 expect string_active_voices 1
-expect string_output_peak >0
+expect string_output_peak >100000
 expect string_output_clip 0
 key w0 up
 wait 500

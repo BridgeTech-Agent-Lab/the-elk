@@ -48,8 +48,8 @@ static void voice_start(FmStringVoice *voice, uint8_t note,
     voice->envelope = 0u;
     voice->age = age;
     voice->phase[0] = 0u;
-    voice->phase[1] = 0x15555555u;
-    voice->phase[2] = 0x2AAAAAAAu;
+    voice->phase[1] = 0x08000000u;
+    voice->phase[2] = 0xF8000000u;
     for (uint32_t bank = 0; bank < FM_STRING_BANK_COUNT; ++bank)
         voice->increment[bank] = detuned_increment(increment, (int)bank);
 }
@@ -160,7 +160,10 @@ void fm_string_engine_render(FmStringEngine *engine, int32_t *lr,
         if (active)
             sum /= (int32_t)active;
         sum = (sum * 3) / 4;
-        sum = (sum * (int32_t)master_q12) >> 12;
+        /* Oscillator samples are Q0.16; FM-1 audio buffers use the signed
+         * 24-bit working range. Promote before MAIN attenuation. */
+        sum <<= 8;
+        sum = (int32_t)(((int64_t)sum * master_q12) >> 12);
         if (sum > 8388607) {
             sum = 8388607;
             engine->output_clip = 1u;
