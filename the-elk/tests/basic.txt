@@ -49,3 +49,21 @@ key w1 up
 key w2 up
 key w3 up
 key w4 up
+wait 500
+
+# MIDI must reach the same polyphonic engine from both supported input routes.
+midi USB 90 3C 7F
+wait 100
+expect string_held 1
+expect string_active_voices 1
+midi USB 80 3C 00
+wait 500
+expect string_held 0
+
+midi TRS 90 40 7F
+wait 100
+expect string_held 1
+expect string_active_voices 1
+midi TRS 80 40 00
+wait 500
+expect string_held 0
