@@ -10,15 +10,16 @@
     } \
 } while (0)
 
-static uint64_t block_rms_squared(const int32_t *block, uint32_t frames)
+static uint64_t block_rms_squared_1024(const int32_t *block)
 {
     uint64_t sum = 0u;
 
-    for (uint32_t frame = 0; frame < frames; ++frame) {
+    for (uint32_t frame = 0; frame < 1024u; ++frame) {
         int32_t sample = block[2u * frame] >> 8;
         sum += (uint64_t)((int64_t)sample * sample);
     }
-    return sum / frames;
+    /* The fixed 1024-frame window makes division an exact bounded shift. */
+    return sum >> 10;
 }
 
 int main(void)
@@ -65,8 +66,8 @@ int main(void)
         fm_string_engine_render(&engine, block, 512u, 4096u);
         fm_string_engine_render(&engine, chord_block, 1024u, 4096u);
 
-        single_rms_squared = block_rms_squared(single_block, 1024u);
-        chord_rms_squared = block_rms_squared(chord_block, 1024u);
+        single_rms_squared = block_rms_squared_1024(single_block);
+        chord_rms_squared = block_rms_squared_1024(chord_block);
         CHECK(chord_rms_squared * 2u >= single_rms_squared);
     }
 
