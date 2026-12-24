@@ -96,3 +96,20 @@ fixed-mix recordings are clean after wet/dry smoothing, interpolation
 hardening, and wet-path headroom normalization. The next gates are formal
 resource measurement, broader fixed-note and sweep captures, player-facing
 calibration, and a release decision.
+
+## Kordbot companion direction
+
+The Elk is a strong candidate for an Isla Instruments Kordbot controller, but
+this is a future design direction rather than a current interface contract.
+The proposed model is:
+
+- PRESETS and K4 address a matrix/Etch-a-Sketch-style selector for 32 chord
+  types, including major, mMaj7, and three-tone-plus-ninth families;
+- a stacking polyphonic arpeggiator holds each chord note until the chord is
+  formed, with SPREAD determining how many notes are emitted; and
+- after chord selection, one keybed press triggers the selected chord at the
+  chosen SPREAD and optionally starts the chord arpeggiator.
+
+Before implementation, validate Kordbot MIDI behavior, chord vocabulary,
+selection ergonomics, note ownership, and whether this should replace the
+current Elk arpeggiator or coexist as a separate mode.
