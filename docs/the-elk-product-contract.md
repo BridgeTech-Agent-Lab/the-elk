@@ -32,6 +32,9 @@ product from any of those manufacturers.
   priority, retrigger on priority changes, and K2 level control.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
   the centered blend to Shimmer emphasis while preserving total bank level.
+- K4 initially controls the Elkorus-inspired stereo Ensemble wet mix. The
+  first pass uses three short modulated delay lines and two fixed-rate,
+  de-phased LFOs; deeper effect controls remain DEV-only work.
 - Explicit Bass/Perc note-priority and retrigger behavior.
 - Stereo output through the signature ensemble effect.
 - Safe default output level and no uncontrolled gain at boot.

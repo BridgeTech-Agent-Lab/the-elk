@@ -10,6 +10,7 @@
 #include "framework/instrument.c"
 #include "framework/input.h"
 #include "framework/led.h"
+#include "framework/elkorus.c"
 #include "framework/mono_voice.c"
 #include "framework/note.h"
 #include "framework/output.h"
@@ -24,6 +25,7 @@ static FmInputPump starter_input;
 static FmNoteTracker starter_notes;
 static FmStringEngine string_engine;
 static FmMonoVoice bass_voice;
+static FmElkorus ensemble;
 static FmMainOutput main_output;
 static int32_t starter_output_peak;
 static uint8_t starter_output_clip;
@@ -96,6 +98,7 @@ static void starter_input_panic(void *context)
     (void)context;
     fm_string_engine_panic(&string_engine);
     fm_mono_voice_panic(&bass_voice);
+    fm_elkorus_init(&ensemble);
 }
 
 static void starter_input_cc(void *context, const FmMidiMessage *message)
@@ -225,6 +228,7 @@ void app_init(void)
     fm_note_tracker_init(&starter_notes);
     fm_string_engine_init(&string_engine);
     fm_mono_voice_init(&bass_voice);
+    fm_elkorus_init(&ensemble);
     fm_main_output_init(&main_output);
     starter_output_peak = 0;
     starter_output_clip = 0u;
@@ -260,6 +264,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             / 127u;
         fm_mono_voice_render(&bass_voice, lr, n, bass_master);
     }
+    fm_elkorus_process(&ensemble, lr, n, starter_controls[3]);
     for (uint32_t index = 0; index < 2u * n; ++index) {
         lr[index] = fm_main_output_apply(&main_output, lr[index]);
         if (lr[index] > 8388607 || lr[index] < -8388608)
