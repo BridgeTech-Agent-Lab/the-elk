@@ -14,7 +14,9 @@ tap HOME
 wait 10
 expect dev_ui 0
 press EDIT
-wait 100
+# Foundation's 90-frame long-press threshold is about 1.44 seconds at the
+# host's 16 ms UI cadence.
+wait 1600
 expect credits_page 1
 release EDIT
 tap HOME
