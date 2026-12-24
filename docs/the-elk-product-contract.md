@@ -28,7 +28,7 @@ product from any of those manufacturers.
   internal voice roles until the player-facing registrations are designed.
 - Monophonic Bass/Perc section, normally assigned below a configurable split
   point.
-- The first Bass/Perc pass uses a fixed F3 split (MIDI 53), lowest-note
+- The first Bass/Perc pass uses a fixed C2 split (MIDI 36), lowest-note
   priority, retrigger on priority changes, and K2 level control. Notes below
   the split add Bass/Perc without removing the corresponding string voice.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through

@@ -40,7 +40,7 @@ static FmEncoderAcceleration starter_encoder_acceleration[NE];
 enum {
     THE_ELK_OCTAVE_MIN = -4,
     THE_ELK_OCTAVE_MAX = 4,
-    THE_ELK_BASS_SPLIT = 53
+    THE_ELK_BASS_SPLIT = 36
 };
 
 static int starter_key_to_note(void *context, uint8_t key)

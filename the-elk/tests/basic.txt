@@ -136,23 +136,24 @@ midi TRS 80 40 00
 wait 500
 expect string_held 0
 
-# Notes below F3 are routed to the monophonic Bass/Perc voice.
-midi USB 90 30 7F
+# Notes below C2 are routed to the monophonic Bass/Perc voice while also
+# sounding the corresponding string voice.
+midi USB 90 1E 7F
 wait 100
 expect bass_active 1
-expect bass_note 48
+expect bass_note 30
 expect string_held 1
 expect string_active_voices 1
-midi USB 90 2C 7F
+midi USB 90 1C 7F
 wait 100
-expect bass_note 44
+expect bass_note 28
 expect string_held 2
 expect string_active_voices 2
-midi USB 80 2C 00
+midi USB 80 1C 00
 wait 100
-expect bass_note 48
+expect bass_note 30
 expect string_held 1
-midi USB 80 30 00
+midi USB 80 1E 00
 wait 500
 expect bass_active 0
 expect string_held 0
