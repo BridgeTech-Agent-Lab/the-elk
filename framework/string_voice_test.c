@@ -10,6 +10,17 @@
     } \
 } while (0)
 
+static uint64_t block_rms_squared(const int32_t *block, uint32_t frames)
+{
+    uint64_t sum = 0u;
+
+    for (uint32_t frame = 0; frame < frames; ++frame) {
+        int32_t sample = block[2u * frame] >> 8;
+        sum += (uint64_t)((int64_t)sample * sample);
+    }
+    return sum / frames;
+}
+
 int main(void)
 {
     FmStringEngine engine;
@@ -28,9 +39,37 @@ int main(void)
     CHECK(fm_string_engine_active_voices(&engine) == FM_STRING_VOICE_COUNT);
     fm_string_engine_render(&engine, block, 512u, 4096u);
     CHECK(fm_string_engine_active_voices(&engine) == FM_STRING_VOICE_COUNT);
+    CHECK(engine.output_clip == 0u);
     fm_string_engine_note_off(&engine, 60u);
     fm_string_engine_render(&engine, block, 512u, 4096u);
     CHECK(fm_string_engine_active_voices(&engine) == FM_STRING_VOICE_COUNT - 1u);
+
+    /* A four-note chord should retain useful energy instead of falling to
+     * one quarter of a single note merely because four voices are active. */
+    {
+        int32_t single_block[2u * 1024u] = {0};
+        int32_t chord_block[2u * 1024u] = {0};
+        uint64_t single_rms_squared;
+        uint64_t chord_rms_squared;
+
+        fm_string_engine_init(&engine);
+        fm_string_engine_note_on(&engine, 60u, 127u);
+        fm_string_engine_render(&engine, block, 512u, 4096u);
+        fm_string_engine_render(&engine, single_block, 1024u, 4096u);
+
+        fm_string_engine_init(&engine);
+        fm_string_engine_note_on(&engine, 60u, 127u);
+        fm_string_engine_note_on(&engine, 64u, 127u);
+        fm_string_engine_note_on(&engine, 67u, 127u);
+        fm_string_engine_note_on(&engine, 71u, 127u);
+        fm_string_engine_render(&engine, block, 512u, 4096u);
+        fm_string_engine_render(&engine, chord_block, 1024u, 4096u);
+
+        single_rms_squared = block_rms_squared(single_block, 1024u);
+        chord_rms_squared = block_rms_squared(chord_block, 1024u);
+        CHECK(chord_rms_squared * 2u >= single_rms_squared);
+    }
+
     fm_string_engine_panic(&engine);
     CHECK(fm_string_engine_active_voices(&engine) == 0u);
     return 0;
