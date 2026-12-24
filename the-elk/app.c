@@ -5,6 +5,7 @@
 #include "identity.h"
 #include "version.h"
 #include "framework/display.h"
+#include "framework/encoder.h"
 #include "framework/gesture.h"
 #include "framework/instrument.c"
 #include "framework/input.h"
@@ -28,6 +29,8 @@ static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
 static int8_t starter_octave;
+static uint8_t starter_controls[4] = {127u, 0u, 64u, 0u};
+static FmEncoderAcceleration starter_encoder_acceleration[NE];
 
 enum {
     THE_ELK_OCTAVE_MIN = -4,
@@ -45,6 +48,23 @@ static int starter_key_to_note(void *context, uint8_t key)
     if (note > 127)
         note = 127;
     return note;
+}
+
+static void starter_int_text(int32_t value, char *out)
+{
+    char digits[12];
+    int count = 0;
+    uint32_t magnitude = (uint32_t)(value < 0 ? -value : value);
+
+    do {
+        digits[count++] = (char)('0' + magnitude % 10u);
+        magnitude /= 10u;
+    } while (magnitude && count < (int)sizeof digits);
+    if (value < 0)
+        *out++ = '-';
+    while (count)
+        *out++ = digits[--count];
+    *out = 0;
 }
 
 static void starter_input_note(void *context, const FmInputNoteEvent *event)
@@ -91,11 +111,34 @@ static void starter_drain_midi(void)
                                                 : FM_MIDI_SOURCE_UNKNOWN);
 }
 
+static void starter_drain_encoders(void)
+{
+    for (int role = EN_SELECT; role <= EN_K4; ++role) {
+        int32_t delta = fm_encoder_accelerated_delta(
+            &starter_encoder_acceleration[role], plat_enc(role));
+        if (role >= EN_K1 && role <= EN_K4 &&
+            !starter_dev && !starter_credits && delta) {
+            uint32_t control = (uint32_t)(role - EN_K1);
+            int32_t value = (int32_t)starter_controls[control] + delta;
+            if (value < 0)
+                value = 0;
+            if (value > 127)
+                value = 127;
+            starter_controls[control] = (uint8_t)value;
+        }
+    }
+}
+
 static void starter_draw(void)
 {
+    char value[12];
     uint32_t signature = 2166136261u;
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_credits);
+    signature = fm_display_signature_mix(signature, starter_octave);
+    for (uint32_t control = 0; control < 4u; ++control)
+        signature = fm_display_signature_mix(signature,
+                                             starter_controls[control]);
     if (!fm_display_should_redraw(&starter_display, signature))
         return;
 
@@ -121,8 +164,20 @@ static void starter_draw(void)
         cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
     } else {
         cv_text(16, 30, &FONT_B, APP_NAME, C_HI);
-        cv_text(16, 72, &FONT_XS, "FOUNDATION STARTER", C_WHITE);
-        cv_text(16, 112, &FONT_XS, "STRING VOICE / DIAGNOSTIC", C_WHITE);
+        cv_text(16, 60, &FONT_XS, "STRING MACHINE", C_WHITE);
+        cv_text(16, 88, &FONT_XS, "K1 STRINGS", C_GRAY);
+        starter_int_text(starter_controls[0], value);
+        cv_text(160, 88, &FONT_B, value, C_HI);
+        cv_text(16, 116, &FONT_XS, "K2 SOLO/BASS", C_GRAY);
+        starter_int_text(starter_controls[1], value);
+        cv_text(160, 116, &FONT_B, value, C_HI);
+        cv_text(16, 144, &FONT_XS, "K3 TONE", C_GRAY);
+        starter_int_text(starter_controls[2], value);
+        cv_text(160, 144, &FONT_B, value, C_HI);
+        cv_text(16, 172, &FONT_XS, "K4 ENSEMBLE", C_GRAY);
+        starter_int_text(starter_controls[3], value);
+        cv_text(160, 172, &FONT_B, value, C_HI);
+        cv_text(16, 204, &FONT_XS, "OCTAVE KEYBED", C_GRAY);
         cv_text(16, 220, &FONT_XS, "EDIT DEV  /  LONG EDIT CREDITS", C_GRAY);
     }
     cv_blit(0, 0);
@@ -161,6 +216,12 @@ void app_init(void)
     fm_main_output_init(&main_output);
     starter_output_peak = 0;
     starter_output_clip = 0u;
+    for (uint32_t role = 0; role < NE; ++role)
+        starter_encoder_acceleration[role] = (FmEncoderAcceleration){0};
+    starter_controls[0] = 127u;
+    starter_controls[1] = 0u;
+    starter_controls[2] = 64u;
+    starter_controls[3] = 0u;
     {
         const FmInputCallbacks callbacks = {
             starter_input_note, starter_input_cc,
@@ -177,8 +238,10 @@ void app_init(void)
 
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
+    uint32_t string_master = (master_q12 * starter_controls[0] + 63u) / 127u;
+
     starter_drain_midi();
-    fm_string_engine_render(&string_engine, lr, n, master_q12);
+    fm_string_engine_render(&string_engine, lr, n, string_master);
     for (uint32_t index = 0; index < 2u * n; ++index) {
         lr[index] = fm_main_output_apply(&main_output, lr[index]);
         if (lr[index] > 8388607 || lr[index] < -8388608)
@@ -229,6 +292,7 @@ void app_frame(void)
     fm_input_pump_touch(&starter_input, fm_touch_keys());
     FmGestureEvents events = fm_gesture_update(
         &starter_gestures, plat_buttons(), 90u);
+    starter_drain_encoders();
     if (starter_credits) {
         if (events.short_press & (1u << B_HOME))
             starter_credits = 0u;
@@ -281,6 +345,22 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "octave")) {
         *got = starter_octave;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "strings_level")) {
+        *got = starter_controls[0];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "solo_level")) {
+        *got = starter_controls[1];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "tone")) {
+        *got = starter_controls[2];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "ensemble")) {
+        *got = starter_controls[3];
         return 1;
     }
     if (!__builtin_strcmp(what, "string_held")) {
