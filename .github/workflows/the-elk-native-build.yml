@@ -205,6 +205,13 @@ jobs:
           for key, replacement in updates.items():
               text, count = re.subn(
                   rf'(?m)^{re.escape(key)}\s*=.*$', replacement, text, count=1)
+              if key == "title" and count == 0:
+                  name_match = re.search(r'(?m)^name\s*=.*$', text)
+                  if name_match is None:
+                      raise SystemExit("metadata update failed for title: no name anchor")
+                  text = (text[:name_match.end()] + "\n" + replacement
+                          + text[name_match.end():])
+                  count = 1
               if count != 1:
                   raise SystemExit(f"metadata update failed for {key}")
           if re.search(r'(?m)^mirror\s*=', text):
