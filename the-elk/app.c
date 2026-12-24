@@ -27,11 +27,24 @@ static uint8_t starter_output_clip;
 static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
+static int8_t starter_octave;
+
+enum {
+    THE_ELK_OCTAVE_MIN = -4,
+    THE_ELK_OCTAVE_MAX = 4
+};
 
 static int starter_key_to_note(void *context, uint8_t key)
 {
+    int note;
+
     (void)context;
-    return 53 + (int)key;
+    note = 53 + (int)key + 12 * (int)starter_octave;
+    if (note < 0)
+        note = 0;
+    if (note > 127)
+        note = 127;
+    return note;
 }
 
 static void starter_input_note(void *context, const FmInputNoteEvent *event)
@@ -40,6 +53,7 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
     if (!event || (event->on && !event->transition.became_held)
         || (!event->on && !event->transition.became_released))
         return;
+    product_note = event->on ? (int)event->note : -1;
     if (event->on)
         fm_string_engine_note_on(&string_engine, event->note,
                                  event->velocity);
@@ -126,6 +140,9 @@ static void starter_update_lights(void)
         bright_buttons |= 1u << B_EDIT;
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
                    0u, 0u, 1);
+    fm_led_range_indicate(&starter_leds, starter_octave,
+                          THE_ELK_OCTAVE_MIN, THE_ELK_OCTAVE_MAX,
+                          1u << B_OCTDN, 1u << B_OCTUP);
     plat_lights(starter_leds.bright_buttons, starter_leds.bright_keys,
                 starter_leds.dim_buttons, starter_leds.dim_keys,
                 starter_leds.enabled);
@@ -155,6 +172,7 @@ void app_init(void)
     starter_boot_sampled = 0u;
     starter_dev = 0u;
     starter_credits = 0u;
+    starter_octave = 0;
 }
 
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
@@ -219,6 +237,13 @@ void app_frame(void)
             starter_dev = 0u;
     } else if (events.long_press & (1u << B_EDIT)) {
         starter_credits = 1u;
+    } else {
+        if ((events.pressed & (1u << B_OCTDN)) &&
+            starter_octave > THE_ELK_OCTAVE_MIN)
+            --starter_octave;
+        if ((events.pressed & (1u << B_OCTUP)) &&
+            starter_octave < THE_ELK_OCTAVE_MAX)
+            ++starter_octave;
     }
     starter_update_lights();
     starter_draw();
@@ -252,6 +277,10 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "credits_home_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_HOME)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "octave")) {
+        *got = starter_octave;
         return 1;
     }
     if (!__builtin_strcmp(what, "string_held")) {

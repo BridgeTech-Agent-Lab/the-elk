@@ -25,6 +25,42 @@ wait 10
 expect credits_page 0
 expect credits_home_led 0
 
+# OCT-/OCT+ transpose the physical keybed across the Foundation range.
+expect octave 0
+tap OCT+
+expect octave 1
+key w0 down
+wait 100
+expect note 65
+key w0 up
+tap OCT-
+expect octave 0
+tap OCT-
+expect octave -1
+key w0 down
+wait 100
+expect note 41
+key w0 up
+tap OCT-
+tap OCT-
+tap OCT-
+tap OCT-
+expect octave -4
+tap OCT-
+expect octave -4
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+tap OCT+
+expect octave 4
+tap OCT+
+expect octave 4
+
 # First audio milestone: one keybed note, release, and a full 49-note hold.
 master 4096
 key w0 down
