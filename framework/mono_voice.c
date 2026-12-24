@@ -4,16 +4,16 @@
 #include <limits.h>
 
 /* Phase increments for C0 through B0 at 44.1 kHz. */
-static const uint32_t semitone_increment[12] = {
+static const uint32_t mono_semitone_increment[12] = {
     1592507u, 1687203u, 1787529u, 1893821u,
     2006434u, 2125742u, 2252146u, 2386065u,
     2527948u, 2678268u, 2837526u, 3006254u
 };
 
-static uint32_t note_phase_increment(uint8_t note)
+static uint32_t mono_note_phase_increment(uint8_t note)
 {
     uint32_t octave = note / 12u;
-    uint32_t increment = semitone_increment[note % 12u];
+    uint32_t increment = mono_semitone_increment[note % 12u];
 
     if (octave >= 8u)
         return UINT32_MAX;
@@ -40,7 +40,7 @@ static void mono_voice_start(FmMonoVoice *voice, uint8_t note)
         ? voice->velocity[note] : 1u;
     voice->envelope = 0u;
     voice->phase = 0u;
-    voice->increment = note_phase_increment(note);
+    voice->increment = mono_note_phase_increment(note);
 }
 
 void fm_mono_voice_init(FmMonoVoice *voice)
