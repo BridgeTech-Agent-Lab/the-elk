@@ -25,6 +25,24 @@ wait 10
 expect credits_page 0
 expect credits_home_led 0
 
+# GLO exposes the safe MAIN output trim without changing its -24 dB boot default.
+expect glo_page 0
+expect main_db -24
+tap GLO
+expect glo_page 1
+expect main_db -24
+turn K1 6
+expect main_db -18
+tap HOME
+wait 10
+expect glo_page 0
+expect main_db -18
+tap GLO
+turn K1 -6
+expect main_db -24
+tap HOME
+wait 10
+
 # OCT-/OCT+ transpose the physical keybed across the Foundation range.
 expect octave 0
 tap OCT+

@@ -35,6 +35,8 @@ product from any of those manufacturers.
 - K4 initially controls the Elkorus-inspired stereo Ensemble wet mix. The
   first pass uses three short modulated delay lines and two fixed-rate,
   de-phased LFOs; deeper effect controls remain DEV-only work.
+- GLO exposes MAIN output trim from -24 dB through 0 dB. The product boots at
+  -24 dB and K1 adjusts the trim while the GLO page is active.
 - Explicit Bass/Perc note-priority and retrigger behavior.
 - Stereo output through the signature ensemble effect.
 - Safe default output level and no uncontrolled gain at boot.

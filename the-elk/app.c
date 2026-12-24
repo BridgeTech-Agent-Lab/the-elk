@@ -32,6 +32,7 @@ static uint8_t starter_output_clip;
 static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
+static uint8_t starter_glo;
 static int8_t starter_octave;
 static uint8_t starter_controls[4] = {127u, 64u, 64u, 0u};
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
@@ -130,8 +131,11 @@ static void starter_drain_encoders(void)
     for (int role = EN_SELECT; role <= EN_K4; ++role) {
         int32_t delta = fm_encoder_accelerated_delta(
             &starter_encoder_acceleration[role], plat_enc(role));
-        if (role >= EN_K1 && role <= EN_K4 &&
-            !starter_dev && !starter_credits && delta) {
+        if (role == EN_K1 && starter_glo && delta) {
+            int32_t value = (int32_t)main_output.db + delta;
+            fm_main_output_set_db(&main_output, value);
+        } else if (role >= EN_K1 && role <= EN_K4 &&
+                   !starter_dev && !starter_credits && !starter_glo && delta) {
             uint32_t control = (uint32_t)(role - EN_K1);
             int32_t value = (int32_t)starter_controls[control] + delta;
             if (value < 0)
@@ -149,6 +153,8 @@ static void starter_draw(void)
     uint32_t signature = 2166136261u;
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_credits);
+    signature = fm_display_signature_mix(signature, starter_glo);
+    signature = fm_display_signature_mix(signature, main_output.db);
     signature = fm_display_signature_mix(signature, starter_octave);
     for (uint32_t control = 0; control < 4u; ++control)
         signature = fm_display_signature_mix(signature,
@@ -176,6 +182,16 @@ static void starter_draw(void)
         cv_text(16, 144, &FONT_XS, "STARTER DIAGNOSTICS", C_WHITE);
         cv_text(16, 168, &FONT_XS, "MIRROR ENABLED", C_WHITE);
         cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
+    } else if (starter_glo) {
+        cv_text(16, 30, &FONT_B, "MAIN OUTPUT", C_HI);
+        cv_text(16, 68, &FONT_XS, "MAIN dB", C_GRAY);
+        starter_int_text(main_output.db, value);
+        cv_text(16, 86, &FONT_B, value, C_HI);
+        cv_text(72, 86, &FONT_B, "dB", C_WHITE);
+        cv_text(16, 124, &FONT_XS, "RANGE", C_GRAY);
+        cv_text(16, 142, &FONT_B, "-24..0", C_WHITE);
+        cv_text(16, 180, &FONT_XS, "K1 MAIN OUTPUT TRIM", C_GRAY);
+        cv_text(16, 204, &FONT_XS, "HOME EXIT", C_GRAY);
     } else {
         cv_text(16, 30, &FONT_B, APP_NAME, C_HI);
         cv_text(16, 60, &FONT_XS, "STRING MACHINE", C_WHITE);
@@ -207,6 +223,10 @@ static void starter_update_lights(void)
         bright_buttons |= (1u << B_EDIT) | (1u << B_HOME);
     else if (starter_dev)
         bright_buttons |= 1u << B_EDIT;
+    else if (starter_glo)
+        bright_buttons |= (1u << B_GLO) | (1u << B_HOME);
+    else
+        bright_buttons |= 1u << B_GLO;
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
                    0u, 0u, 1);
     fm_led_range_indicate(&starter_leds, starter_octave,
@@ -249,6 +269,7 @@ void app_init(void)
     starter_boot_sampled = 0u;
     starter_dev = 0u;
     starter_credits = 0u;
+    starter_glo = 0u;
     starter_octave = 0;
 }
 
@@ -322,6 +343,11 @@ void app_frame(void)
     } else if (starter_dev) {
         if (events.short_press & (1u << B_HOME))
             starter_dev = 0u;
+    } else if (starter_glo) {
+        if (events.short_press & (1u << B_HOME))
+            starter_glo = 0u;
+    } else if (events.short_press & (1u << B_GLO)) {
+        starter_glo = 1u;
     } else if (events.long_press & (1u << B_EDIT)) {
         starter_credits = 1u;
     } else {
@@ -362,6 +388,10 @@ int app_expect(const char *what, int *got)
         *got = starter_credits;
         return 1;
     }
+    if (!__builtin_strcmp(what, "glo_page")) {
+        *got = starter_glo;
+        return 1;
+    }
     if (!__builtin_strcmp(what, "credits_home_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_HOME)) != 0u;
         return 1;
@@ -384,6 +414,14 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "ensemble")) {
         *got = starter_controls[3];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "main_db")) {
+        *got = main_output.db;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "main_gain_q12")) {
+        *got = main_output.gain_q12;
         return 1;
     }
     if (!__builtin_strcmp(what, "string_held")) {
