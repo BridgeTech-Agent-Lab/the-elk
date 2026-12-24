@@ -31,6 +31,13 @@ int main(void)
     CHECK(fm_string_engine_active_voices(&engine) == 0u);
     fm_string_engine_note_on(&engine, 60u, 127u);
     CHECK(fm_string_engine_active_voices(&engine) == 1u);
+    CHECK(engine.voices[0].increment[FM_STRING_BANK_WARM]
+          < engine.voices[0].increment[FM_STRING_BANK_CORE]);
+    CHECK(engine.voices[0].increment[FM_STRING_BANK_SHIMMER]
+          > engine.voices[0].increment[FM_STRING_BANK_CORE]);
+    CHECK(engine.voices[0].phase[FM_STRING_BANK_CORE] == 0u);
+    CHECK(engine.voices[0].phase[FM_STRING_BANK_WARM] == 0xF8000000u);
+    CHECK(engine.voices[0].phase[FM_STRING_BANK_SHIMMER] == 0x08000000u);
     fm_string_engine_render(&engine, block, 512u, 4096u);
     CHECK(engine.output_peak > 1000000);
     CHECK(engine.output_clip == 0u);

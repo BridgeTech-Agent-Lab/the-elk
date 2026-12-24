@@ -10,6 +10,12 @@ enum {
     FM_STRING_VELOCITY_MAX = 127u
 };
 
+enum {
+    FM_STRING_BANK_CORE = 0u,
+    FM_STRING_BANK_WARM = 1u,
+    FM_STRING_BANK_SHIMMER = 2u
+};
+
 typedef struct {
     uint8_t active;
     uint8_t gate;

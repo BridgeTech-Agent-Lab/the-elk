@@ -23,6 +23,9 @@ product from any of those manufacturers.
   measurements pass.
 - Three master oscillator banks per string note, with shared pitch generation
   where practical and per-note keying/gating.
+- The first bank pass uses Core at 1/2 level, Warm at 1/4 level with a
+  -1/256 detune, and Shimmer at 1/4 level with a +1/256 detune. These are
+  internal voice roles until the player-facing registrations are designed.
 - Monophonic Bass/Perc section, normally assigned below a configurable split
   point.
 - Explicit Bass/Perc note-priority and retrigger behavior.

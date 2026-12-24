@@ -16,6 +16,14 @@ static const uint16_t voice_mix_gain_q15[FM_STRING_VOICE_COUNT + 1u] = {
     4730u, 4681u
 };
 
+/* The first voice pass models the three master banks as a weighted blend:
+ * Core supplies the center, Warm sits just below pitch, and Shimmer sits just
+ * above it. Their weights sum to one, so adding the bank character does not
+ * change the established per-note level. */
+static const uint16_t bank_level_q15[FM_STRING_BANK_COUNT] = {
+    16384u, 8192u, 8192u
+};
+
 /* Phase increments for C0 through B0 at 44.1 kHz. */
 static const uint32_t semitone_increment[12] = {
     1592507u, 1687203u, 1787529u, 1893821u,
@@ -42,10 +50,10 @@ static int32_t oscillator_sample(uint32_t phase)
 
 static uint32_t detuned_increment(uint32_t increment, int bank)
 {
-    if (bank == 1)
-        return increment + (increment >> 8);
-    if (bank == 2)
+    if (bank == FM_STRING_BANK_WARM)
         return increment - (increment >> 8);
+    if (bank == FM_STRING_BANK_SHIMMER)
+        return increment + (increment >> 8);
     return increment;
 }
 
@@ -61,8 +69,9 @@ static void voice_start(FmStringVoice *voice, uint8_t note,
     voice->envelope = 0u;
     voice->age = age;
     voice->phase[0] = 0u;
-    voice->phase[1] = 0x08000000u;
-    voice->phase[2] = 0xF8000000u;
+        voice->phase[FM_STRING_BANK_CORE] = 0u;
+        voice->phase[FM_STRING_BANK_WARM] = 0xF8000000u;
+        voice->phase[FM_STRING_BANK_SHIMMER] = 0x08000000u;
     for (uint32_t bank = 0; bank < FM_STRING_BANK_COUNT; ++bank)
         voice->increment[bank] = detuned_increment(increment, (int)bank);
 }
@@ -159,10 +168,11 @@ void fm_string_engine_render(FmStringEngine *engine, int32_t *lr,
                 continue;
             }
             for (uint32_t bank = 0; bank < FM_STRING_BANK_COUNT; ++bank) {
-                bank_sum += oscillator_sample(voice->phase[bank]);
+                bank_sum += (oscillator_sample(voice->phase[bank])
+                             * (int32_t)bank_level_q15[bank]) >> 15;
                 voice->phase[bank] += voice->increment[bank];
             }
-            sample = bank_sum / (int32_t)FM_STRING_BANK_COUNT;
+            sample = bank_sum;
             amplitude = ((uint32_t)voice->envelope * voice->velocity
                          + 8128u) / FM_STRING_VELOCITY_MAX;
             sample = (sample * (int32_t)amplitude) >> 16;
