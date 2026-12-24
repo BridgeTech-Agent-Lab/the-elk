@@ -31,15 +31,17 @@ remain compatible with exact PNG capture through `tools/fm1_mirror.py`.
 
 ## Intentionally omitted Foundation services
 
-The Elk currently omits LFOs, FX, persistence, USB-audio routing, and product
-raster assets. The first product-owned string voice is active, but its
-monophonic Bass/Perc section, player-facing interface, and Ensemble effect are
-not yet implemented. Omission is a product decision, not permission to delete
-the shared framework snapshot.
+The Elk currently omits Foundation's generic LFO bank, generic FX shell,
+persistence, USB-audio routing, and product raster assets. These omissions are
+product decisions, not permission to delete the shared framework snapshot.
+The Elk owns its compact string voice, Bass/Perc layer, and Elkorus-inspired
+Ensemble locally while those behaviors are being characterized; they are not
+yet claims that the corresponding reusable Library contracts are complete.
 
 ## Product-owned extensions
 
-The active product-owned string voice and planned extensions are documented in
-[`the-elk-product-contract.md`](the-elk-product-contract.md). None are active
-in the original safe-silence bootstrap candidate; the current development
-candidate activates the first 49-voice string milestone.
+The active product-owned string voice, C2 split, MAIN trim, and Ensemble are
+documented in [`the-elk-product-contract.md`](the-elk-product-contract.md).
+The current development candidate activates the 49-voice milestone and has
+passed initial hardware/audio validation. Remaining work is characterization,
+resource measurement, interface refinement, and release preparation.

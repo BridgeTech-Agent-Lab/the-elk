@@ -8,17 +8,20 @@ effect inspired by the Synthoma Elkorus.
 The repository began with an intentionally safe-silence bootstrap candidate
 that established the Foundation product contract, native build, mirror,
 Credits, DEV screen, release diagnostics, and web-install scaffolding. The
-current development milestone adds the first fixed-point 49-voice string
-engine with three oscillator banks; the player-facing interface and ensemble
-effect are still to come.
+current development milestone now includes a fixed-point 49-voice string
+engine with three oscillator banks, a C2 Bass/Perc layer, a player-facing
+string-machine page, MAIN output trim, and an Elkorus-inspired stereo
+Ensemble. The Elk has passed native builds and initial hardware/audio
+validation, but is still a development candidate rather than a public release.
 
 Product planning is recorded in:
 
 - [`docs/the-elk-product-contract.md`](docs/the-elk-product-contract.md)
 - [`docs/elkorus-ensemble-research.md`](docs/elkorus-ensemble-research.md)
 
-This directory is a small, copyable starting point for a new native FM-1
-instrument. It is deliberately a product skeleton, not a finished voice.
+This directory remains a compact, auditable Foundation-based instrument
+project. It is deliberately not an exact circuit clone or a finished public
+release.
 
 ## Required Foundation inheritance
 
@@ -83,9 +86,9 @@ The generated product owns:
   only the release-owned website files to a remote site.
 
 The starter app intentionally enables touch input and calls the Foundation
-touch wrappers in the required lifecycle hooks. The current product-owned
-voice implementation is kept behind the diagnostic shell while its host and
-hardware behavior is validated.
+touch wrappers in the required lifecycle hooks. The product-owned voice and
+Ensemble remain compact while their resource usage, stereo behavior, and
+hardware character are refined.
 
 The generated workflow builds without Bluetooth (`--no-ble`). Bluetooth is an
 explicit later platform choice, not an accidental dependency of a new

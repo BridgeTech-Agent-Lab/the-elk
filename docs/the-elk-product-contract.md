@@ -1,9 +1,10 @@
 # The Elk product contract
 
-This is the initial product contract for The Elk. The original bootstrap
+This is the working product contract for The Elk. The original bootstrap
 candidate contained safe silence only. The current development candidate adds
-the first fixed-point string voice; the remaining audio and interface sections
-describe the approved direction for subsequent work.
+the fixed-point string voice, Bass/Perc layer, MAIN trim, player-facing page,
+and Elkorus-inspired Ensemble described below. Resource measurement, detailed
+calibration, presets, and release validation remain open.
 
 ## Product identity
 
@@ -35,7 +36,8 @@ product from any of those manufacturers.
   the centered blend to Shimmer emphasis while preserving total bank level.
 - K4 initially controls the Elkorus-inspired stereo Ensemble wet mix. The
   first pass uses three short modulated delay lines and two fixed-rate,
-  de-phased LFOs; deeper effect controls remain DEV-only work.
+  de-phased LFOs; K4 is the player-facing wet mix and deeper effect controls
+  remain future DEV work.
 - GLO exposes MAIN output trim from -24 dB through 0 dB. The product boots at
   -24 dB and K1 adjusts the trim while the GLO page is active.
 - Explicit Bass/Perc note-priority and retrigger behavior.
@@ -84,3 +86,13 @@ Before a public release, host and hardware evidence must cover:
 5. CPU deadline, RAM, output level, and clipping behavior;
 6. USB/headphone recording at safe physical volume; and
 7. mirror captures for every player-facing page.
+
+## Current development status
+
+The 49-voice string engine, C2 Bass/Perc split, three-bank TONE control,
+Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, and GLO MAIN trim
+page have passed native and initial hardware/audio checks. The Ensemble's
+fixed-mix recordings are clean after wet/dry smoothing, interpolation
+hardening, and wet-path headroom normalization. The next gates are formal
+resource measurement, broader fixed-note and sweep captures, player-facing
+calibration, and a release decision.
