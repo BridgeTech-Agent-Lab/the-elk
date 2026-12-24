@@ -41,7 +41,7 @@ jobs:
       PRODUCT_SLUG: the-elk
       PRODUCT_DISPLAY_NAME: The Elk
       PRODUCT_ID_PREFIX: FM-1_8316
-      PRODUCT_REPOSITORY: BridgeTech-Agent-Lab/the-elk
+      PRODUCT_REPOSITORY: https://github.com/BridgeTech-Agent-Lab/the-elk
       PRODUCT_LICENSE: MPL-2.0
 
     steps:
