@@ -26,6 +26,7 @@ expect credits_page 0
 expect credits_home_led 0
 
 # First audio milestone: one keybed note, release, and a full 49-note hold.
+master 4096
 key w0 down
 wait 100
 expect string_held 1
