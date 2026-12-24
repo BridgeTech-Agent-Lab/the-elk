@@ -33,7 +33,8 @@ static int32_t elkorus_delay_read(const int32_t *delay, uint32_t write,
     fraction = (uint32_t)read_q8 & 255u;
     next = (index + 1u) & (FM_ELKORUS_DELAY_SAMPLES - 1u);
     difference = delay[next] - delay[index];
-    return delay[index] + (difference * (int32_t)fraction >> 8);
+    return delay[index]
+        + (int32_t)(((int64_t)difference * fraction) >> 8);
 }
 
 static int32_t elkorus_clamp(int32_t sample)
@@ -66,6 +67,23 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
         int32_t input = (lr[2u * frame] + lr[2u * frame + 1u]) / 2;
         int32_t wet_left = 0;
         int32_t wet_right = 0;
+        uint32_t target_mix = ((uint32_t)mix * 32768u + 63u) / 127u;
+        uint32_t current_mix = effect->mix_q15;
+
+        /* Move the wet/dry balance over a few samples so a K4 move cannot
+         * create a discontinuity in the output waveform. */
+        if (current_mix < target_mix) {
+            current_mix += 256u;
+            if (current_mix > target_mix)
+                current_mix = target_mix;
+        } else if (current_mix > target_mix) {
+            if (current_mix > 256u
+                && current_mix - 256u > target_mix)
+                current_mix -= 256u;
+            else
+                current_mix = target_mix;
+        }
+        effect->mix_q15 = (uint16_t)current_mix;
 
         for (uint32_t line = 0; line < 3u; ++line) {
             uint32_t phase = phase_offset[line];
@@ -89,13 +107,20 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
             }
         }
 
+        /* The three panned lines can sum to 1.5x in one output lane. Keep
+         * the wet path at unity maximum before applying the mix control. */
+        wet_left = (wet_left * 2) / 3;
+        wet_right = (wet_right * 2) / 3;
+
         effect->write = (effect->write + 1u)
             & (FM_ELKORUS_DELAY_SAMPLES - 1u);
         effect->low_phase += 24348u;
         effect->high_phase += 243478u;
         lr[2u * frame] = elkorus_clamp(
-            (input * (127 - mix)) / 127 + (wet_left * mix) / 127);
+            (int32_t)(((int64_t)input * (32768u - current_mix)
+                + (int64_t)wet_left * current_mix) >> 15));
         lr[2u * frame + 1u] = elkorus_clamp(
-            (input * (127 - mix)) / 127 + (wet_right * mix) / 127);
+            (int32_t)(((int64_t)input * (32768u - current_mix)
+                + (int64_t)wet_right * current_mix) >> 15));
     }
 }
