@@ -253,6 +253,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     uint32_t string_master = (master_q12 * starter_controls[0] + 63u) / 127u;
 
     starter_drain_midi();
+    fm_string_engine_set_tone(&string_engine, starter_controls[2]);
     fm_string_engine_render(&string_engine, lr, n, string_master);
     {
         uint32_t bass_master = (master_q12 * starter_controls[1] + 63u)

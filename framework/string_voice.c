@@ -16,14 +16,6 @@ static const uint16_t voice_mix_gain_q15[FM_STRING_VOICE_COUNT + 1u] = {
     4730u, 4681u
 };
 
-/* The first voice pass models the three master banks as a weighted blend:
- * Core supplies the center, Warm sits just below pitch, and Shimmer sits just
- * above it. Their weights sum to one, so adding the bank character does not
- * change the established per-note level. */
-static const uint16_t bank_level_q15[FM_STRING_BANK_COUNT] = {
-    16384u, 8192u, 8192u
-};
-
 /* Phase increments for C0 through B0 at 44.1 kHz. */
 static const uint32_t semitone_increment[12] = {
     1592507u, 1687203u, 1787529u, 1893821u,
@@ -76,11 +68,38 @@ static void voice_start(FmStringVoice *voice, uint8_t note,
         voice->increment[bank] = detuned_increment(increment, (int)bank);
 }
 
+/* Keep the total bank level at Q15 unity while moving from a warm blend to a
+ * bright shimmer blend. The center preserves the original 1/2, 1/4, 1/4
+ * Core/Warm/Shimmer balance. */
+static void string_bank_levels(uint8_t tone, uint16_t *levels)
+{
+    uint32_t position;
+
+    if (tone < 64u) {
+        position = tone;
+        levels[FM_STRING_BANK_CORE] = (uint16_t)(21299u
+            - (4915u * position) / 64u);
+        levels[FM_STRING_BANK_WARM] = (uint16_t)(11469u
+            - (3277u * position) / 64u);
+        levels[FM_STRING_BANK_SHIMMER] = (uint16_t)((8192u * position)
+                                                    / 64u);
+    } else {
+        position = tone - 64u;
+        levels[FM_STRING_BANK_CORE] = (uint16_t)(16384u
+            - (6554u * position) / 63u);
+        levels[FM_STRING_BANK_WARM] = (uint16_t)(8192u
+            - (4915u * position) / 63u);
+        levels[FM_STRING_BANK_SHIMMER] = (uint16_t)(8192u
+            + ((19661 - 8192) * position) / 63u);
+    }
+}
+
 void fm_string_engine_init(FmStringEngine *engine)
 {
     if (!engine)
         return;
     *engine = (FmStringEngine){0};
+    engine->tone = 64u;
 }
 
 void fm_string_engine_panic(FmStringEngine *engine)
@@ -126,6 +145,12 @@ void fm_string_engine_note_off(FmStringEngine *engine, uint8_t note)
     }
 }
 
+void fm_string_engine_set_tone(FmStringEngine *engine, uint8_t tone)
+{
+    if (engine)
+        engine->tone = tone;
+}
+
 uint32_t fm_string_engine_active_voices(const FmStringEngine *engine)
 {
     uint32_t count = 0u;
@@ -144,6 +169,8 @@ void fm_string_engine_render(FmStringEngine *engine, int32_t *lr,
         return;
     if (master_q12 > 4096u)
         master_q12 = 4096u;
+    uint16_t bank_levels[FM_STRING_BANK_COUNT];
+    string_bank_levels(engine->tone, bank_levels);
 
     for (uint32_t frame = 0; frame < frames; ++frame) {
         int32_t sum = 0;
@@ -169,7 +196,7 @@ void fm_string_engine_render(FmStringEngine *engine, int32_t *lr,
             }
             for (uint32_t bank = 0; bank < FM_STRING_BANK_COUNT; ++bank) {
                 bank_sum += (oscillator_sample(voice->phase[bank])
-                             * (int32_t)bank_level_q15[bank]) >> 15;
+                             * (int32_t)bank_levels[bank]) >> 15;
                 voice->phase[bank] += voice->increment[bank];
             }
             sample = bank_sum;

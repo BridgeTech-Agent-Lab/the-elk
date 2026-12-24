@@ -29,6 +29,7 @@ int main(void)
 
     fm_string_engine_init(&engine);
     CHECK(fm_string_engine_active_voices(&engine) == 0u);
+    CHECK(engine.tone == 64u);
     fm_string_engine_note_on(&engine, 60u, 127u);
     CHECK(fm_string_engine_active_voices(&engine) == 1u);
     CHECK(engine.voices[0].increment[FM_STRING_BANK_WARM]
@@ -41,6 +42,30 @@ int main(void)
     fm_string_engine_render(&engine, block, 512u, 4096u);
     CHECK(engine.output_peak > 1000000);
     CHECK(engine.output_clip == 0u);
+
+    {
+        int32_t warm_block[2u * 1024u] = {0};
+        int32_t bright_block[2u * 1024u] = {0};
+        uint32_t difference = 0u;
+
+        fm_string_engine_init(&engine);
+        fm_string_engine_set_tone(&engine, 0u);
+        fm_string_engine_note_on(&engine, 60u, 127u);
+        fm_string_engine_render(&engine, block, 512u, 4096u);
+        fm_string_engine_render(&engine, warm_block, 1024u, 4096u);
+
+        fm_string_engine_init(&engine);
+        fm_string_engine_set_tone(&engine, 127u);
+        fm_string_engine_note_on(&engine, 60u, 127u);
+        fm_string_engine_render(&engine, block, 512u, 4096u);
+        fm_string_engine_render(&engine, bright_block, 1024u, 4096u);
+        for (uint32_t frame = 0; frame < 1024u; ++frame) {
+            int32_t delta = warm_block[2u * frame]
+                - bright_block[2u * frame];
+            difference += (uint32_t)(delta < 0 ? -delta : delta);
+        }
+        CHECK(difference > 100000u);
+    }
 
     for (uint8_t note = 36u; note < 85u; ++note)
         fm_string_engine_note_on(&engine, note, 127u);

@@ -30,6 +30,8 @@ product from any of those manufacturers.
   point.
 - The first Bass/Perc pass uses a fixed F3 split (MIDI 53), lowest-note
   priority, retrigger on priority changes, and K2 level control.
+- K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
+  the centered blend to Shimmer emphasis while preserving total bank level.
 - Explicit Bass/Perc note-priority and retrigger behavior.
 - Stereo output through the signature ensemble effect.
 - Safe default output level and no uncontrolled gain at boot.
