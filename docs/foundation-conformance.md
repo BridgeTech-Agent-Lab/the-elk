@@ -17,8 +17,9 @@ The Elk currently adopts the generated Foundation starter services:
 - screen-mirror support for development and candidate builds;
 - target-safe arithmetic and resource-budget checks;
 - native host smoke tests and reusable native evidence collection;
-- the shared `framework/output.h` service is not yet used because this
-  candidate produces safe silence.
+- shared `framework/input.h` and `framework/note.h` note ownership and routing;
+- shared `framework/output.h` MAIN attenuation, applied after voice rendering
+  with the −24 dB safe boot default.
 
 For audio-producing products, explicitly record whether `framework/output.h`
 is adopted. If adopted, apply MAIN attenuation after voice/FX processing and
@@ -30,12 +31,15 @@ remain compatible with exact PNG capture through `tools/fm1_mirror.py`.
 
 ## Intentionally omitted Foundation services
 
-The Elk currently omits audio voice rendering, MIDI note allocation, LFOs, FX,
-persistence, USB-audio routing, and product raster assets. Omission is a
-product decision, not permission to delete the shared framework snapshot.
+The Elk currently omits LFOs, FX, persistence, USB-audio routing, and product
+raster assets. The first product-owned string voice is active, but its
+monophonic Bass/Perc section, player-facing interface, and Ensemble effect are
+not yet implemented. Omission is a product decision, not permission to delete
+the shared framework snapshot.
 
 ## Product-owned extensions
 
-The planned product-owned extensions are documented in
+The active product-owned string voice and planned extensions are documented in
 [`the-elk-product-contract.md`](the-elk-product-contract.md). None are active
-in the safe-silence bootstrap candidate.
+in the original safe-silence bootstrap candidate; the current development
+candidate activates the first 49-voice string milestone.

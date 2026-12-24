@@ -5,10 +5,12 @@ It is being designed around the lush divide-down string instruments of the
 1970s, with a monophonic Bass/Perc section and a signature stereo ensemble
 effect inspired by the Synthoma Elkorus.
 
-The first repository candidate is intentionally safe silence. It establishes
-the Foundation product contract, native build, mirror, Credits, DEV screen,
-release diagnostics, and web-install scaffolding before the audio engine is
-added.
+The repository began with an intentionally safe-silence bootstrap candidate
+that established the Foundation product contract, native build, mirror,
+Credits, DEV screen, release diagnostics, and web-install scaffolding. The
+current development milestone adds the first fixed-point 49-voice string
+engine with three oscillator banks; the player-facing interface and ensemble
+effect are still to come.
 
 Product planning is recorded in:
 
@@ -81,9 +83,9 @@ The generated product owns:
   only the release-owned website files to a remote site.
 
 The starter app intentionally enables touch input and calls the Foundation
-touch wrappers in the required lifecycle hooks. Replace its silent audio and
-minimal host expectations with the product's voice and controls only after
-the first native package builds.
+touch wrappers in the required lifecycle hooks. The current product-owned
+voice implementation is kept behind the diagnostic shell while its host and
+hardware behavior is validated.
 
 The generated workflow builds without Bluetooth (`--no-ble`). Bluetooth is an
 explicit later platform choice, not an accidental dependency of a new

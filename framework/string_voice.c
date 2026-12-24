@@ -1,0 +1,176 @@
+/* SPDX-License-Identifier: MPL-2.0 */
+#include "framework/string_voice.h"
+
+#include <limits.h>
+
+/* Phase increments for C0 through B0 at 44.1 kHz. */
+static const uint32_t semitone_increment[12] = {
+    1592507u, 1687203u, 1787529u, 1893821u,
+    2006434u, 2125742u, 2252146u, 2386065u,
+    2527948u, 2678268u, 2837526u, 3006254u
+};
+
+static uint32_t note_phase_increment(uint8_t note)
+{
+    uint32_t octave = note / 12u;
+    uint32_t increment = semitone_increment[note % 12u];
+
+    if (octave >= 8u)
+        return UINT32_MAX;
+    if (increment > (UINT32_MAX >> octave))
+        return UINT32_MAX;
+    return increment << octave;
+}
+
+static int32_t oscillator_sample(uint32_t phase)
+{
+    return (int32_t)(phase >> 16) - 32768;
+}
+
+static uint32_t detuned_increment(uint32_t increment, int bank)
+{
+    if (bank == 1)
+        return increment + (increment >> 8);
+    if (bank == 2)
+        return increment - (increment >> 8);
+    return increment;
+}
+
+static void voice_start(FmStringVoice *voice, uint8_t note,
+                        uint8_t velocity, uint32_t age)
+{
+    uint32_t increment = note_phase_increment(note);
+
+    voice->active = 1u;
+    voice->gate = 1u;
+    voice->note = note;
+    voice->velocity = velocity ? velocity : 1u;
+    voice->envelope = 0u;
+    voice->age = age;
+    voice->phase[0] = 0u;
+    voice->phase[1] = 0x15555555u;
+    voice->phase[2] = 0x2AAAAAAAu;
+    for (uint32_t bank = 0; bank < FM_STRING_BANK_COUNT; ++bank)
+        voice->increment[bank] = detuned_increment(increment, (int)bank);
+}
+
+void fm_string_engine_init(FmStringEngine *engine)
+{
+    if (!engine)
+        return;
+    *engine = (FmStringEngine){0};
+}
+
+void fm_string_engine_panic(FmStringEngine *engine)
+{
+    fm_string_engine_init(engine);
+}
+
+void fm_string_engine_note_on(FmStringEngine *engine, uint8_t note,
+                              uint8_t velocity)
+{
+    FmStringVoice *chosen = 0;
+    uint32_t oldest = UINT32_MAX;
+
+    if (!engine || note >= 128u)
+        return;
+    ++engine->age;
+    for (uint32_t index = 0; index < FM_STRING_VOICE_COUNT; ++index) {
+        FmStringVoice *voice = &engine->voices[index];
+        if (voice->active && voice->note == note) {
+            chosen = voice;
+            break;
+        }
+        if (!voice->active) {
+            chosen = voice;
+            break;
+        }
+        if (voice->age < oldest) {
+            oldest = voice->age;
+            chosen = voice;
+        }
+    }
+    voice_start(chosen, note, velocity, engine->age);
+}
+
+void fm_string_engine_note_off(FmStringEngine *engine, uint8_t note)
+{
+    if (!engine || note >= 128u)
+        return;
+    for (uint32_t index = 0; index < FM_STRING_VOICE_COUNT; ++index) {
+        FmStringVoice *voice = &engine->voices[index];
+        if (voice->active && voice->note == note)
+            voice->gate = 0u;
+    }
+}
+
+uint32_t fm_string_engine_active_voices(const FmStringEngine *engine)
+{
+    uint32_t count = 0u;
+
+    if (!engine)
+        return 0u;
+    for (uint32_t index = 0; index < FM_STRING_VOICE_COUNT; ++index)
+        count += engine->voices[index].active != 0u;
+    return count;
+}
+
+void fm_string_engine_render(FmStringEngine *engine, int32_t *lr,
+                             uint32_t frames, uint32_t master_q12)
+{
+    if (!engine || !lr)
+        return;
+    if (master_q12 > 4096u)
+        master_q12 = 4096u;
+
+    for (uint32_t frame = 0; frame < frames; ++frame) {
+        int32_t sum = 0;
+        uint32_t active = 0u;
+
+        for (uint32_t index = 0; index < FM_STRING_VOICE_COUNT; ++index) {
+            FmStringVoice *voice = &engine->voices[index];
+            int32_t bank_sum = 0;
+            int32_t sample;
+            uint32_t amplitude;
+
+            if (!voice->active)
+                continue;
+            if (voice->gate) {
+                voice->envelope = voice->envelope > 64767u
+                    ? 65535u : (uint16_t)(voice->envelope + 768u);
+            } else if (voice->envelope > 384u) {
+                voice->envelope = (uint16_t)(voice->envelope - 384u);
+            } else {
+                voice->envelope = 0u;
+                voice->active = 0u;
+                continue;
+            }
+            for (uint32_t bank = 0; bank < FM_STRING_BANK_COUNT; ++bank) {
+                bank_sum += oscillator_sample(voice->phase[bank]);
+                voice->phase[bank] += voice->increment[bank];
+            }
+            sample = bank_sum / (int32_t)FM_STRING_BANK_COUNT;
+            amplitude = ((uint32_t)voice->envelope * voice->velocity
+                         + 8128u) / FM_STRING_VELOCITY_MAX;
+            sample = (sample * (int32_t)amplitude) >> 16;
+            sum += sample;
+            ++active;
+        }
+
+        if (active)
+            sum /= (int32_t)active;
+        sum = (sum * 3) / 4;
+        sum = (sum * (int32_t)master_q12) >> 12;
+        if (sum > 8388607) {
+            sum = 8388607;
+            engine->output_clip = 1u;
+        } else if (sum < -8388608) {
+            sum = -8388608;
+            engine->output_clip = 1u;
+        }
+        if (sum < 0 ? -sum > engine->output_peak : sum > engine->output_peak)
+            engine->output_peak = sum < 0 ? -sum : sum;
+        lr[2u * frame] = sum;
+        lr[2u * frame + 1u] = sum;
+    }
+}

@@ -24,3 +24,27 @@ tap HOME
 wait 10
 expect credits_page 0
 expect credits_home_led 0
+
+# First audio milestone: one keybed note, release, and a full 49-note hold.
+key w0 down
+wait 100
+expect string_held 1
+expect string_active_voices 1
+expect string_output_peak >0
+expect string_output_clip 0
+key w0 up
+wait 500
+expect string_held 0
+key w0 down
+key w1 down
+key w2 down
+key w3 down
+key w4 down
+wait 100
+expect string_held 5
+expect string_active_voices 5
+key w0 up
+key w1 up
+key w2 up
+key w3 up
+key w4 up

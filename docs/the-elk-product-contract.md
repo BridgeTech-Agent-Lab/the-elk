@@ -1,8 +1,9 @@
 # The Elk product contract
 
-This is the initial product contract for The Elk. The first native candidate
-contains safe silence only; the audio and interface sections below describe
-the approved direction for subsequent work.
+This is the initial product contract for The Elk. The original bootstrap
+candidate contained safe silence only. The current development candidate adds
+the first fixed-point string voice; the remaining audio and interface sections
+describe the approved direction for subsequent work.
 
 ## Product identity
 

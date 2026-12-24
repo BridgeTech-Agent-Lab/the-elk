@@ -7,16 +7,73 @@
 #include "framework/display.h"
 #include "framework/gesture.h"
 #include "framework/instrument.c"
+#include "framework/input.h"
 #include "framework/led.h"
+#include "framework/note.h"
+#include "framework/output.h"
+#include "framework/string_voice.c"
 #include "framework/touch.h"
 
 static int product_note = -1;
 static FmDisplayState starter_display;
 static FmGestureRouter starter_gestures;
 static FmLedFrame starter_leds;
+static FmInputPump starter_input;
+static FmNoteTracker starter_notes;
+static FmStringEngine string_engine;
+static FmMainOutput main_output;
 static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
+
+static int starter_key_to_note(void *context, uint8_t key)
+{
+    (void)context;
+    return 53 + (int)key;
+}
+
+static void starter_input_note(void *context, const FmInputNoteEvent *event)
+{
+    (void)context;
+    if (!event || (event->on && !event->transition.became_held)
+        || (!event->on && !event->transition.became_released))
+        return;
+    if (event->on)
+        fm_string_engine_note_on(&string_engine, event->note,
+                                 event->velocity);
+    else
+        fm_string_engine_note_off(&string_engine, event->note);
+}
+
+static void starter_input_panic(void *context)
+{
+    (void)context;
+    fm_string_engine_panic(&string_engine);
+}
+
+static void starter_input_cc(void *context, const FmMidiMessage *message)
+{
+    (void)context;
+    (void)message;
+}
+
+static void starter_input_realtime(void *context, uint8_t status)
+{
+    (void)context;
+    (void)status;
+}
+
+static void starter_drain_midi(void)
+{
+    uint32_t packet;
+    int port;
+    while (plat_midi_in(&packet, &port))
+        fm_input_pump_midi(&starter_input, packet,
+                           port == PORT_USB ? FM_MIDI_SOURCE_USB
+                                            : port == PORT_TRS
+                                                ? FM_MIDI_SOURCE_TRS
+                                                : FM_MIDI_SOURCE_UNKNOWN);
+}
 
 static void starter_draw(void)
 {
@@ -49,7 +106,7 @@ static void starter_draw(void)
     } else {
         cv_text(16, 30, &FONT_B, APP_NAME, C_HI);
         cv_text(16, 72, &FONT_XS, "FOUNDATION STARTER", C_WHITE);
-        cv_text(16, 112, &FONT_XS, "SAFE SILENCE", C_WHITE);
+        cv_text(16, 112, &FONT_XS, "STRING VOICE / DIAGNOSTIC", C_WHITE);
         cv_text(16, 220, &FONT_XS, "EDIT DEV  /  LONG EDIT CREDITS", C_GRAY);
     }
     cv_blit(0, 0);
@@ -79,6 +136,18 @@ void app_init(void)
     starter_display = (FmDisplayState){0};
     starter_gestures = (FmGestureRouter){0};
     starter_leds = (FmLedFrame){0};
+    starter_input = (FmInputPump){0};
+    fm_note_tracker_init(&starter_notes);
+    fm_string_engine_init(&string_engine);
+    fm_main_output_init(&main_output);
+    {
+        const FmInputCallbacks callbacks = {
+            starter_input_note, starter_input_cc,
+            starter_input_realtime, starter_input_panic
+        };
+        fm_input_pump_init(&starter_input, &starter_notes, NKEYS,
+                           starter_key_to_note, 0, callbacks, 0);
+    }
     starter_boot_sampled = 0u;
     starter_dev = 0u;
     starter_credits = 0u;
@@ -86,11 +155,10 @@ void app_init(void)
 
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
-    (void)master_q12;
-    for (uint32_t index = 0; index < n; ++index) {
-        lr[2u * index] = 0;
-        lr[2u * index + 1u] = 0;
-    }
+    starter_drain_midi();
+    fm_string_engine_render(&string_engine, lr, n, master_q12);
+    for (uint32_t index = 0; index < 2u * n; ++index)
+        lr[index] = fm_main_output_apply(&main_output, lr[index]);
 }
 
 void app_panic(void)
@@ -128,7 +196,7 @@ void app_frame(void)
             starter_dev = 1u;
     }
     fm_touch_poll();
-    (void)fm_touch_keys();
+    fm_input_pump_touch(&starter_input, fm_touch_keys());
     FmGestureEvents events = fm_gesture_update(
         &starter_gestures, plat_buttons(), 90u);
     if (starter_credits) {
@@ -172,6 +240,22 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "credits_home_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_HOME)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "string_held")) {
+        *got = starter_notes.held_count;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "string_active_voices")) {
+        *got = (int)fm_string_engine_active_voices(&string_engine);
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "string_output_peak")) {
+        *got = string_engine.output_peak;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "string_output_clip")) {
+        *got = string_engine.output_clip;
         return 1;
     }
     if (!__builtin_strcmp(what, "splash_contract")) {
