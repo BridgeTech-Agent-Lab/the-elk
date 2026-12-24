@@ -10,6 +10,7 @@
 #include "framework/instrument.c"
 #include "framework/input.h"
 #include "framework/led.h"
+#include "framework/mono_voice.c"
 #include "framework/note.h"
 #include "framework/output.h"
 #include "framework/string_voice.c"
@@ -22,6 +23,7 @@ static FmLedFrame starter_leds;
 static FmInputPump starter_input;
 static FmNoteTracker starter_notes;
 static FmStringEngine string_engine;
+static FmMonoVoice bass_voice;
 static FmMainOutput main_output;
 static int32_t starter_output_peak;
 static uint8_t starter_output_clip;
@@ -29,12 +31,13 @@ static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
 static int8_t starter_octave;
-static uint8_t starter_controls[4] = {127u, 0u, 64u, 0u};
+static uint8_t starter_controls[4] = {127u, 64u, 64u, 0u};
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
 
 enum {
     THE_ELK_OCTAVE_MIN = -4,
-    THE_ELK_OCTAVE_MAX = 4
+    THE_ELK_OCTAVE_MAX = 4,
+    THE_ELK_BASS_SPLIT = 53
 };
 
 static int starter_key_to_note(void *context, uint8_t key)
@@ -74,17 +77,25 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
         || (!event->on && !event->transition.became_released))
         return;
     product_note = event->on ? (int)event->note : -1;
-    if (event->on)
+    if (event->note < THE_ELK_BASS_SPLIT) {
+        if (event->on)
+            fm_mono_voice_note_on(&bass_voice, event->note,
+                                  event->velocity);
+        else
+            fm_mono_voice_note_off(&bass_voice, event->note);
+    } else if (event->on) {
         fm_string_engine_note_on(&string_engine, event->note,
                                  event->velocity);
-    else
+    } else {
         fm_string_engine_note_off(&string_engine, event->note);
+    }
 }
 
 static void starter_input_panic(void *context)
 {
     (void)context;
     fm_string_engine_panic(&string_engine);
+    fm_mono_voice_panic(&bass_voice);
 }
 
 static void starter_input_cc(void *context, const FmMidiMessage *message)
@@ -213,13 +224,14 @@ void app_init(void)
     starter_input = (FmInputPump){0};
     fm_note_tracker_init(&starter_notes);
     fm_string_engine_init(&string_engine);
+    fm_mono_voice_init(&bass_voice);
     fm_main_output_init(&main_output);
     starter_output_peak = 0;
     starter_output_clip = 0u;
     for (uint32_t role = 0; role < NE; ++role)
         starter_encoder_acceleration[role] = (FmEncoderAcceleration){0};
     starter_controls[0] = 127u;
-    starter_controls[1] = 0u;
+    starter_controls[1] = 64u;
     starter_controls[2] = 64u;
     starter_controls[3] = 0u;
     {
@@ -242,6 +254,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 
     starter_drain_midi();
     fm_string_engine_render(&string_engine, lr, n, string_master);
+    {
+        uint32_t bass_master = (master_q12 * starter_controls[1] + 63u)
+            / 127u;
+        fm_mono_voice_render(&bass_voice, lr, n, bass_master);
+    }
     for (uint32_t index = 0; index < 2u * n; ++index) {
         lr[index] = fm_main_output_apply(&main_output, lr[index]);
         if (lr[index] > 8388607 || lr[index] < -8388608)
@@ -369,6 +386,15 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "string_active_voices")) {
         *got = (int)fm_string_engine_active_voices(&string_engine);
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "bass_active")) {
+        *got = (int)fm_mono_voice_is_active(&bass_voice);
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "bass_note")) {
+        *got = fm_mono_voice_is_active(&bass_voice)
+            ? (int)fm_mono_voice_current_note(&bass_voice) : -1;
         return 1;
     }
     if (!__builtin_strcmp(what, "string_output_peak")) {

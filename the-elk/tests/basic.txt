@@ -63,7 +63,7 @@ expect octave 4
 
 # Player-facing K controls are bounded and K1 also scales string output.
 expect strings_level 127
-expect solo_level 0
+expect solo_level 64
 expect tone 64
 expect ensemble 0
 turn K1 -20
@@ -71,7 +71,7 @@ turn K2 10
 turn K3 10
 turn K4 10
 expect strings_level 107
-expect solo_level 10
+expect solo_level 74
 expect tone 74
 expect ensemble 10
 
@@ -117,3 +117,18 @@ expect string_active_voices 1
 midi TRS 80 40 00
 wait 500
 expect string_held 0
+
+# Notes below F3 are routed to the monophonic Bass/Perc voice.
+midi USB 90 30 7F
+wait 100
+expect bass_active 1
+expect bass_note 48
+midi USB 90 2C 7F
+wait 100
+expect bass_note 44
+midi USB 80 2C 00
+wait 100
+expect bass_note 48
+midi USB 80 30 00
+wait 500
+expect bass_active 0
