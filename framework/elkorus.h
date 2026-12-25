@@ -15,6 +15,8 @@ typedef struct {
 
 void fm_elkorus_init(FmElkorus *effect);
 void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
-                        uint8_t gain, uint8_t phase_180);
+                        uint8_t gain, uint8_t phase_180,
+                        uint8_t high_rate, uint8_t high_level,
+                        uint8_t low_rate, uint8_t low_level);
 
 #endif

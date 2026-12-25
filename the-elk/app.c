@@ -35,10 +35,15 @@ static uint8_t starter_dev;
 static uint8_t starter_credits;
 static uint8_t starter_glo;
 static uint8_t starter_fx;
+static uint8_t starter_fx_page;
 static int8_t starter_octave;
 static uint8_t starter_controls[4] = {127u, 64u, 64u, 0u};
 static uint8_t starter_ensemble_gain = 64u;
 static uint8_t starter_ensemble_phase;
+static uint8_t starter_ensemble_high_rate = 10u;
+static uint8_t starter_ensemble_high_level = 32u;
+static uint8_t starter_ensemble_low_rate;
+static uint8_t starter_ensemble_low_level = 64u;
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
 
 static void elk_render_begin(void *context)
@@ -149,6 +154,25 @@ static void starter_int_text(int32_t value, char *out)
     *out = 0;
 }
 
+static void starter_hz_text(uint8_t rate, uint8_t high, char *out)
+{
+    uint32_t tenths = high ? 11u + ((uint32_t)rate * 219u) / 127u
+                           : 3u + ((uint32_t)rate * 61u) / 127u;
+    uint32_t whole = tenths / 10u;
+    uint32_t index = 0u;
+    if (whole >= 10u) {
+        out[index++] = (char)('0' + whole / 10u);
+        out[index++] = (char)('0' + whole % 10u);
+    } else {
+        out[index++] = (char)('0' + whole);
+    }
+    out[index++] = '.';
+    out[index++] = (char)('0' + tenths % 10u);
+    out[index++] = 'H';
+    out[index++] = 'Z';
+    out[index] = 0;
+}
+
 static void starter_input_note(void *context, const FmInputNoteEvent *event)
 {
     (void)context;
@@ -211,15 +235,35 @@ static void starter_drain_encoders(void)
         if (role == EN_K1 && starter_glo && delta) {
             int32_t value = (int32_t)main_output.db + delta;
             fm_main_output_set_db(&main_output, value);
-        } else if (role == EN_K1 && starter_fx && delta) {
+        } else if (starter_fx && starter_fx_page == 0u
+                   && role == EN_K1 && delta) {
             int32_t value = (int32_t)starter_ensemble_gain + delta;
             if (value < 0)
                 value = 0;
             if (value > 127)
                 value = 127;
             starter_ensemble_gain = (uint8_t)value;
-        } else if (role == EN_K2 && starter_fx && delta) {
+        } else if (starter_fx && starter_fx_page == 0u
+                   && role == EN_K2 && delta) {
             starter_ensemble_phase = delta > 0 ? 1u : 0u;
+        } else if (starter_fx && starter_fx_page == 1u && delta) {
+            uint8_t *control = 0;
+            if (role == EN_K1)
+                control = &starter_ensemble_high_rate;
+            else if (role == EN_K2)
+                control = &starter_ensemble_high_level;
+            else if (role == EN_K3)
+                control = &starter_ensemble_low_rate;
+            else if (role == EN_K4)
+                control = &starter_ensemble_low_level;
+            if (control) {
+                int32_t value = (int32_t)*control + delta;
+                if (value < 0)
+                    value = 0;
+                if (value > 127)
+                    value = 127;
+                *control = (uint8_t)value;
+            }
         } else if (role >= EN_K1 && role <= EN_K3 &&
                    !starter_dev && !starter_credits && !starter_glo
                    && !starter_fx && delta) {
@@ -247,6 +291,15 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_octave);
     signature = fm_display_signature_mix(signature, starter_ensemble_gain);
     signature = fm_display_signature_mix(signature, starter_ensemble_phase);
+    signature = fm_display_signature_mix(signature, starter_fx_page);
+    signature = fm_display_signature_mix(signature,
+                                         starter_ensemble_high_rate);
+    signature = fm_display_signature_mix(signature,
+                                         starter_ensemble_high_level);
+    signature = fm_display_signature_mix(signature,
+                                         starter_ensemble_low_rate);
+    signature = fm_display_signature_mix(signature,
+                                         starter_ensemble_low_level);
     for (uint32_t control = 0; control < 4u; ++control)
         signature = fm_display_signature_mix(signature,
                                              starter_controls[control]);
@@ -289,7 +342,7 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 178, "K1 MAIN OUTPUT TRIM",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
-    } else if (starter_fx) {
+    } else if (starter_fx && starter_fx_page == 0u) {
         fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
@@ -316,6 +369,34 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 196,
                        "FULL-WET STEREO EFFECT", FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "K1 GAIN / K2 PHASE",
+                       FM_RENDER_DIM);
+    } else if (starter_fx) {
+        char high_hz[8];
+        char low_hz[8];
+        starter_hz_text(starter_ensemble_high_rate, 1u, high_hz);
+        starter_hz_text(starter_ensemble_low_rate, 0u, low_hz);
+        fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
+                       FM_RENDER_TITLE);
+        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 42, "LFO MODULATION",
+                       FM_RENDER_HEADING);
+        fm_render_text(&elk_render_ops, 8, 82, "HIGH FREQ", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 102, high_hz, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 68, 82, "HIGH LEVEL",
+                       FM_RENDER_LABEL);
+        starter_int_text(starter_ensemble_high_level, value);
+        fm_render_text(&elk_render_ops, 68, 102, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 140, "LOW FREQ", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 160, low_hz, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 68, 140, "LOW LEVEL",
+                       FM_RENDER_LABEL);
+        starter_int_text(starter_ensemble_low_level, value);
+        fm_render_text(&elk_render_ops, 68, 160, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 196,
+                       "TWO INDEPENDENT SINE LFOs", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 222,
+                       "K1 HFREQ / K2 HLVL / K3 LFREQ / K4 LLVL",
                        FM_RENDER_DIM);
     } else {
         fm_render_text(&elk_render_ops, 8, 10, APP_NAME, FM_RENDER_TITLE);
@@ -384,7 +465,8 @@ static void starter_update_lights(void)
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME);
     else if (starter_fx)
-        bright_buttons |= (1u << B_FX) | (1u << B_HOME);
+        bright_buttons |= (1u << B_FX) | (1u << B_HOME)
+            | (1u << B_SEL);
     else
         bright_buttons |= (1u << B_GLO) | (1u << B_FX);
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
@@ -420,6 +502,10 @@ void app_init(void)
     starter_controls[3] = 0u;
     starter_ensemble_gain = 64u;
     starter_ensemble_phase = 0u;
+    starter_ensemble_high_rate = 10u;
+    starter_ensemble_high_level = 32u;
+    starter_ensemble_low_rate = 0u;
+    starter_ensemble_low_level = 64u;
     {
         const FmInputCallbacks callbacks = {
             starter_input_note, starter_input_cc,
@@ -433,6 +519,7 @@ void app_init(void)
     starter_credits = 0u;
     starter_glo = 0u;
     starter_fx = 0u;
+    starter_fx_page = 0u;
     starter_octave = 0;
 }
 
@@ -449,7 +536,11 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         fm_mono_voice_render(&bass_voice, lr, n, bass_master);
     }
     fm_elkorus_process(&ensemble, lr, n, starter_ensemble_gain,
-                       starter_ensemble_phase);
+                       starter_ensemble_phase,
+                       starter_ensemble_high_rate,
+                       starter_ensemble_high_level,
+                       starter_ensemble_low_rate,
+                       starter_ensemble_low_level);
     for (uint32_t index = 0; index < 2u * n; ++index) {
         lr[index] = fm_main_output_apply(&main_output, lr[index]);
         if (lr[index] > 8388607 || lr[index] < -8388608)
@@ -513,6 +604,10 @@ void app_frame(void)
     } else if (starter_fx) {
         if (events.short_press & (1u << B_HOME))
             starter_fx = 0u;
+        else if (events.short_press & (1u << B_FX))
+            starter_fx_page = 0u;
+        else if (events.short_press & (1u << B_SEL))
+            starter_fx_page = starter_fx_page == 0u ? 1u : 0u;
     } else if (events.short_press & (1u << B_GLO)) {
         starter_glo = 1u;
     } else if (events.short_press & (1u << B_FX)) {
@@ -565,6 +660,10 @@ int app_expect(const char *what, int *got)
         *got = starter_fx;
         return 1;
     }
+    if (!__builtin_strcmp(what, "fx_page_number")) {
+        *got = starter_fx_page + 1u;
+        return 1;
+    }
     if (!__builtin_strcmp(what, "fx_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_FX)) != 0u;
         return 1;
@@ -595,6 +694,22 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "ensemble_phase")) {
         *got = starter_ensemble_phase;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "ensemble_high_rate")) {
+        *got = starter_ensemble_high_rate;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "ensemble_high_level")) {
+        *got = starter_ensemble_high_level;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "ensemble_low_rate")) {
+        *got = starter_ensemble_low_rate;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "ensemble_low_level")) {
+        *got = starter_ensemble_low_level;
         return 1;
     }
     if (!__builtin_strcmp(what, "main_db")) {

@@ -70,10 +70,12 @@ animated, imperfect, and emotionally unstable, with safe output limits and a
 curated default that sounds beautiful before it sounds frightening.
 
 The first staged player-facing page exposes GAIN on K1 and the 120/180-degree
-phase mode on K2. The page is full-wet; there is no player-facing dry/mix
-control. Later pages may expose the two LFO rates, depths, delay-line levels,
-line pans, and EQ choices. The Elkorus remains a product-specific effect and
-is not required to use the generic Foundation Library FX CAL page.
+phase mode on K2. The second page exposes high-LFO frequency and level on K1
+and K2, and low-LFO frequency and level on K3 and K4. The page is full-wet;
+there is no player-facing dry/mix control. Later pages may expose the
+delay-line levels, line pans, and EQ choices. The Elkorus remains a
+product-specific effect and is not required to use the generic Foundation
+Library FX CAL page.
 
 ## Sources
 

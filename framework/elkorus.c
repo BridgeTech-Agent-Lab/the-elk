@@ -46,6 +46,12 @@ static int32_t elkorus_clamp(int32_t sample)
     return sample;
 }
 
+static uint32_t elkorus_rate_increment(uint8_t rate, uint32_t minimum,
+                                       uint32_t maximum)
+{
+    return minimum + ((uint32_t)rate * (maximum - minimum)) / 127u;
+}
+
 void fm_elkorus_init(FmElkorus *effect)
 {
     if (effect)
@@ -53,7 +59,9 @@ void fm_elkorus_init(FmElkorus *effect)
 }
 
 void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
-                        uint8_t gain, uint8_t phase_180)
+                        uint8_t gain, uint8_t phase_180,
+                        uint8_t high_rate, uint8_t high_level,
+                        uint8_t low_rate, uint8_t low_level)
 {
     if (!effect || !lr)
         return;
@@ -61,6 +69,10 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
         gain = 127u;
     phase_180 = phase_180 ? 1u : 0u;
     uint32_t gain_q12 = ((uint32_t)gain * 8192u + 63u) / 127u;
+    uint32_t high_increment = elkorus_rate_increment(
+        high_rate, 101000u, 2058000u);
+    uint32_t low_increment = elkorus_rate_increment(
+        low_rate, 26800u, 572000u);
 
     for (uint32_t frame = 0; frame < frames; ++frame) {
         const uint32_t phase_offset[3] = {
@@ -79,8 +91,15 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
                               : input_right;
             routed_input = (int32_t)(((int64_t)routed_input * gain_q12)
                                      >> 12);
-            int32_t modulation = (elkorus_sine(effect->low_phase + phase)
-                + elkorus_sine(effect->high_phase + phase)) / 2;
+            int32_t low_modulation = elkorus_sine(effect->low_phase + phase);
+            int32_t high_modulation = elkorus_sine(effect->high_phase + phase);
+            int32_t modulation = (low_modulation * (int32_t)low_level
+                                  + high_modulation * (int32_t)high_level)
+                / 127;
+            if (modulation > 32767)
+                modulation = 32767;
+            if (modulation < -32767)
+                modulation = -32767;
             int32_t delay_q8 = (48 << 8)
                 + ((modulation * (12 << 8)) >> 15);
             int32_t delayed = elkorus_delay_read(
@@ -106,8 +125,8 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
 
         effect->write = (effect->write + 1u)
             & (FM_ELKORUS_DELAY_SAMPLES - 1u);
-        effect->low_phase += 24348u;
-        effect->high_phase += 243478u;
+        effect->low_phase += low_increment;
+        effect->high_phase += high_increment;
         lr[2u * frame] = elkorus_clamp(wet_left);
         lr[2u * frame + 1u] = elkorus_clamp(wet_right);
     }

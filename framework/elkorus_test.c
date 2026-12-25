@@ -17,6 +17,8 @@ int main(void)
     int32_t phase_120[2u * 512u];
     int32_t stereo[2u * 512u];
     int32_t mono[2u * 512u];
+    int32_t lfo_low[2u * 512u];
+    int32_t lfo_high[2u * 512u];
     uint32_t stereo_difference = 0u;
 
     for (uint32_t frame = 0; frame < 512u; ++frame) {
@@ -25,7 +27,7 @@ int main(void)
         block[2u * frame + 1u] = block[2u * frame];
     }
     fm_elkorus_init(&effect);
-    fm_elkorus_process(&effect, block, 512u, 0u, 0u);
+    fm_elkorus_process(&effect, block, 512u, 0u, 0u, 10u, 32u, 0u, 64u);
     for (uint32_t index = 0; index < 2u * 512u; ++index)
         CHECK(block[index] == 0);
 
@@ -35,7 +37,7 @@ int main(void)
         block[2u * frame + 1u] = block[2u * frame];
     }
     fm_elkorus_init(&effect);
-    fm_elkorus_process(&effect, block, 512u, 64u, 0u);
+    fm_elkorus_process(&effect, block, 512u, 64u, 0u, 10u, 32u, 0u, 64u);
     for (uint32_t index = 0; index < 2u * 512u; ++index)
         phase_120[index] = block[index];
     for (uint32_t frame = 256u; frame < 512u; ++frame) {
@@ -55,7 +57,7 @@ int main(void)
         block[2u * frame + 1u] = block[2u * frame];
     }
     fm_elkorus_init(&effect);
-    fm_elkorus_process(&effect, block, 512u, 64u, 1u);
+    fm_elkorus_process(&effect, block, 512u, 64u, 1u, 10u, 32u, 0u, 64u);
     stereo_difference = 0u;
     for (uint32_t index = 0; index < 2u * 512u; ++index) {
         int32_t difference = block[index] - phase_120[index];
@@ -73,12 +75,38 @@ int main(void)
         mono[2u * frame + 1u] = 0;
     }
     fm_elkorus_init(&effect);
-    fm_elkorus_process(&effect, stereo, 512u, 64u, 0u);
+    fm_elkorus_process(&effect, stereo, 512u, 64u, 0u, 10u, 32u, 0u, 64u);
     fm_elkorus_init(&effect);
-    fm_elkorus_process(&effect, mono, 512u, 64u, 0u);
+    fm_elkorus_process(&effect, mono, 512u, 64u, 0u, 10u, 32u, 0u, 64u);
     stereo_difference = 0u;
     for (uint32_t index = 0; index < 2u * 512u; ++index) {
         int32_t difference = stereo[index] - mono[index];
+        stereo_difference += (uint32_t)(difference < 0 ? -difference
+                                                        : difference);
+    }
+    CHECK(stereo_difference > 100000u);
+
+    for (uint32_t frame = 0; frame < 512u; ++frame) {
+        block[2u * frame] = (int32_t)((frame * 7919u) & 0x1FFFFFu)
+            - 0x100000;
+        block[2u * frame + 1u] = block[2u * frame];
+    }
+    fm_elkorus_init(&effect);
+    fm_elkorus_process(&effect, block, 512u, 64u, 0u, 0u, 0u, 0u, 127u);
+    for (uint32_t index = 0; index < 2u * 512u; ++index)
+        lfo_low[index] = block[index];
+    for (uint32_t frame = 0; frame < 512u; ++frame) {
+        block[2u * frame] = (int32_t)((frame * 7919u) & 0x1FFFFFu)
+            - 0x100000;
+        block[2u * frame + 1u] = block[2u * frame];
+    }
+    fm_elkorus_init(&effect);
+    fm_elkorus_process(&effect, block, 512u, 64u, 0u, 127u, 0u, 0u, 0u);
+    for (uint32_t index = 0; index < 2u * 512u; ++index)
+        lfo_high[index] = block[index];
+    stereo_difference = 0u;
+    for (uint32_t index = 0; index < 2u * 512u; ++index) {
+        int32_t difference = lfo_high[index] - lfo_low[index];
         stereo_difference += (uint32_t)(difference < 0 ? -difference
                                                         : difference);
     }
