@@ -152,10 +152,6 @@ enum {
     THE_ELK_HOWLIN_START_HOLD_MS = 5000
 };
 
-/* Temporary hardware-test setting; restore the final Easter-egg odds after
- * the alternate splash has been confirmed on-device. */
-enum { THE_ELK_SPLASH_ALTERNATE_DENOMINATOR = 2u };
-
 static int starter_key_to_note(void *context, uint8_t key)
 {
     int note;
@@ -921,8 +917,7 @@ void app_init(void)
     starter_splash_random_state = plat_ms() ^ 0xA5C31F27u;
 #endif
     starter_splash_alternate =
-        ((starter_splash_random() >> 8)
-         % THE_ELK_SPLASH_ALTERNATE_DENOMINATOR) == 0u;
+        ((starter_splash_random() >> 8) % 20u) == 0u;
     starter_octave = 0;
 }
 
