@@ -54,8 +54,25 @@ static uint32_t elkorus_rate_increment(uint8_t rate, uint32_t minimum,
 
 void fm_elkorus_init(FmElkorus *effect)
 {
-    if (effect)
+    if (effect) {
         *effect = (FmElkorus){0};
+        effect->line_level[0] = 127u;
+        effect->line_level[1] = 127u;
+        effect->line_level[2] = 127u;
+        effect->line_pan[0] = 64u;
+        effect->line_pan[1] = 32u;
+        effect->line_pan[2] = 95u;
+    }
+}
+
+void fm_elkorus_set_line(FmElkorus *effect, uint8_t line, uint8_t level,
+                         uint8_t pan, uint8_t eq2)
+{
+    if (!effect || line >= 3u)
+        return;
+    effect->line_level[line] = level > 127u ? 127u : level;
+    effect->line_pan[line] = pan > 127u ? 127u : pan;
+    effect->line_eq[line] = eq2 ? 1u : 0u;
 }
 
 void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
@@ -106,16 +123,14 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
                 effect->delay[line], effect->write, delay_q8);
 
             effect->delay[line][effect->write] = routed_input;
-            if (line == 0u) {
-                wet_left += delayed / 2;
-                wet_right += delayed / 2;
-            } else if (line == 1u) {
-                wet_left += (delayed * 3) / 4;
-                wet_right += delayed / 4;
-            } else {
-                wet_left += delayed / 4;
-                wet_right += (delayed * 3) / 4;
+            if (effect->line_eq[line]) {
+                effect->eq_state[line] = (effect->eq_state[line] * 3
+                                           + delayed) / 4;
+                delayed = effect->eq_state[line];
             }
+            delayed = (delayed * effect->line_level[line]) / 127;
+            wet_left += (delayed * (127 - effect->line_pan[line])) / 127;
+            wet_right += (delayed * effect->line_pan[line]) / 127;
         }
 
         /* The three panned lines can sum to 1.5x in one output lane. Keep

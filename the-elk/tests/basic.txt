@@ -123,6 +123,17 @@ expect ensemble_high_level 39
 expect ensemble_low_rate 9
 expect ensemble_low_level 75
 tap SEL
+expect fx_page_number 3
+expect ensemble_line1_level 127
+expect ensemble_line1_pan 64
+expect ensemble_line1_eq 0
+turn K1 -10
+turn K2 20
+turn K3 1
+expect ensemble_line1_level 117
+expect ensemble_line1_pan 84
+expect ensemble_line1_eq 1
+tap SEL
 expect fx_page_number 1
 tap HOME
 wait 10
