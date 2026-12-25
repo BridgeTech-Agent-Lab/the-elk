@@ -171,6 +171,8 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_fx);
     signature = fm_display_signature_mix(signature, main_output.db);
     signature = fm_display_signature_mix(signature, starter_octave);
+    signature = fm_display_signature_mix(signature, starter_ensemble_gain);
+    signature = fm_display_signature_mix(signature, starter_ensemble_phase);
     for (uint32_t control = 0; control < 4u; ++control)
         signature = fm_display_signature_mix(signature,
                                              starter_controls[control]);
