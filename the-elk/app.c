@@ -328,6 +328,7 @@ static void starter_draw_howlin(void)
     static uint8_t frame[240u * 240u / 2u];
     static int32_t cached_frame = -1;
 
+    cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
     if (cached_frame != (int32_t)starter_howlin_frame) {
         starter_howlin_decode_frame(starter_howlin_frame, frame);
         cached_frame = starter_howlin_frame;

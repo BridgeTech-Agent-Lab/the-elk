@@ -14716,5 +14716,5 @@ static const uint32_t howlin_elk_frame_count = 16u;
 static const uint32_t howlin_elk_display_size = 240u;
 static const uint32_t howlin_elk_frame_width = 240u;
 static const uint32_t howlin_elk_frame_height = 240u;
-static const uint32_t howlin_elk_frame_origin_x = 12u;
+static const uint32_t howlin_elk_frame_origin_x = 28u;
 static const uint32_t howlin_elk_frame_origin_y = 10u;
