@@ -129,6 +129,21 @@ wet-path headroom normalization. The next gates are formal resource
 measurement, broader fixed-note and sweep captures, player-facing
 calibration, and a release decision.
 
+## Engineering maintenance notes
+
+The Howlin' Elk animation exposed a display-lifecycle requirement. Its first
+renderer reused the shared canvas and called `cv_blit()` without first calling
+`cv_begin()`. Foundation's `cv_begin()` performs the LCD synchronization
+barrier before the canvas is reused; omitting it caused a repeatable visible
+frame flash during the heavier, near-full-screen frames. The renderer now
+calls `cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK)` before each
+animation frame. The generated artwork is validated independently, and the
+final elk placement is X=28, Y=10.
+
+This is a product-local fix and does not expose the Easter egg in player-facing
+documentation. Future custom animations must preserve the same canvas
+synchronization and bounded-rendering rules.
+
 ## Kordbot companion direction
 
 The Elk is a strong candidate for an Isla Instruments Kordbot controller, but
