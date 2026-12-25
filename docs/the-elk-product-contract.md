@@ -37,7 +37,9 @@ product from any of those manufacturers.
 - K4 initially controls the Elkorus-inspired stereo Ensemble wet mix. The
   first pass uses three short modulated delay lines and two fixed-rate,
   de-phased LFOs; K4 is the player-facing wet mix and deeper effect controls
-  remain future DEV work.
+  remain future DEV work. The next Ensemble revision should promote the
+  Elkorus control architecture into a complete, high-headroom ear-candy
+  design rather than treating the effect as a small guitar-pedal emulation.
 - GLO exposes MAIN output trim from -24 dB through 0 dB. The product boots at
   -24 dB and K1 adjusts the trim while the GLO page is active.
 - Explicit Bass/Perc note-priority and retrigger behavior.
@@ -58,7 +60,25 @@ generic FX menu. The intended model is Synthoma's Elkorus family:
 - summed and de-phased modulation;
 - line phase relationships suitable for 120-degree and 180-degree behavior;
 - controlled line levels, tone/EQ, and stereo placement;
-- bounded dry/wet mixing and safe output gain.
+- bounded dry/wet mixing and safe output gain;
+- input GAIN with generous internal headroom;
+- independent high-LFO frequency and level;
+- independent low-LFO frequency and level;
+- per-line level, pan, and two-position EQ selection;
+- selectable 120-degree or 180-degree phase relationship for lines 2 and 3.
+
+The reference panel suggests that the Elkorus character comes primarily from
+its complete stereo delay/modulation architecture and available headroom, not
+from a deliberately imitated “mojo” component recipe. The FM-1 model should
+therefore pursue behavioral and musical equivalence: dramatic, thin, phasey,
+uneven, and slightly uncanny movement is welcome, while uncontrolled clipping,
+painful high-frequency harshness, and listener fatigue are not.
+
+The full control set is the target sound-design model. The FM-1 player-facing
+page may still present a curated subset, with the remaining controls on DEV
+pages or mapped through a later multi-page interface. Compiled defaults must
+remain musical and safe, so the expanded model can deliver immediate ear
+candy without requiring the player to understand every delay line.
 
 The reusable Library may also receive standalone Phaser, Flanger, and Chorus
 effects. Those modules are fallback, test, and reuse assets; The Elk does not

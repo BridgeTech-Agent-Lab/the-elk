@@ -20,6 +20,13 @@ The published V3 guide describes approximately these control ranges:
 - selectable phase relationships between delay lines;
 - individual delay-line level, EQ, and pan controls.
 
+The photographed V3 rack panel also exposes input gain and an explicit
+high-headroom, mains-powered signal path. This is an important modeling clue:
+the target is a powerful studio/rack ensemble processor, not a 9V guitar pedal
+whose character must be explained by deliberately starved “mojo” components.
+The digital model should spend its complexity on the stereo architecture,
+modulation relationships, line voicing, and controlled headroom.
+
 For a typical ensemble setting, the guide recommends the high LFO running
 roughly five to ten times faster than the low LFO, with the high LFO at a
 shallower depth.
@@ -35,11 +42,34 @@ the ear:
 - line levels remain normalized as depth changes;
 - the dry path is available for stable mix control;
 - low-frequency material is protected from excessive pitch wobble;
-- the output is bounded before MAIN attenuation.
+- the output is bounded before MAIN attenuation;
+- internal gain staging preserves headroom through the summed delay lines;
+- the expanded model can become thin, phasey, and unsettling without becoming
+  painfully harsh.
+
+## Expanded FM-1 model target
+
+The next model-design pass should account for the complete reference control
+surface:
+
+- GAIN;
+- high-LFO frequency and level;
+- low-LFO frequency and level;
+- delay-line 1, 2, and 3 level and pan;
+- per-line EQ1/EQ2 voicing;
+- 120/180-degree 2/3 phase selection.
+
+These controls are not all required on the first player page. They define the
+behavioral space that should be available to the model and its DEV calibration
+pages. The acceptance target is “Italian horror soundtrack ear candy”: broad,
+animated, imperfect, and emotionally unstable, with safe output limits and a
+curated default that sounds beautiful before it sounds frightening.
 
 The player-facing version may expose only a small number of controls such as
 ENSEMBLE, WIDTH, and MOTION. DEV pages may expose the two LFO rates, depths,
-phase mode, delay-line levels, and line pans for calibration.
+input gain, phase mode, delay-line levels, line pans, and EQ choices for
+calibration. The Elkorus remains a product-specific effect and is not required
+to use the generic Foundation Library FX CAL page.
 
 ## Sources
 
