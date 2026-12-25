@@ -215,7 +215,8 @@ static void starter_draw(void)
         cv_text(160, 96, &FONT_B, value, C_HI);
         cv_text(16, 124, &FONT_XS, "K2 PHASE", C_GRAY);
         cv_text(160, 124, &FONT_B,
-                starter_ensemble_phase ? "180 DEG" : "120 DEG", C_HI);
+                starter_ensemble_phase ? "180" : "120", C_HI);
+        cv_text(200, 124, &FONT_XS, "DEG", C_WHITE);
         cv_text(16, 160, &FONT_XS, "FULL-WET STEREO EFFECT", C_GRAY);
         cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
     } else {
