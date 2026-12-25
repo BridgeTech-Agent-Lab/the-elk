@@ -278,6 +278,16 @@ static void starter_drain_encoders(void)
     }
 }
 
+static void starter_update_octave(uint32_t pressed)
+{
+    if ((pressed & (1u << B_OCTDN))
+        && starter_octave > THE_ELK_OCTAVE_MIN)
+        --starter_octave;
+    if ((pressed & (1u << B_OCTUP))
+        && starter_octave < THE_ELK_OCTAVE_MAX)
+        ++starter_octave;
+}
+
 static void starter_draw(void)
 {
     char value[12];
@@ -602,6 +612,7 @@ void app_frame(void)
         if (events.short_press & (1u << B_HOME))
             starter_glo = 0u;
     } else if (starter_fx) {
+        starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
             starter_fx = 0u;
         else if (events.short_press & (1u << B_FX))
@@ -615,12 +626,7 @@ void app_frame(void)
     } else if (events.long_press & (1u << B_EDIT)) {
         starter_credits = 1u;
     } else {
-        if ((events.pressed & (1u << B_OCTDN)) &&
-            starter_octave > THE_ELK_OCTAVE_MIN)
-            --starter_octave;
-        if ((events.pressed & (1u << B_OCTUP)) &&
-            starter_octave < THE_ELK_OCTAVE_MAX)
-            ++starter_octave;
+        starter_update_octave(events.pressed);
     }
     starter_update_lights();
     starter_draw();

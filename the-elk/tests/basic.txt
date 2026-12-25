@@ -95,6 +95,9 @@ tap FX
 expect fx_page 1
 expect fx_led 1
 expect fx_page_number 1
+expect octave 4
+tap OCT-
+expect octave 3
 expect ensemble_gain 64
 expect ensemble_phase 0
 turn K1 10
@@ -105,6 +108,8 @@ turn K2 -1
 expect ensemble_phase 0
 tap SEL
 expect fx_page_number 2
+tap OCT+
+expect octave 4
 expect ensemble_high_rate 10
 expect ensemble_high_level 32
 expect ensemble_low_rate 0
