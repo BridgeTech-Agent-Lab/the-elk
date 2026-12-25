@@ -3,7 +3,6 @@ wait 200
 expect app_name 10
 expect note -1
 expect splash_contract 1
-expect splash_alternate 1
 expect build_id_visible 1
 expect package_identity_visible 1
 press EDIT

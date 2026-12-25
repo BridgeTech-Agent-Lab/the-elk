@@ -27,33 +27,6 @@
         [26, 18, 102],
         [28, 5, 81]
       ]
-    },
-    {
-      "name": "the-elk-splash-alternate",
-      "source": "docs/ui/the-elk/the-elk-splash-alternate.png",
-      "output": "the-elk/ui/the_elk_splash_alternate_assets.h",
-      "symbol": "the_elk_splash_alternate",
-      "width": 240,
-      "height": 240,
-      "budget_bytes": 20000,
-      "palette": [
-        [253, 204, 136],
-        [119, 172, 212],
-        [250, 111, 81],
-        [32, 115, 190],
-        [247, 64, 119],
-        [242, 74, 57],
-        [152, 61, 135],
-        [1, 68, 139],
-        [231, 31, 146],
-        [175, 26, 147],
-        [103, 11, 164],
-        [97, 19, 105],
-        [37, 15, 129],
-        [41, 5, 122],
-        [26, 18, 102],
-        [28, 5, 81]
-      ]
     }
   ]
 }
