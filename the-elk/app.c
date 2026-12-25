@@ -914,15 +914,6 @@ void app_init(void)
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
     starter_howlin_next_ms = 0u;
-#ifdef PLAT_HOST
-    /* Exercise the alternate splash path deterministically in host tests. */
-    starter_splash_random_state = 18u;
-#else
-    starter_splash_random_state = plat_ms() ^ 0xA5C31F27u;
-#endif
-    starter_splash_alternate =
-        ((starter_splash_random() >> 8)
-         % THE_ELK_SPLASH_ALTERNATE_DENOMINATOR) == 0u;
     starter_octave = 0;
 }
 
@@ -1001,6 +992,19 @@ static uint32_t starter_splash_random(void)
     return starter_splash_random_state;
 }
 
+static void starter_select_splash(void)
+{
+#ifdef PLAT_HOST
+    /* Exercise the alternate splash path deterministically in host tests. */
+    starter_splash_random_state = 18u;
+#else
+    starter_splash_random_state = plat_ms() ^ 0xA5C31F27u;
+#endif
+    starter_splash_alternate =
+        ((starter_splash_random() >> 8)
+         % THE_ELK_SPLASH_ALTERNATE_DENOMINATOR) == 0u;
+}
+
 static void starter_draw_splash(const uint8_t *data, uint32_t data_size,
                                 uint32_t packed_size, uint32_t width,
                                 uint32_t height, const int *colors)
@@ -1063,6 +1067,7 @@ static void starter_draw_splash(const uint8_t *data, uint32_t data_size,
 
 void app_splash(void)
 {
+    starter_select_splash();
     if (starter_splash_alternate) {
         starter_draw_splash(
             the_elk_splash_alternate_data,
