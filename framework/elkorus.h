@@ -11,11 +11,10 @@ typedef struct {
     uint32_t write;
     uint32_t low_phase;
     uint32_t high_phase;
-    uint16_t mix_q15;
 } FmElkorus;
 
 void fm_elkorus_init(FmElkorus *effect);
 void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
-                        uint8_t mix);
+                        uint8_t gain, uint8_t phase_180);
 
 #endif

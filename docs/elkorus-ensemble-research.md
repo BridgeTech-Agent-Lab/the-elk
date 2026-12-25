@@ -40,7 +40,8 @@ the ear:
 - slow and fast modulation are independent controls internally;
 - each line receives a known phase offset;
 - line levels remain normalized as depth changes;
-- the dry path is available for stable mix control;
+- the first staged FM-1 page is full-wet, with input GAIN providing the
+  controllable headroom and drive range;
 - low-frequency material is protected from excessive pitch wobble;
 - the output is bounded before MAIN attenuation;
 - internal gain staging preserves headroom through the summed delay lines;
@@ -65,11 +66,11 @@ pages. The acceptance target is “Italian horror soundtrack ear candy”: broad
 animated, imperfect, and emotionally unstable, with safe output limits and a
 curated default that sounds beautiful before it sounds frightening.
 
-The player-facing version may expose only a small number of controls such as
-ENSEMBLE, WIDTH, and MOTION. DEV pages may expose the two LFO rates, depths,
-input gain, phase mode, delay-line levels, line pans, and EQ choices for
-calibration. The Elkorus remains a product-specific effect and is not required
-to use the generic Foundation Library FX CAL page.
+The first staged player-facing page exposes GAIN on K1 and the 120/180-degree
+phase mode on K2. The page is full-wet; there is no player-facing dry/mix
+control. Later pages may expose the two LFO rates, depths, delay-line levels,
+line pans, and EQ choices. The Elkorus remains a product-specific effect and
+is not required to use the generic Foundation Library FX CAL page.
 
 ## Sources
 

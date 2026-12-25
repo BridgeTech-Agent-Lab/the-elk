@@ -83,7 +83,6 @@ expect octave 4
 expect strings_level 127
 expect solo_level 64
 expect tone 64
-expect ensemble 0
 turn K1 -20
 turn K2 10
 turn K3 10
@@ -91,13 +90,18 @@ turn K4 10
 expect strings_level 107
 expect solo_level 74
 expect tone 74
-expect ensemble 0
 expect fx_page 0
 tap FX
 expect fx_page 1
 expect fx_led 1
+expect ensemble_gain 64
+expect ensemble_phase 0
 turn K1 10
-expect ensemble 10
+expect ensemble_gain 74
+turn K2 1
+expect ensemble_phase 1
+turn K2 -1
+expect ensemble_phase 0
 tap HOME
 wait 10
 expect fx_page 0

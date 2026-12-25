@@ -53,37 +53,24 @@ void fm_elkorus_init(FmElkorus *effect)
 }
 
 void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
-                        uint8_t mix)
+                        uint8_t gain, uint8_t phase_180)
 {
     if (!effect || !lr)
         return;
-    if (mix > 127u)
-        mix = 127u;
+    if (gain > 127u)
+        gain = 127u;
+    phase_180 = phase_180 ? 1u : 0u;
+    uint32_t gain_q12 = ((uint32_t)gain * 8192u + 63u) / 127u;
 
     for (uint32_t frame = 0; frame < frames; ++frame) {
         const uint32_t phase_offset[3] = {
-            0u, 0x55555555u, 0xAAAAAAAAu
+            0u, phase_180 ? 0x80000000u : 0x55555555u,
+            phase_180 ? 0x80000000u : 0xAAAAAAAAu
         };
         int32_t input = (lr[2u * frame] + lr[2u * frame + 1u]) / 2;
         int32_t wet_left = 0;
         int32_t wet_right = 0;
-        uint32_t target_mix = ((uint32_t)mix * 32768u + 63u) / 127u;
-        uint32_t current_mix = effect->mix_q15;
-
-        /* Move the wet/dry balance over a few samples so a K4 move cannot
-         * create a discontinuity in the output waveform. */
-        if (current_mix < target_mix) {
-            current_mix += 256u;
-            if (current_mix > target_mix)
-                current_mix = target_mix;
-        } else if (current_mix > target_mix) {
-            if (current_mix > 256u
-                && current_mix - 256u > target_mix)
-                current_mix -= 256u;
-            else
-                current_mix = target_mix;
-        }
-        effect->mix_q15 = (uint16_t)current_mix;
+        input = (int32_t)(((int64_t)input * gain_q12) >> 12);
 
         for (uint32_t line = 0; line < 3u; ++line) {
             uint32_t phase = phase_offset[line];
@@ -108,7 +95,7 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
         }
 
         /* The three panned lines can sum to 1.5x in one output lane. Keep
-         * the wet path at unity maximum before applying the mix control. */
+         * the full-wet path at unity maximum before returning it. */
         wet_left = (wet_left * 2) / 3;
         wet_right = (wet_right * 2) / 3;
 
@@ -116,11 +103,7 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
             & (FM_ELKORUS_DELAY_SAMPLES - 1u);
         effect->low_phase += 24348u;
         effect->high_phase += 243478u;
-        lr[2u * frame] = elkorus_clamp(
-            (int32_t)(((int64_t)input * (32768u - current_mix)
-                + (int64_t)wet_left * current_mix) >> 15));
-        lr[2u * frame + 1u] = elkorus_clamp(
-            (int32_t)(((int64_t)input * (32768u - current_mix)
-                + (int64_t)wet_right * current_mix) >> 15));
+        lr[2u * frame] = elkorus_clamp(wet_left);
+        lr[2u * frame + 1u] = elkorus_clamp(wet_right);
     }
 }

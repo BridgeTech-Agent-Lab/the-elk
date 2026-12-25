@@ -14,23 +14,28 @@ int main(void)
 {
     FmElkorus effect;
     int32_t block[2u * 512u];
-    int32_t bypass[2u * 512u];
+    int32_t phase_120[2u * 512u];
     uint32_t stereo_difference = 0u;
 
     for (uint32_t frame = 0; frame < 512u; ++frame) {
         block[2u * frame] = (int32_t)((frame * 7919u) & 0x1FFFFFu)
             - 0x100000;
         block[2u * frame + 1u] = block[2u * frame];
-        bypass[2u * frame] = block[2u * frame];
-        bypass[2u * frame + 1u] = block[2u * frame + 1u];
     }
     fm_elkorus_init(&effect);
-    fm_elkorus_process(&effect, block, 512u, 0u);
+    fm_elkorus_process(&effect, block, 512u, 0u, 0u);
     for (uint32_t index = 0; index < 2u * 512u; ++index)
-        CHECK(block[index] == bypass[index]);
+        CHECK(block[index] == 0);
 
+    for (uint32_t frame = 0; frame < 512u; ++frame) {
+        block[2u * frame] = (int32_t)((frame * 7919u) & 0x1FFFFFu)
+            - 0x100000;
+        block[2u * frame + 1u] = block[2u * frame];
+    }
     fm_elkorus_init(&effect);
-    fm_elkorus_process(&effect, block, 512u, 127u);
+    fm_elkorus_process(&effect, block, 512u, 64u, 0u);
+    for (uint32_t index = 0; index < 2u * 512u; ++index)
+        phase_120[index] = block[index];
     for (uint32_t frame = 256u; frame < 512u; ++frame) {
         int32_t difference = block[2u * frame] - block[2u * frame + 1u];
         stereo_difference += (uint32_t)(difference < 0 ? -difference
@@ -39,6 +44,21 @@ int main(void)
         CHECK(block[2u * frame] >= -8388608);
         CHECK(block[2u * frame + 1u] <= 8388607);
         CHECK(block[2u * frame + 1u] >= -8388608);
+    }
+    CHECK(stereo_difference > 100000u);
+
+    for (uint32_t frame = 0; frame < 512u; ++frame) {
+        block[2u * frame] = (int32_t)((frame * 7919u) & 0x1FFFFFu)
+            - 0x100000;
+        block[2u * frame + 1u] = block[2u * frame];
+    }
+    fm_elkorus_init(&effect);
+    fm_elkorus_process(&effect, block, 512u, 64u, 1u);
+    stereo_difference = 0u;
+    for (uint32_t index = 0; index < 2u * 512u; ++index) {
+        int32_t difference = block[index] - phase_120[index];
+        stereo_difference += (uint32_t)(difference < 0 ? -difference
+                                                        : difference);
     }
     CHECK(stereo_difference > 100000u);
     return 0;

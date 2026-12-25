@@ -36,6 +36,8 @@ static uint8_t starter_glo;
 static uint8_t starter_fx;
 static int8_t starter_octave;
 static uint8_t starter_controls[4] = {127u, 64u, 64u, 0u};
+static uint8_t starter_ensemble_gain = 64u;
+static uint8_t starter_ensemble_phase;
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
 
 enum {
@@ -137,12 +139,14 @@ static void starter_drain_encoders(void)
             int32_t value = (int32_t)main_output.db + delta;
             fm_main_output_set_db(&main_output, value);
         } else if (role == EN_K1 && starter_fx && delta) {
-            int32_t value = (int32_t)starter_controls[3] + delta;
+            int32_t value = (int32_t)starter_ensemble_gain + delta;
             if (value < 0)
                 value = 0;
             if (value > 127)
                 value = 127;
-            starter_controls[3] = (uint8_t)value;
+            starter_ensemble_gain = (uint8_t)value;
+        } else if (role == EN_K2 && starter_fx && delta) {
+            starter_ensemble_phase = delta > 0 ? 1u : 0u;
         } else if (role >= EN_K1 && role <= EN_K3 &&
                    !starter_dev && !starter_credits && !starter_glo
                    && !starter_fx && delta) {
@@ -206,10 +210,13 @@ static void starter_draw(void)
     } else if (starter_fx) {
         cv_text(16, 30, &FONT_B, "FX", C_HI);
         cv_text(16, 60, &FONT_XS, "ELKORUS ENSEMBLE", C_WHITE);
-        cv_text(16, 96, &FONT_XS, "K1 MIX", C_GRAY);
-        starter_int_text(starter_controls[3], value);
+        cv_text(16, 96, &FONT_XS, "K1 GAIN", C_GRAY);
+        starter_int_text(starter_ensemble_gain, value);
         cv_text(160, 96, &FONT_B, value, C_HI);
-        cv_text(16, 132, &FONT_XS, "SIGNATURE STEREO EFFECT", C_GRAY);
+        cv_text(16, 124, &FONT_XS, "K2 PHASE", C_GRAY);
+        cv_text(160, 124, &FONT_B,
+                starter_ensemble_phase ? "180 DEG" : "120 DEG", C_HI);
+        cv_text(16, 160, &FONT_XS, "FULL-WET STEREO EFFECT", C_GRAY);
         cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
     } else {
         cv_text(16, 30, &FONT_B, APP_NAME, C_HI);
@@ -308,6 +315,8 @@ void app_init(void)
     starter_controls[1] = 64u;
     starter_controls[2] = 64u;
     starter_controls[3] = 0u;
+    starter_ensemble_gain = 64u;
+    starter_ensemble_phase = 0u;
     {
         const FmInputCallbacks callbacks = {
             starter_input_note, starter_input_cc,
@@ -336,7 +345,8 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             / 127u;
         fm_mono_voice_render(&bass_voice, lr, n, bass_master);
     }
-    fm_elkorus_process(&ensemble, lr, n, starter_controls[3]);
+    fm_elkorus_process(&ensemble, lr, n, starter_ensemble_gain,
+                       starter_ensemble_phase);
     for (uint32_t index = 0; index < 2u * n; ++index) {
         lr[index] = fm_main_output_apply(&main_output, lr[index]);
         if (lr[index] > 8388607 || lr[index] < -8388608)
@@ -476,8 +486,12 @@ int app_expect(const char *what, int *got)
         *got = starter_controls[2];
         return 1;
     }
-    if (!__builtin_strcmp(what, "ensemble")) {
-        *got = starter_controls[3];
+    if (!__builtin_strcmp(what, "ensemble_gain")) {
+        *got = starter_ensemble_gain;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "ensemble_phase")) {
+        *got = starter_ensemble_phase;
         return 1;
     }
     if (!__builtin_strcmp(what, "main_db")) {
