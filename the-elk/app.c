@@ -17,6 +17,7 @@
 #include "framework/render.h"
 #include "framework/string_voice.c"
 #include "framework/touch.h"
+#include "ui/howlin_elk_assets.h"
 
 static int product_note = -1;
 static FmDisplayState starter_display;
@@ -36,6 +37,10 @@ static uint8_t starter_credits;
 static uint8_t starter_glo;
 static uint8_t starter_fx;
 static uint8_t starter_fx_page;
+static uint8_t starter_howlin_active;
+static uint8_t starter_howlin_phase;
+static uint8_t starter_howlin_frame;
+static uint32_t starter_howlin_next_ms;
 static int8_t starter_octave;
 static uint8_t starter_controls[4] = {127u, 64u, 64u, 0u};
 static uint8_t starter_ensemble_gain = 64u;
@@ -130,7 +135,15 @@ static const FmCreditsDescriptor elk_credits = {
 enum {
     THE_ELK_OCTAVE_MIN = -4,
     THE_ELK_OCTAVE_MAX = 4,
-    THE_ELK_BASS_SPLIT = 36
+    THE_ELK_BASS_SPLIT = 36,
+    THE_ELK_HOWLIN_FORWARD = 0,
+    THE_ELK_HOWLIN_PEAK_HOLD = 1,
+    THE_ELK_HOWLIN_REVERSE = 2,
+    THE_ELK_HOWLIN_START_HOLD = 3,
+    THE_ELK_HOWLIN_FORWARD_MS = 67,
+    THE_ELK_HOWLIN_PEAK_HOLD_MS = 2000,
+    THE_ELK_HOWLIN_REVERSE_MS = 33,
+    THE_ELK_HOWLIN_START_HOLD_MS = 5000
 };
 
 static int starter_key_to_note(void *context, uint8_t key)
@@ -180,6 +193,208 @@ static void starter_hz_text(uint8_t rate, uint8_t high, char *out)
     out[index++] = 'H';
     out[index++] = 'Z';
     out[index] = 0;
+}
+
+static uint8_t starter_howlin_window[4096];
+
+static void starter_draw_howlin_row(const uint8_t *row, uint32_t width,
+                                    int32_t origin_x, int32_t origin_y,
+                                    const int *colors, uint32_t transparent)
+{
+    uint32_t x = 0u;
+
+    while (x < width) {
+        uint32_t color_index =
+            (row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu;
+        uint32_t start = x++;
+        while (x < width &&
+               (((row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu) ==
+                color_index))
+            ++x;
+        if (color_index != transparent)
+            cv_rect(origin_x + (int32_t)start, origin_y,
+                    (int32_t)(x - start), 1, colors[color_index]);
+    }
+}
+
+static void starter_draw_howlin_background(void)
+{
+    static uint8_t row[(240u + 1u) / 2u];
+    uint32_t input = 0u;
+    uint32_t output = 0u;
+    uint32_t window_position = 0u;
+    uint32_t row_bytes = 0u;
+    uint8_t control = 0u;
+    uint8_t control_bits = 0u;
+
+    while (output < howlin_elk_background_packed_size &&
+           input < howlin_elk_background_data_size) {
+        if (!control_bits) {
+            control = howlin_elk_background_data[input++];
+            control_bits = 8u;
+        }
+        if (control & 1u) {
+            uint8_t value = howlin_elk_background_data[input++];
+            starter_howlin_window[window_position] = value;
+            row[row_bytes++] = value;
+            window_position = (window_position + 1u) & 4095u;
+            ++output;
+            if (row_bytes == sizeof row) {
+                starter_draw_howlin_row(
+                    row, howlin_elk_display_size, 0,
+                    (int32_t)(output / sizeof row) - 1,
+                    howlin_elk_background_colors, 16u);
+                row_bytes = 0u;
+            }
+        } else {
+            uint32_t offset =
+                ((uint32_t)howlin_elk_background_data[input] << 4) |
+                ((uint32_t)howlin_elk_background_data[input + 1u] >> 4);
+            uint32_t length =
+                (howlin_elk_background_data[input + 1u] & 0x0Fu) + 3u;
+            input += 2u;
+            for (uint32_t index = 0u;
+                 index < length && output < howlin_elk_background_packed_size;
+                 ++index) {
+                uint8_t value = starter_howlin_window[
+                    (window_position - offset) & 4095u];
+                starter_howlin_window[window_position] = value;
+                row[row_bytes++] = value;
+                window_position = (window_position + 1u) & 4095u;
+                ++output;
+                if (row_bytes == sizeof row) {
+                    starter_draw_howlin_row(
+                        row, howlin_elk_display_size, 0,
+                        (int32_t)(output / sizeof row) - 1,
+                        howlin_elk_background_colors, 16u);
+                    row_bytes = 0u;
+                }
+            }
+        }
+        control >>= 1;
+        --control_bits;
+    }
+}
+
+static void starter_howlin_decode_frame(uint32_t frame_index,
+                                        uint8_t *frame)
+{
+    uint32_t input = 0u;
+    uint32_t output = 0u;
+    uint32_t window_position = 0u;
+    uint8_t control = 0u;
+    uint8_t control_bits = 0u;
+    uint32_t start = frame_index * howlin_elk_frame_packed_size;
+    uint32_t end = start + howlin_elk_frame_packed_size;
+    uint32_t total = howlin_elk_frames_packed_size;
+
+    while (output < total && input < howlin_elk_frames_data_size) {
+        if (!control_bits) {
+            control = howlin_elk_frames_data[input++];
+            control_bits = 8u;
+        }
+        if (control & 1u) {
+            uint8_t value = howlin_elk_frames_data[input++];
+            starter_howlin_window[window_position] = value;
+            if (output >= start && output < end)
+                frame[output - start] = value;
+            window_position = (window_position + 1u) & 4095u;
+            ++output;
+        } else {
+            uint32_t offset =
+                ((uint32_t)howlin_elk_frames_data[input] << 4) |
+                ((uint32_t)howlin_elk_frames_data[input + 1u] >> 4);
+            uint32_t length =
+                (howlin_elk_frames_data[input + 1u] & 0x0Fu) + 3u;
+            input += 2u;
+            for (uint32_t index = 0u;
+                 index < length && output < total; ++index) {
+                uint8_t value = starter_howlin_window[
+                    (window_position - offset) & 4095u];
+                starter_howlin_window[window_position] = value;
+                if (output >= start && output < end)
+                    frame[output - start] = value;
+                window_position = (window_position + 1u) & 4095u;
+                ++output;
+            }
+        }
+        control >>= 1;
+        --control_bits;
+    }
+}
+
+static void starter_draw_howlin(void)
+{
+    static uint8_t frame[240u * 240u / 2u];
+    static int32_t cached_frame = -1;
+
+    if (cached_frame != (int32_t)starter_howlin_frame) {
+        starter_howlin_decode_frame(starter_howlin_frame, frame);
+        cached_frame = starter_howlin_frame;
+    }
+    starter_draw_howlin_background();
+    for (uint32_t y = 0u; y < howlin_elk_frame_height; ++y)
+        starter_draw_howlin_row(
+            &frame[y * ((howlin_elk_frame_width + 1u) / 2u)],
+            howlin_elk_frame_width,
+            (int32_t)howlin_elk_frame_origin_x,
+            (int32_t)howlin_elk_frame_origin_y + (int32_t)y,
+            howlin_elk_frame_colors, 0u);
+    cv_blit(0, 0);
+}
+
+static void starter_howlin_start(void)
+{
+    starter_howlin_active = 1u;
+    starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
+    starter_howlin_frame = 0u;
+    starter_howlin_next_ms = plat_ms() + THE_ELK_HOWLIN_FORWARD_MS;
+}
+
+static void starter_howlin_stop(void)
+{
+    starter_howlin_active = 0u;
+    starter_howlin_frame = 0u;
+}
+
+static void starter_howlin_tick(uint32_t now_ms)
+{
+    if (!starter_howlin_active)
+        return;
+    while ((int32_t)(now_ms - starter_howlin_next_ms) >= 0) {
+        switch (starter_howlin_phase) {
+        case THE_ELK_HOWLIN_FORWARD:
+            if (starter_howlin_frame + 1u < howlin_elk_frame_count) {
+                ++starter_howlin_frame;
+                starter_howlin_next_ms += THE_ELK_HOWLIN_FORWARD_MS;
+            } else {
+                starter_howlin_phase = THE_ELK_HOWLIN_PEAK_HOLD;
+                starter_howlin_next_ms = now_ms +
+                    THE_ELK_HOWLIN_PEAK_HOLD_MS;
+            }
+            break;
+        case THE_ELK_HOWLIN_PEAK_HOLD:
+            starter_howlin_phase = THE_ELK_HOWLIN_REVERSE;
+            starter_howlin_frame = howlin_elk_frame_count - 2u;
+            starter_howlin_next_ms = now_ms + THE_ELK_HOWLIN_REVERSE_MS;
+            break;
+        case THE_ELK_HOWLIN_REVERSE:
+            if (starter_howlin_frame > 0u) {
+                --starter_howlin_frame;
+                starter_howlin_next_ms += THE_ELK_HOWLIN_REVERSE_MS;
+            } else {
+                starter_howlin_phase = THE_ELK_HOWLIN_START_HOLD;
+                starter_howlin_next_ms = now_ms +
+                    THE_ELK_HOWLIN_START_HOLD_MS;
+            }
+            break;
+        default:
+            starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
+            starter_howlin_frame = 0u;
+            starter_howlin_next_ms = now_ms + THE_ELK_HOWLIN_FORWARD_MS;
+            break;
+        }
+    }
 }
 
 static void starter_input_note(void *context, const FmInputNoteEvent *event)
@@ -348,6 +563,9 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_credits);
     signature = fm_display_signature_mix(signature, starter_glo);
     signature = fm_display_signature_mix(signature, starter_fx);
+    signature = fm_display_signature_mix(signature, starter_howlin_active);
+    signature = fm_display_signature_mix(signature, starter_howlin_phase);
+    signature = fm_display_signature_mix(signature, starter_howlin_frame);
     signature = fm_display_signature_mix(signature, main_output.db);
     signature = fm_display_signature_mix(signature, starter_octave);
     signature = fm_display_signature_mix(signature, starter_ensemble_gain);
@@ -384,6 +602,11 @@ static void starter_draw(void)
                                              starter_controls[control]);
     if (!fm_display_should_redraw(&starter_display, signature))
         return;
+
+    if (starter_howlin_active) {
+        starter_draw_howlin();
+        return;
+    }
 
     if (starter_credits) {
         const FmCreditsRenderModel model = {
@@ -603,7 +826,9 @@ static void starter_update_lights(void)
     const uint32_t all_keys = (1u << NKEYS) - 1u;
     uint32_t bright_buttons = 0u;
 
-    if (starter_credits)
+    if (starter_howlin_active)
+        bright_buttons |= 1u << B_HOME;
+    else if (starter_credits)
         bright_buttons |= (1u << B_EDIT) | (1u << B_HOME);
     else if (starter_dev)
         bright_buttons |= 1u << B_EDIT;
@@ -674,6 +899,10 @@ void app_init(void)
     starter_glo = 0u;
     starter_fx = 0u;
     starter_fx_page = 0u;
+    starter_howlin_active = 0u;
+    starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
+    starter_howlin_frame = 0u;
+    starter_howlin_next_ms = 0u;
     starter_octave = 0;
 }
 
@@ -755,7 +984,10 @@ void app_frame(void)
     FmGestureEvents events = fm_gesture_update(
         &starter_gestures, plat_buttons(), 90u);
     starter_drain_encoders();
-    if (starter_credits) {
+    if (starter_howlin_active) {
+        if (events.short_press & (1u << B_HOME))
+            starter_howlin_stop();
+    } else if (starter_credits) {
         if (events.short_press & (1u << B_HOME))
             starter_credits = 0u;
     } else if (starter_dev) {
@@ -776,11 +1008,16 @@ void app_frame(void)
         starter_glo = 1u;
     } else if (events.short_press & (1u << B_FX)) {
         starter_fx = 1u;
+    } else if (events.long_press & (1u << B_LFO)) {
+        starter_howlin_start();
+    } else if (events.pressed & (1u << B_LFO)) {
+        /* LFO is reserved for the hidden Easter egg on the root page. */
     } else if (events.long_press & (1u << B_EDIT)) {
         starter_credits = 1u;
     } else {
         starter_update_octave(events.pressed);
     }
+    starter_howlin_tick(plat_ms());
     starter_update_lights();
     starter_draw();
 }
@@ -809,6 +1046,18 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "credits_page")) {
         *got = starter_credits;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "howlin_active")) {
+        *got = starter_howlin_active;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "howlin_frame")) {
+        *got = starter_howlin_frame + 1u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "howlin_home_led")) {
+        *got = (starter_leds.bright_buttons & (1u << B_HOME)) != 0u;
         return 1;
     }
     if (!__builtin_strcmp(what, "glo_page")) {

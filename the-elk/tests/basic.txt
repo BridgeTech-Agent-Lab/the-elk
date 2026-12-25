@@ -25,6 +25,18 @@ wait 10
 expect credits_page 0
 expect credits_home_led 0
 
+# LFO is the hidden Howlin' Elk Easter-egg entry. HOME exits the animation.
+press LFO
+wait 1600
+expect howlin_active 1
+expect howlin_frame 16
+expect howlin_home_led 1
+release LFO
+tap HOME
+wait 10
+expect howlin_active 0
+expect howlin_home_led 0
+
 # GLO exposes the safe MAIN output trim without changing its -24 dB boot default.
 expect glo_page 0
 expect main_db -24

@@ -91,6 +91,7 @@ jobs:
         run: |
           set -euo pipefail
           fm1-base/.venv/bin/python project/tools/generate_assets.py
+          fm1-base/.venv/bin/python project/tools/generate_howlin_elk_assets.py
           git -C project diff --exit-code
 
       - name: Cache verified target dependency state
