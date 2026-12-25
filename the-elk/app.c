@@ -18,6 +18,7 @@
 #include "framework/string_voice.c"
 #include "framework/touch.h"
 #include "ui/howlin_elk_assets.h"
+#include "ui/the_elk_splash_assets.h"
 
 static int product_note = -1;
 static FmDisplayState starter_display;
@@ -957,12 +958,83 @@ void app_ui_init(void)
     lcd_fill(0, 0, FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
 }
 
+static void starter_draw_splash_row(const uint8_t *row, uint32_t y)
+{
+    uint32_t x = 0u;
+
+    while (x < the_elk_splash_width) {
+        uint32_t color_index =
+            (row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu;
+        uint32_t start = x++;
+        while (x < the_elk_splash_width
+               && (((row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu)
+                   == color_index))
+            ++x;
+        cv_rect((int32_t)start, (int32_t)y, (int32_t)(x - start), 1,
+                the_elk_splash_colors[color_index]);
+    }
+}
+
+static void starter_draw_splash(void)
+{
+    static uint8_t window[4096];
+    static uint8_t row[120];
+    uint32_t input = 0u;
+    uint32_t output = 0u;
+    uint32_t window_position = 0u;
+    uint32_t row_bytes = 0u;
+    uint8_t control = 0u;
+    uint8_t control_bits = 0u;
+
+    cv_begin(the_elk_splash_width, the_elk_splash_height,
+             the_elk_splash_colors[0]);
+    while (output < the_elk_splash_packed_size
+           && input < the_elk_splash_data_size) {
+        if (!control_bits) {
+            control = the_elk_splash_data[input++];
+            control_bits = 8u;
+        }
+        if (control & 1u) {
+            uint8_t value = the_elk_splash_data[input++];
+            window[window_position] = value;
+            row[row_bytes++] = value;
+            window_position = (window_position + 1u) & 4095u;
+            ++output;
+            if (row_bytes == sizeof row) {
+                starter_draw_splash_row(row, (output / sizeof row) - 1u);
+                row_bytes = 0u;
+            }
+        } else {
+            uint32_t offset =
+                ((uint32_t)the_elk_splash_data[input] << 4)
+                | ((uint32_t)the_elk_splash_data[input + 1u] >> 4);
+            uint32_t length =
+                (the_elk_splash_data[input + 1u] & 0x0Fu) + 3u;
+            input += 2u;
+            for (uint32_t index = 0u;
+                 index < length && output < the_elk_splash_packed_size;
+                 ++index) {
+                uint8_t value = window[(window_position - offset) & 4095u];
+                window[window_position] = value;
+                row[row_bytes++] = value;
+                window_position = (window_position + 1u) & 4095u;
+                ++output;
+                if (row_bytes == sizeof row) {
+                    starter_draw_splash_row(row, (output / sizeof row) - 1u);
+                    row_bytes = 0u;
+                }
+            }
+        }
+        control >>= 1;
+        --control_bits;
+    }
+    cv_text(8, 219, &FONT_T, PRODUCT_VERSION_LABEL, C_WHITE);
+    cv_blit(0, 0);
+}
+
 void app_splash(void)
 {
-    cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
-    cv_text(16, 92, &FONT_B, APP_NAME, C_HI);
-    cv_text(16, 124, &FONT_XS, PRODUCT_VERSION_LABEL, C_WHITE);
-    cv_blit(0, 0);
+    starter_draw_splash();
 #ifndef PLAT_HOST
     fm1_delay_ms(3000u);
 #endif
