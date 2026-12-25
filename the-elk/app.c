@@ -50,6 +50,9 @@ static uint8_t starter_ensemble_line1_eq;
 static uint8_t starter_ensemble_line2_level = 127u;
 static uint8_t starter_ensemble_line2_pan = 32u;
 static uint8_t starter_ensemble_line2_eq;
+static uint8_t starter_ensemble_line3_level = 127u;
+static uint8_t starter_ensemble_line3_pan = 95u;
+static uint8_t starter_ensemble_line3_eq;
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
 
 static void elk_render_begin(void *context)
@@ -298,6 +301,20 @@ static void starter_drain_encoders(void)
             } else if (role == EN_K3) {
                 starter_ensemble_line2_eq = delta > 0 ? 1u : 0u;
             }
+        } else if (starter_fx && starter_fx_page == 4u && delta) {
+            if (role == EN_K1 || role == EN_K2) {
+                uint8_t *control = role == EN_K1
+                    ? &starter_ensemble_line3_level
+                    : &starter_ensemble_line3_pan;
+                int32_t value = (int32_t)*control + delta;
+                if (value < 0)
+                    value = 0;
+                if (value > 127)
+                    value = 127;
+                *control = (uint8_t)value;
+            } else if (role == EN_K3) {
+                starter_ensemble_line3_eq = delta > 0 ? 1u : 0u;
+            }
         } else if (role >= EN_K1 && role <= EN_K3 &&
                    !starter_dev && !starter_credits && !starter_glo
                    && !starter_fx && delta) {
@@ -356,6 +373,12 @@ static void starter_draw(void)
                                          starter_ensemble_line2_pan);
     signature = fm_display_signature_mix(signature,
                                          starter_ensemble_line2_eq);
+    signature = fm_display_signature_mix(signature,
+                                         starter_ensemble_line3_level);
+    signature = fm_display_signature_mix(signature,
+                                         starter_ensemble_line3_pan);
+    signature = fm_display_signature_mix(signature,
+                                         starter_ensemble_line3_eq);
     for (uint32_t control = 0; control < 4u; ++control)
         signature = fm_display_signature_mix(signature,
                                              starter_controls[control]);
@@ -476,7 +499,7 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 222,
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
-    } else if (starter_fx) {
+    } else if (starter_fx && starter_fx_page == 3u) {
         fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
@@ -492,6 +515,28 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 128, 82, "EQ", FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 128, 102,
                        starter_ensemble_line2_eq ? "EQ2" : "EQ1",
+                       FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 196,
+                       "STEREO DELAY-LINE VOICING", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 222,
+                       "K1 LEVEL / K2 PAN / K3 EQ",
+                       FM_RENDER_DIM);
+    } else if (starter_fx) {
+        fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
+                       FM_RENDER_TITLE);
+        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 3",
+                       FM_RENDER_HEADING);
+        fm_render_text(&elk_render_ops, 8, 82, "LEVEL", FM_RENDER_LABEL);
+        starter_int_text(starter_ensemble_line3_level, value);
+        fm_render_text(&elk_render_ops, 8, 102, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 68, 82, "PAN", FM_RENDER_LABEL);
+        starter_int_text(starter_ensemble_line3_pan, value);
+        fm_render_text(&elk_render_ops, 68, 102, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 128, 82, "EQ", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 128, 102,
+                       starter_ensemble_line3_eq ? "EQ2" : "EQ1",
                        FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 196,
                        "STEREO DELAY-LINE VOICING", FM_RENDER_LABEL);
@@ -612,6 +657,9 @@ void app_init(void)
     starter_ensemble_line2_level = 127u;
     starter_ensemble_line2_pan = 32u;
     starter_ensemble_line2_eq = 0u;
+    starter_ensemble_line3_level = 127u;
+    starter_ensemble_line3_pan = 95u;
+    starter_ensemble_line3_eq = 0u;
     {
         const FmInputCallbacks callbacks = {
             starter_input_note, starter_input_cc,
@@ -647,6 +695,9 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     fm_elkorus_set_line(&ensemble, 1u, starter_ensemble_line2_level,
                         starter_ensemble_line2_pan,
                         starter_ensemble_line2_eq);
+    fm_elkorus_set_line(&ensemble, 2u, starter_ensemble_line3_level,
+                        starter_ensemble_line3_pan,
+                        starter_ensemble_line3_eq);
     fm_elkorus_process(&ensemble, lr, n, starter_ensemble_gain,
                        starter_ensemble_phase,
                        starter_ensemble_high_rate,
@@ -720,7 +771,7 @@ void app_frame(void)
         else if (events.short_press & (1u << B_FX))
             starter_fx_page = 0u;
         else if (events.short_press & (1u << B_SEL))
-            starter_fx_page = (starter_fx_page + 1u) % 4u;
+            starter_fx_page = (starter_fx_page + 1u) % 5u;
     } else if (events.short_press & (1u << B_GLO)) {
         starter_glo = 1u;
     } else if (events.short_press & (1u << B_FX)) {
@@ -842,6 +893,18 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "ensemble_line2_eq")) {
         *got = starter_ensemble_line2_eq;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "ensemble_line3_level")) {
+        *got = starter_ensemble_line3_level;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "ensemble_line3_pan")) {
+        *got = starter_ensemble_line3_pan;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "ensemble_line3_eq")) {
+        *got = starter_ensemble_line3_eq;
         return 1;
     }
     if (!__builtin_strcmp(what, "main_db")) {
