@@ -47,6 +47,9 @@ product from any of those manufacturers.
   -24 dB and K1 adjusts the trim while the GLO page is active.
 - Explicit Bass/Perc note-priority and retrigger behavior.
 - Stereo output through the signature ensemble effect.
+- Stereo input routing follows the Elkorus model: delay line 1 receives left,
+  delay line 2 receives a 50/50 left/right blend, and delay line 3 receives
+  right. Mono sources remain compatible because both input lanes are equal.
 - Safe default output level and no uncontrolled gain at boot.
 
 The supported MIDI note range and the number of simultaneously sounding notes

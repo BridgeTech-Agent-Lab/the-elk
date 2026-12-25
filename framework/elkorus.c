@@ -67,13 +67,18 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
             0u, phase_180 ? 0x80000000u : 0x55555555u,
             phase_180 ? 0x80000000u : 0xAAAAAAAAu
         };
-        int32_t input = (lr[2u * frame] + lr[2u * frame + 1u]) / 2;
+        int32_t input_left = lr[2u * frame];
+        int32_t input_right = lr[2u * frame + 1u];
         int32_t wet_left = 0;
         int32_t wet_right = 0;
-        input = (int32_t)(((int64_t)input * gain_q12) >> 12);
 
         for (uint32_t line = 0; line < 3u; ++line) {
             uint32_t phase = phase_offset[line];
+            int32_t routed_input = line == 0u ? input_left
+                : line == 1u ? (input_left + input_right) / 2
+                              : input_right;
+            routed_input = (int32_t)(((int64_t)routed_input * gain_q12)
+                                     >> 12);
             int32_t modulation = (elkorus_sine(effect->low_phase + phase)
                 + elkorus_sine(effect->high_phase + phase)) / 2;
             int32_t delay_q8 = (48 << 8)
@@ -81,7 +86,7 @@ void fm_elkorus_process(FmElkorus *effect, int32_t *lr, uint32_t frames,
             int32_t delayed = elkorus_delay_read(
                 effect->delay[line], effect->write, delay_q8);
 
-            effect->delay[line][effect->write] = input;
+            effect->delay[line][effect->write] = routed_input;
             if (line == 0u) {
                 wet_left += delayed / 2;
                 wet_right += delayed / 2;

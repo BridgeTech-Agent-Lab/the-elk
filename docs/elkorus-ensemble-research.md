@@ -39,6 +39,9 @@ the ear:
 
 - slow and fast modulation are independent controls internally;
 - each line receives a known phase offset;
+- line 1 receives the left input, line 2 receives a 50/50 left/right blend,
+  and line 3 receives the right input, preserving the reference's stereo
+  routing when the source is genuinely stereo;
 - line levels remain normalized as depth changes;
 - the first staged FM-1 page is full-wet, with input GAIN providing the
   controllable headroom and drive range;

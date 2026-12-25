@@ -15,6 +15,8 @@ int main(void)
     FmElkorus effect;
     int32_t block[2u * 512u];
     int32_t phase_120[2u * 512u];
+    int32_t stereo[2u * 512u];
+    int32_t mono[2u * 512u];
     uint32_t stereo_difference = 0u;
 
     for (uint32_t frame = 0; frame < 512u; ++frame) {
@@ -57,6 +59,26 @@ int main(void)
     stereo_difference = 0u;
     for (uint32_t index = 0; index < 2u * 512u; ++index) {
         int32_t difference = block[index] - phase_120[index];
+        stereo_difference += (uint32_t)(difference < 0 ? -difference
+                                                        : difference);
+    }
+    CHECK(stereo_difference > 100000u);
+
+    for (uint32_t frame = 0; frame < 512u; ++frame) {
+        int32_t sample = (int32_t)((frame * 7919u) & 0x1FFFFFu)
+            - 0x100000;
+        stereo[2u * frame] = sample;
+        stereo[2u * frame + 1u] = -sample;
+        mono[2u * frame] = 0;
+        mono[2u * frame + 1u] = 0;
+    }
+    fm_elkorus_init(&effect);
+    fm_elkorus_process(&effect, stereo, 512u, 64u, 0u);
+    fm_elkorus_init(&effect);
+    fm_elkorus_process(&effect, mono, 512u, 64u, 0u);
+    stereo_difference = 0u;
+    for (uint32_t index = 0; index < 2u * 512u; ++index) {
+        int32_t difference = stereo[index] - mono[index];
         stereo_difference += (uint32_t)(difference < 0 ? -difference
                                                         : difference);
     }
