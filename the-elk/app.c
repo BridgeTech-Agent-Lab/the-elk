@@ -33,6 +33,7 @@ static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
 static uint8_t starter_glo;
+static uint8_t starter_fx;
 static int8_t starter_octave;
 static uint8_t starter_controls[4] = {127u, 64u, 64u, 0u};
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
@@ -135,8 +136,16 @@ static void starter_drain_encoders(void)
         if (role == EN_K1 && starter_glo && delta) {
             int32_t value = (int32_t)main_output.db + delta;
             fm_main_output_set_db(&main_output, value);
-        } else if (role >= EN_K1 && role <= EN_K4 &&
-                   !starter_dev && !starter_credits && !starter_glo && delta) {
+        } else if (role == EN_K1 && starter_fx && delta) {
+            int32_t value = (int32_t)starter_controls[3] + delta;
+            if (value < 0)
+                value = 0;
+            if (value > 127)
+                value = 127;
+            starter_controls[3] = (uint8_t)value;
+        } else if (role >= EN_K1 && role <= EN_K3 &&
+                   !starter_dev && !starter_credits && !starter_glo
+                   && !starter_fx && delta) {
             uint32_t control = (uint32_t)(role - EN_K1);
             int32_t value = (int32_t)starter_controls[control] + delta;
             if (value < 0)
@@ -155,6 +164,7 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_credits);
     signature = fm_display_signature_mix(signature, starter_glo);
+    signature = fm_display_signature_mix(signature, starter_fx);
     signature = fm_display_signature_mix(signature, main_output.db);
     signature = fm_display_signature_mix(signature, starter_octave);
     for (uint32_t control = 0; control < 4u; ++control)
@@ -193,6 +203,14 @@ static void starter_draw(void)
         cv_text(16, 142, &FONT_B, "-24..0", C_WHITE);
         cv_text(16, 180, &FONT_XS, "K1 MAIN OUTPUT TRIM", C_GRAY);
         cv_text(16, 204, &FONT_XS, "HOME EXIT", C_GRAY);
+    } else if (starter_fx) {
+        cv_text(16, 30, &FONT_B, "FX", C_HI);
+        cv_text(16, 60, &FONT_XS, "ELKORUS ENSEMBLE", C_WHITE);
+        cv_text(16, 96, &FONT_XS, "K1 MIX", C_GRAY);
+        starter_int_text(starter_controls[3], value);
+        cv_text(160, 96, &FONT_B, value, C_HI);
+        cv_text(16, 132, &FONT_XS, "SIGNATURE STEREO EFFECT", C_GRAY);
+        cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
     } else {
         cv_text(16, 30, &FONT_B, APP_NAME, C_HI);
         cv_text(16, 60, &FONT_XS, "STRING MACHINE", C_WHITE);
@@ -205,11 +223,40 @@ static void starter_draw(void)
         cv_text(16, 144, &FONT_XS, "K3 TONE", C_GRAY);
         starter_int_text(starter_controls[2], value);
         cv_text(160, 144, &FONT_B, value, C_HI);
-        cv_text(16, 172, &FONT_XS, "K4 ENSEMBLE", C_GRAY);
-        starter_int_text(starter_controls[3], value);
-        cv_text(160, 172, &FONT_B, value, C_HI);
-        cv_text(16, 204, &FONT_XS, "OCTAVE KEYBED", C_GRAY);
-        cv_text(16, 220, &FONT_XS, "EDIT DEV  /  LONG EDIT CREDITS", C_GRAY);
+        cv_text(16, 172, &FONT_XS, "MIDI KEYBED", C_GRAY);
+        {
+            static const uint8_t white_pitch_classes[7] = {0u, 2u, 4u, 5u,
+                                                            7u, 9u, 11u};
+            static const uint8_t black_after_white[5] = {0u, 1u, 3u, 4u,
+                                                         5u};
+            static const uint8_t black_pitch_classes[5] = {1u, 3u, 6u, 8u,
+                                                            10u};
+            const int32_t key_x = 16;
+            const int32_t key_y = 184;
+            const int32_t key_w = 9;
+            const int32_t key_h = 32;
+            for (uint32_t octave = 0u; octave < 3u; ++octave) {
+                for (uint32_t white = 0u; white < 7u; ++white) {
+                    uint8_t note = (uint8_t)(36u + octave * 12u
+                                             + white_pitch_classes[white]);
+                    uint32_t color = fm_note_tracker_note_active(
+                        &starter_notes, note) ? C_HI : C_WHITE;
+                    cv_rect(key_x + (int32_t)(octave * 7u + white) * key_w,
+                            key_y, key_w - 1, key_h, color);
+                }
+                for (uint32_t black = 0u; black < 5u; ++black) {
+                    uint8_t note = (uint8_t)(36u + octave * 12u
+                                             + black_pitch_classes[black]);
+                    uint32_t color = fm_note_tracker_note_active(
+                        &starter_notes, note) ? C_HI : C_BLACK;
+                    cv_rect(key_x + (int32_t)(octave * 7u
+                                              + black_after_white[black])
+                                * key_w - 3,
+                            key_y, 6, 18, color);
+                }
+            }
+        }
+        cv_text(16, 220, &FONT_XS, "FX ENSEMBLE  /  EDIT DEV", C_GRAY);
     }
     cv_blit(0, 0);
 }
@@ -226,8 +273,10 @@ static void starter_update_lights(void)
         bright_buttons |= 1u << B_EDIT;
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME);
+    else if (starter_fx)
+        bright_buttons |= (1u << B_FX) | (1u << B_HOME);
     else
-        bright_buttons |= 1u << B_GLO;
+        bright_buttons |= (1u << B_GLO) | (1u << B_FX);
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
                    0u, 0u, 1);
     fm_led_range_indicate(&starter_leds, starter_octave,
@@ -271,6 +320,7 @@ void app_init(void)
     starter_dev = 0u;
     starter_credits = 0u;
     starter_glo = 0u;
+    starter_fx = 0u;
     starter_octave = 0;
 }
 
@@ -347,8 +397,13 @@ void app_frame(void)
     } else if (starter_glo) {
         if (events.short_press & (1u << B_HOME))
             starter_glo = 0u;
+    } else if (starter_fx) {
+        if (events.short_press & (1u << B_HOME))
+            starter_fx = 0u;
     } else if (events.short_press & (1u << B_GLO)) {
         starter_glo = 1u;
+    } else if (events.short_press & (1u << B_FX)) {
+        starter_fx = 1u;
     } else if (events.long_press & (1u << B_EDIT)) {
         starter_credits = 1u;
     } else {
@@ -391,6 +446,14 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "glo_page")) {
         *got = starter_glo;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fx_page")) {
+        *got = starter_fx;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fx_led")) {
+        *got = (starter_leds.bright_buttons & (1u << B_FX)) != 0u;
         return 1;
     }
     if (!__builtin_strcmp(what, "credits_home_led")) {

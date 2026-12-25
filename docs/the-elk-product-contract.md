@@ -34,12 +34,14 @@ product from any of those manufacturers.
   the split add Bass/Perc without removing the corresponding string voice.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
   the centered blend to Shimmer emphasis while preserving total bank level.
-- K4 initially controls the Elkorus-inspired stereo Ensemble wet mix. The
-  first pass uses three short modulated delay lines and two fixed-rate,
-  de-phased LFOs; K4 is the player-facing wet mix and deeper effect controls
-  remain future DEV work. The next Ensemble revision should promote the
-  Elkorus control architecture into a complete, high-headroom ear-candy
-  design rather than treating the effect as a small guitar-pedal emulation.
+- The HOME page reserves K1 for Strings level, K2 for Solo/Bass level, and K3
+  for Tone. The existing Ensemble wet mix moves to the single FX page as FX
+  page K1; K4 is reserved on HOME until the expanded Elkorus control set is
+  introduced in stages. The first pass uses three short modulated delay lines
+  and two fixed-rate, de-phased LFOs; deeper effect controls remain future
+  work. The next Ensemble revision should promote the Elkorus control
+  architecture into a complete, high-headroom ear-candy design rather than
+  treating the effect as a small guitar-pedal emulation.
 - GLO exposes MAIN output trim from -24 dB through 0 dB. The product boots at
   -24 dB and K1 adjusts the trim while the GLO page is active.
 - Explicit Bass/Perc note-priority and retrigger behavior.
@@ -89,7 +91,9 @@ Ensemble succeeds.
 
 The player-facing interface should be immediate and Streichfett-inspired:
 
-- Strings section with registration, tone, attack, release, and Ensemble;
+- HOME page with Strings level, Solo/Bass level, Tone, and a simple MIDI
+  keybed display;
+- single FX page with the existing Ensemble mix on K1;
 - Bass/Perc section with mode, level, envelope, and split;
 - stereo balance and master output behavior that remain safe and obvious;
 - DEV pages for deeper oscillator-bank and Ensemble calibration;
