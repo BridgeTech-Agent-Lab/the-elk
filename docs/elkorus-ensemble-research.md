@@ -73,7 +73,9 @@ The first staged player-facing page exposes GAIN on K1 and the 120/180-degree
 phase mode on K2. The second page exposes high-LFO frequency and level on K1
 and K2, and low-LFO frequency and level on K3 and K4. The third page exposes
 Delay Line 1 level and pan on K1/K2 and its EQ1/EQ2 voicing on K3; K4 remains
-reserved because the reference line has three controls. The pages are
+reserved because the reference line has three controls. The fourth page
+exposes the same controls for Delay Line 2, whose default pan is left-biased
+in the FM-1 model to preserve the reference stereo spread. The pages are
 full-wet; there is no player-facing dry/mix control. Later pages may expose
 the remaining delay-line levels, line pans, and EQ choices. The Elkorus
 remains a product-specific effect and is not required to use the generic

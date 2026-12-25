@@ -134,6 +134,17 @@ expect ensemble_line1_level 117
 expect ensemble_line1_pan 84
 expect ensemble_line1_eq 1
 tap SEL
+expect fx_page_number 4
+expect ensemble_line2_level 127
+expect ensemble_line2_pan 32
+expect ensemble_line2_eq 0
+turn K1 -12
+turn K2 15
+turn K3 1
+expect ensemble_line2_level 115
+expect ensemble_line2_pan 47
+expect ensemble_line2_eq 1
+tap SEL
 expect fx_page_number 1
 tap HOME
 wait 10

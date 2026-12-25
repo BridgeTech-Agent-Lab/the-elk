@@ -99,7 +99,7 @@ The player-facing interface should be immediate and Streichfett-inspired:
   keybed display;
 - FX page family, initially with Ensemble GAIN on K1 and phase selection on
   K2, followed by independent high/low LFO frequency and level controls and
-  Delay Line 1 level, pan, and EQ selection;
+  Delay Line 1 and 2 level, pan, and EQ selection;
 - Bass/Perc section with mode, level, envelope, and split;
 - stereo balance and master output behavior that remain safe and obvious;
 - DEV pages for deeper oscillator-bank and Ensemble calibration;
@@ -123,10 +123,10 @@ The 49-voice string engine, C2 Bass/Perc split, three-bank TONE control,
 Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, and GLO MAIN trim
 page have passed native and initial hardware/audio checks. The first three FX
 family pages now expose Ensemble GAIN/phase, independent high/low LFO
-frequency/level controls, and Delay Line 1 level/pan/EQ. The Ensemble's
+frequency/level controls, and Delay Line 1/2 level/pan/EQ. The Ensemble's
 full-wet recordings are clean after interpolation hardening and wet-path
 headroom normalization. The next gates are formal resource measurement,
-broader fixed-note and sweep captures, the remaining delay-line pages, and a
+broader fixed-note and sweep captures, the remaining delay-line page, and a
 release decision.
 
 ## Kordbot companion direction
