@@ -14,6 +14,7 @@
 #include "framework/mono_voice.c"
 #include "framework/note.h"
 #include "framework/output.h"
+#include "framework/render.h"
 #include "framework/string_voice.c"
 #include "framework/touch.h"
 
@@ -39,6 +40,78 @@ static uint8_t starter_controls[4] = {127u, 64u, 64u, 0u};
 static uint8_t starter_ensemble_gain = 64u;
 static uint8_t starter_ensemble_phase;
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
+
+static void elk_render_begin(void *context)
+{
+    (void)context;
+    cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
+}
+
+static void elk_render_text(void *context, int32_t x, int32_t y,
+                            const char *text, FmRenderStyle style)
+{
+    (void)context;
+    switch (style) {
+    case FM_RENDER_TITLE:
+        cv_text(x, y, &FONT_B, text, C_HI);
+        break;
+    case FM_RENDER_HEADING:
+        cv_text(x, y, &FONT_M, text, C_HI);
+        break;
+    case FM_RENDER_VALUE:
+        cv_text(x, y, &FONT_B, text, C_HI);
+        break;
+    case FM_RENDER_SMALL_VALUE:
+        cv_text(x, y, &FONT_XS, text, C_HI);
+        break;
+    case FM_RENDER_UNIT:
+        cv_text(x, y, &FONT_XS, text, C_WHITE);
+        break;
+    case FM_RENDER_DIM:
+        cv_text(x, y, &FONT_XS, text, C_DIM);
+        break;
+    case FM_RENDER_LABEL:
+    case FM_RENDER_HELP:
+    default:
+        cv_text(x, y, &FONT_XS, text, C_GRAY);
+        break;
+    }
+}
+
+static void elk_render_rect(void *context, int32_t x, int32_t y,
+                            int32_t width, int32_t height,
+                            FmRenderStyle style)
+{
+    int color = style == FM_RENDER_BAR_VALUE ? C_HI
+        : style == FM_RENDER_DIM ? C_BLACK : C_DIM;
+    (void)context;
+    cv_rect(x, y, width, height, color);
+}
+
+static void elk_render_end(void *context)
+{
+    (void)context;
+    cv_blit(0, 0);
+}
+
+static const FmStandardRenderOps elk_render_ops = {
+    elk_render_begin,
+    elk_render_text,
+    elk_render_rect,
+    elk_render_end,
+    0
+};
+
+static const FmCreditsDescriptor elk_credits = {
+    APP_NAME,
+    PRODUCT_VERSION_LABEL,
+    PRODUCT_PACKAGE_ID,
+    "CHARLES VESTAL",
+    "FM1-BASE",
+    "MPL-2.0",
+    "INDEPENDENT PROJECT",
+    B_HOME
+};
 
 enum {
     THE_ELK_OCTAVE_MIN = -4,
@@ -164,6 +237,7 @@ static void starter_drain_encoders(void)
 static void starter_draw(void)
 {
     char value[12];
+    char phase[16];
     uint32_t signature = 2166136261u;
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_credits);
@@ -179,61 +253,86 @@ static void starter_draw(void)
     if (!fm_display_should_redraw(&starter_display, signature))
         return;
 
-    cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
-    cv_rect(4, 4, 232, 232, C_GRAY);
     if (starter_credits) {
-        cv_text(16, 24, &FONT_B, APP_NAME, C_HI);
-        cv_text(16, 52, &FONT_XS, PRODUCT_VERSION_LABEL, C_WHITE);
-        cv_text(16, 76, &FONT_XS, PRODUCT_PACKAGE_ID, C_WHITE);
-        cv_text(16, 112, &FONT_XS, "AUTHORED BY HAZE ANDERSON", C_WHITE);
-        cv_text(16, 128, &FONT_XS, "OPENAI CODEX ASSISTANCE", C_WHITE);
-        cv_text(16, 152, &FONT_XS, "FM1-BASE / CHARLES VESTAL", C_WHITE);
-        cv_text(16, 176, &FONT_XS, "MPL-2.0 / INDEPENDENT PROJECT", C_WHITE);
-        cv_text(16, 200, &FONT_XS, "NO MANUFACTURER AFFILIATION", C_WHITE);
-        cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
-    } else if (starter_dev) {
-        cv_text(16, 24, &FONT_B, "DEV", C_HI);
-        cv_text(16, 60, &FONT_XS, PRODUCT_VERSION_LABEL, C_WHITE);
-        cv_text(16, 84, &FONT_XS, PRODUCT_BUILD_ID, C_WHITE);
-        cv_text(16, 108, &FONT_XS, PRODUCT_PACKAGE_ID, C_WHITE);
-        cv_text(16, 144, &FONT_XS, "STARTER DIAGNOSTICS", C_WHITE);
-        cv_text(16, 168, &FONT_XS, "MIRROR ENABLED", C_WHITE);
-        cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
+        const FmCreditsRenderModel model = {
+            &elk_credits, "HAZE ANDERSON / OPENAI CODEX ASSISTANCE", 0
+        };
+        fm_standard_render_credits(&elk_render_ops, &model);
+        return;
+    }
+
+    fm_render_begin(&elk_render_ops);
+    fm_render_rect(&elk_render_ops, 6, 6, 228, 228, FM_RENDER_RULE);
+    fm_render_rect(&elk_render_ops, 8, 8, 224, 224, FM_RENDER_DIM);
+    if (starter_dev) {
+        fm_render_text(&elk_render_ops, 8, 10, "DEV", FM_RENDER_TITLE);
+        fm_render_text(&elk_render_ops, 8, 48, PRODUCT_VERSION_LABEL,
+                       FM_RENDER_SMALL_VALUE);
+        fm_render_text(&elk_render_ops, 8, 72, PRODUCT_BUILD_ID,
+                       FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 96, PRODUCT_PACKAGE_ID,
+                       FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 136, "STARTER DIAGNOSTICS",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 160, "MIRROR ENABLED",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
     } else if (starter_glo) {
-        cv_text(16, 30, &FONT_B, "MAIN OUTPUT", C_HI);
-        cv_text(16, 68, &FONT_XS, "MAIN dB", C_GRAY);
+        fm_render_text(&elk_render_ops, 8, 10, "MAIN OUTPUT",
+                       FM_RENDER_TITLE);
+        fm_render_text(&elk_render_ops, 8, 48, "MAIN dB", FM_RENDER_LABEL);
         starter_int_text(main_output.db, value);
-        cv_text(16, 86, &FONT_B, value, C_HI);
-        cv_text(72, 86, &FONT_B, "dB", C_WHITE);
-        cv_text(16, 124, &FONT_XS, "RANGE", C_GRAY);
-        cv_text(16, 142, &FONT_B, "-24..0", C_WHITE);
-        cv_text(16, 180, &FONT_XS, "K1 MAIN OUTPUT TRIM", C_GRAY);
-        cv_text(16, 204, &FONT_XS, "HOME EXIT", C_GRAY);
+        fm_render_text(&elk_render_ops, 8, 68, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 42, 68, "dB", FM_RENDER_UNIT);
+        fm_render_text(&elk_render_ops, 8, 108, "RANGE", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 128, "-24..0", FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 178, "K1 MAIN OUTPUT TRIM",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
     } else if (starter_fx) {
-        cv_text(16, 30, &FONT_B, "FX", C_HI);
-        cv_text(16, 60, &FONT_XS, "ELKORUS ENSEMBLE", C_WHITE);
-        cv_text(16, 96, &FONT_XS, "K1 GAIN", C_GRAY);
+        fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
+                       FM_RENDER_TITLE);
+        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 42, "ELKORUS ENSEMBLE",
+                       FM_RENDER_HEADING);
+        fm_render_text(&elk_render_ops, 8, 96, "GAIN", FM_RENDER_LABEL);
         starter_int_text(starter_ensemble_gain, value);
-        cv_text(160, 96, &FONT_B, value, C_HI);
-        cv_text(16, 124, &FONT_XS, "K2 PHASE", C_GRAY);
-        cv_text(160, 124, &FONT_B,
-                starter_ensemble_phase ? "180" : "120", C_HI);
-        cv_text(200, 124, &FONT_XS, "DEG", C_WHITE);
-        cv_text(16, 160, &FONT_XS, "FULL-WET STEREO EFFECT", C_GRAY);
-        cv_text(16, 220, &FONT_XS, "HOME EXIT", C_GRAY);
+        fm_render_text(&elk_render_ops, 8, 116, value, FM_RENDER_VALUE);
+        fm_render_rect(&elk_render_ops, 8, 148, 40, 3,
+                       FM_RENDER_BAR_BACKGROUND);
+        fm_render_rect(&elk_render_ops, 8, 148,
+                       (int32_t)starter_ensemble_gain * 40 / 127, 3,
+                       FM_RENDER_BAR_VALUE);
+        fm_render_text(&elk_render_ops, 68, 96, "PHASE", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 68, 116,
+                       starter_ensemble_phase ? "180 DEG" : "120 DEG",
+                       FM_RENDER_VALUE);
+        fm_render_rect(&elk_render_ops, 68, 148, 40, 3,
+                       FM_RENDER_BAR_BACKGROUND);
+        fm_render_rect(&elk_render_ops, 68, 148,
+                       starter_ensemble_phase ? 40 : 0, 3,
+                       FM_RENDER_BAR_VALUE);
+        fm_render_text(&elk_render_ops, 8, 196,
+                       "FULL-WET STEREO EFFECT", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 222, "K1 GAIN / K2 PHASE",
+                       FM_RENDER_DIM);
     } else {
-        cv_text(16, 30, &FONT_B, APP_NAME, C_HI);
-        cv_text(16, 60, &FONT_XS, "STRING MACHINE", C_WHITE);
-        cv_text(16, 88, &FONT_XS, "K1 STRINGS", C_GRAY);
+        fm_render_text(&elk_render_ops, 8, 10, APP_NAME, FM_RENDER_TITLE);
+        fm_render_text(&elk_render_ops, 8, 42, "STRING MACHINE",
+                       FM_RENDER_HEADING);
+        fm_render_text(&elk_render_ops, 8, 76, "K1 STRINGS", FM_RENDER_LABEL);
         starter_int_text(starter_controls[0], value);
-        cv_text(160, 88, &FONT_B, value, C_HI);
-        cv_text(16, 116, &FONT_XS, "K2 SOLO/BASS", C_GRAY);
+        fm_render_text(&elk_render_ops, 160, 76, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 102, "K2 SOLO/BASS",
+                       FM_RENDER_LABEL);
         starter_int_text(starter_controls[1], value);
-        cv_text(160, 116, &FONT_B, value, C_HI);
-        cv_text(16, 144, &FONT_XS, "K3 TONE", C_GRAY);
+        fm_render_text(&elk_render_ops, 160, 102, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 128, "K3 TONE", FM_RENDER_LABEL);
         starter_int_text(starter_controls[2], value);
-        cv_text(160, 144, &FONT_B, value, C_HI);
-        cv_text(16, 172, &FONT_XS, "MIDI KEYBED", C_GRAY);
+        fm_render_text(&elk_render_ops, 160, 128, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 154, "MIDI KEYBED",
+                       FM_RENDER_LABEL);
         {
             static const uint8_t white_pitch_classes[7] = {0u, 2u, 4u, 5u,
                                                             7u, 9u, 11u};
@@ -266,9 +365,10 @@ static void starter_draw(void)
                 }
             }
         }
-        cv_text(16, 220, &FONT_XS, "FX ENSEMBLE  /  EDIT DEV", C_GRAY);
+        fm_render_text(&elk_render_ops, 8, 222,
+                       "FX ENSEMBLE  /  EDIT DEV", FM_RENDER_DIM);
     }
-    cv_blit(0, 0);
+    fm_render_end(&elk_render_ops);
 }
 
 static void starter_update_lights(void)
