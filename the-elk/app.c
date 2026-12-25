@@ -19,6 +19,7 @@
 #include "framework/touch.h"
 #include "ui/howlin_elk_assets.h"
 #include "ui/the_elk_splash_assets.h"
+#include "ui/the_elk_splash_alternate_assets.h"
 
 static int product_note = -1;
 static FmDisplayState starter_display;
@@ -42,6 +43,8 @@ static uint8_t starter_howlin_active;
 static uint8_t starter_howlin_phase;
 static uint8_t starter_howlin_frame;
 static uint32_t starter_howlin_next_ms;
+static uint32_t starter_splash_random_state;
+static uint8_t starter_splash_alternate;
 static int8_t starter_octave;
 static uint8_t starter_controls[4] = {127u, 64u, 64u, 0u};
 static uint8_t starter_ensemble_gain = 64u;
@@ -60,6 +63,8 @@ static uint8_t starter_ensemble_line3_level = 127u;
 static uint8_t starter_ensemble_line3_pan = 95u;
 static uint8_t starter_ensemble_line3_eq;
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
+
+static uint32_t starter_splash_random(void);
 
 static void elk_render_begin(void *context)
 {
@@ -905,6 +910,14 @@ void app_init(void)
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
     starter_howlin_next_ms = 0u;
+#ifdef PLAT_HOST
+    /* Exercise the alternate splash path deterministically in host tests. */
+    starter_splash_random_state = 18u;
+#else
+    starter_splash_random_state = plat_ms() ^ 0xA5C31F27u;
+#endif
+    starter_splash_alternate =
+        ((starter_splash_random() >> 8) % 20u) == 0u;
     starter_octave = 0;
 }
 
@@ -958,24 +971,34 @@ void app_ui_init(void)
     lcd_fill(0, 0, FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK);
 }
 
-static void starter_draw_splash_row(const uint8_t *row, uint32_t y)
+static void starter_draw_splash_row(const uint8_t *row, uint32_t width,
+                                    uint32_t y, const int *colors)
 {
     uint32_t x = 0u;
 
-    while (x < the_elk_splash_width) {
+    while (x < width) {
         uint32_t color_index =
             (row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu;
         uint32_t start = x++;
-        while (x < the_elk_splash_width
+        while (x < width
                && (((row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu)
                    == color_index))
             ++x;
         cv_rect((int32_t)start, (int32_t)y, (int32_t)(x - start), 1,
-                the_elk_splash_colors[color_index]);
+                colors[color_index]);
     }
 }
 
-static void starter_draw_splash(void)
+static uint32_t starter_splash_random(void)
+{
+    starter_splash_random_state = starter_splash_random_state * 1664525u
+        + 1013904223u;
+    return starter_splash_random_state;
+}
+
+static void starter_draw_splash(const uint8_t *data, uint32_t data_size,
+                                uint32_t packed_size, uint32_t width,
+                                uint32_t height, const int *colors)
 {
     static uint8_t window[4096];
     static uint8_t row[120];
@@ -986,33 +1009,32 @@ static void starter_draw_splash(void)
     uint8_t control = 0u;
     uint8_t control_bits = 0u;
 
-    cv_begin(the_elk_splash_width, the_elk_splash_height,
-             the_elk_splash_colors[0]);
-    while (output < the_elk_splash_packed_size
-           && input < the_elk_splash_data_size) {
+    cv_begin(width, height, colors[0]);
+    while (output < packed_size && input < data_size) {
         if (!control_bits) {
-            control = the_elk_splash_data[input++];
+            control = data[input++];
             control_bits = 8u;
         }
         if (control & 1u) {
-            uint8_t value = the_elk_splash_data[input++];
+            uint8_t value = data[input++];
             window[window_position] = value;
             row[row_bytes++] = value;
             window_position = (window_position + 1u) & 4095u;
             ++output;
             if (row_bytes == sizeof row) {
-                starter_draw_splash_row(row, (output / sizeof row) - 1u);
+                starter_draw_splash_row(row, width,
+                                        (output / sizeof row) - 1u, colors);
                 row_bytes = 0u;
             }
         } else {
             uint32_t offset =
-                ((uint32_t)the_elk_splash_data[input] << 4)
-                | ((uint32_t)the_elk_splash_data[input + 1u] >> 4);
+                ((uint32_t)data[input] << 4)
+                | ((uint32_t)data[input + 1u] >> 4);
             uint32_t length =
-                (the_elk_splash_data[input + 1u] & 0x0Fu) + 3u;
+                (data[input + 1u] & 0x0Fu) + 3u;
             input += 2u;
             for (uint32_t index = 0u;
-                 index < length && output < the_elk_splash_packed_size;
+                 index < length && output < packed_size;
                  ++index) {
                 uint8_t value = window[(window_position - offset) & 4095u];
                 window[window_position] = value;
@@ -1020,7 +1042,9 @@ static void starter_draw_splash(void)
                 window_position = (window_position + 1u) & 4095u;
                 ++output;
                 if (row_bytes == sizeof row) {
-                    starter_draw_splash_row(row, (output / sizeof row) - 1u);
+                    starter_draw_splash_row(row, width,
+                                            (output / sizeof row) - 1u,
+                                            colors);
                     row_bytes = 0u;
                 }
             }
@@ -1034,7 +1058,23 @@ static void starter_draw_splash(void)
 
 void app_splash(void)
 {
-    starter_draw_splash();
+    if (starter_splash_alternate) {
+        starter_draw_splash(
+            the_elk_splash_alternate_data,
+            the_elk_splash_alternate_data_size,
+            the_elk_splash_alternate_packed_size,
+            the_elk_splash_alternate_width,
+            the_elk_splash_alternate_height,
+            the_elk_splash_alternate_colors);
+    } else {
+        starter_draw_splash(
+            the_elk_splash_data,
+            the_elk_splash_data_size,
+            the_elk_splash_packed_size,
+            the_elk_splash_width,
+            the_elk_splash_height,
+            the_elk_splash_colors);
+    }
 #ifndef PLAT_HOST
     fm1_delay_ms(3000u);
 #endif
@@ -1264,6 +1304,10 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "splash_contract")) {
         *got = 1;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "splash_alternate")) {
+        *got = starter_splash_alternate;
         return 1;
     }
     if (!__builtin_strcmp(what, "build_id_visible")) {
