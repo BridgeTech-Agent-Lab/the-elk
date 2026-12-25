@@ -1028,7 +1028,7 @@ static void starter_draw_splash(void)
         control >>= 1;
         --control_bits;
     }
-    cv_text(8, 219, &FONT_T, PRODUCT_VERSION_LABEL, C_WHITE);
+    cv_text(160, 219, &FONT_T, PRODUCT_VERSION_LABEL, C_WHITE);
     cv_blit(0, 0);
 }
 
