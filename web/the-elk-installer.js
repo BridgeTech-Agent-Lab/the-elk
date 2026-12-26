@@ -7,7 +7,7 @@ import {
   ufwEntries,
 } from "./vendor/fm1-base/fm1pkg.js";
 
-const PACKAGE_URL = "./downloads/the-elk-usb.fwsc";
+const PACKAGE_URL = "./downloads/the-elk-${version}.fwsc";
 const EXPECTED_PRODUCT = "${package_identity}";
 const RELEASE_VERSION = "${version}";
 const SPLASH_VERSION = "${version}";
