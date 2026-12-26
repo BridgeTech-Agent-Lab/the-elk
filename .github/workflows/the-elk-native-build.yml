@@ -13,6 +13,7 @@ on:
       - 'docs/foundation-conformance.md'
       - 'docs/ui/**'
       - 'install.html'
+      - 'README.md'
       - 'web/**'
       - 'resource-budget.json'
       - 'fmhub.json'
