@@ -23,9 +23,11 @@ On the HOME page:
 - K3 controls Tone.
 - OCT− and OCT+ shift the playing range.
 
-Use FX to explore the ensemble effect. Its five pages provide gain, phase,
-high and low modulation, and controls for the three stereo delay lines.
-Use GLO to adjust the MAIN output trim.
+Use short FX to open the Foundation Library Rad Bone effect. Its first page
+provides RATE, FEEDBACK, SHIFT, and MODE, and another short FX press toggles
+the effect. Hold FX to open the five-page Stagline ensemble editor, which
+provides gain, phase, high and low modulation, and controls for the three
+stereo delay lines. Use GLO to adjust the MAIN output trim.
 
 Hold EDIT on the HOME page to open Credits. Press HOME to leave Credits or
 any other utility page.
@@ -35,8 +37,8 @@ speaker is mono. Start at a low listening volume.
 
 Version 0.1.0 is an early development snapshot that preserves the current
 validated instrument. The Elk remains in active development; Rad Bone
-integration, presets, and the final FX ownership layout are planned for later
-revisions.
+hardware/audio validation, presets, and final resource/release validation
+remain open.
 
 The Elk is an original instrument inspired by classic string machines. It is
 not an exact circuit clone.

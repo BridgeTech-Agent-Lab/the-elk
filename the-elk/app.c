@@ -11,6 +11,7 @@
 #include "framework/input.h"
 #include "framework/led.h"
 #include "framework/elkorus.c"
+#include "framework/library_fx.h"
 #include "framework/mono_voice.c"
 #include "framework/note.h"
 #include "framework/output.h"
@@ -29,6 +30,7 @@ static FmNoteTracker starter_notes;
 static FmStringEngine string_engine;
 static FmMonoVoice bass_voice;
 static FmElkorus ensemble;
+static FmLibraryFx library_fx;
 static FmMainOutput main_output;
 static int32_t starter_output_peak;
 static uint8_t starter_output_clip;
@@ -38,6 +40,8 @@ static uint8_t starter_credits;
 static uint8_t starter_glo;
 static uint8_t starter_fx;
 static uint8_t starter_fx_page;
+static uint8_t starter_stagline;
+static uint8_t starter_stagline_page;
 static uint8_t starter_howlin_active;
 static uint8_t starter_howlin_phase;
 static uint8_t starter_howlin_frame;
@@ -428,6 +432,7 @@ static void starter_input_panic(void *context)
     fm_string_engine_panic(&string_engine);
     fm_mono_voice_panic(&bass_voice);
     fm_elkorus_init(&ensemble);
+    fm_library_fx_init(&library_fx, 48000u);
 }
 
 static void starter_input_cc(void *context, const FmMidiMessage *message)
@@ -462,7 +467,13 @@ static void starter_drain_encoders(void)
         if (role == EN_K1 && starter_glo && delta) {
             int32_t value = (int32_t)main_output.db + delta;
             fm_main_output_set_db(&main_output, value);
-        } else if (starter_fx && starter_fx_page == 0u
+        } else if (starter_fx && starter_fx_page == 0u && delta
+                   && role >= EN_K1 && role <= EN_K4) {
+            uint32_t parameter = (uint32_t)(role - EN_K1);
+            fm_library_fx_set_parameter(
+                &library_fx, (uint8_t)parameter,
+                (int32_t)library_fx.parameters[parameter] + delta);
+        } else if (starter_stagline && starter_stagline_page == 0u
                    && role == EN_K1 && delta) {
             int32_t value = (int32_t)starter_ensemble_gain + delta;
             if (value < 0)
@@ -470,10 +481,10 @@ static void starter_drain_encoders(void)
             if (value > 127)
                 value = 127;
             starter_ensemble_gain = (uint8_t)value;
-        } else if (starter_fx && starter_fx_page == 0u
+        } else if (starter_stagline && starter_stagline_page == 0u
                    && role == EN_K2 && delta) {
             starter_ensemble_phase = delta > 0 ? 1u : 0u;
-        } else if (starter_fx && starter_fx_page == 1u && delta) {
+        } else if (starter_stagline && starter_stagline_page == 1u && delta) {
             uint8_t *control = 0;
             if (role == EN_K1)
                 control = &starter_ensemble_high_rate;
@@ -491,7 +502,7 @@ static void starter_drain_encoders(void)
                     value = 127;
                 *control = (uint8_t)value;
             }
-        } else if (starter_fx && starter_fx_page == 2u && delta) {
+        } else if (starter_stagline && starter_stagline_page == 2u && delta) {
             if (role == EN_K1 || role == EN_K2) {
                 uint8_t *control = role == EN_K1
                     ? &starter_ensemble_line1_level
@@ -505,7 +516,7 @@ static void starter_drain_encoders(void)
             } else if (role == EN_K3) {
                 starter_ensemble_line1_eq = delta > 0 ? 1u : 0u;
             }
-        } else if (starter_fx && starter_fx_page == 3u && delta) {
+        } else if (starter_stagline && starter_stagline_page == 3u && delta) {
             if (role == EN_K1 || role == EN_K2) {
                 uint8_t *control = role == EN_K1
                     ? &starter_ensemble_line2_level
@@ -519,7 +530,7 @@ static void starter_drain_encoders(void)
             } else if (role == EN_K3) {
                 starter_ensemble_line2_eq = delta > 0 ? 1u : 0u;
             }
-        } else if (starter_fx && starter_fx_page == 4u && delta) {
+        } else if (starter_stagline && starter_stagline_page == 4u && delta) {
             if (role == EN_K1 || role == EN_K2) {
                 uint8_t *control = role == EN_K1
                     ? &starter_ensemble_line3_level
@@ -535,7 +546,7 @@ static void starter_drain_encoders(void)
             }
         } else if (role >= EN_K1 && role <= EN_K3 &&
                    !starter_dev && !starter_credits && !starter_glo
-                   && !starter_fx && delta) {
+                   && !starter_fx && !starter_stagline && delta) {
             uint32_t control = (uint32_t)(role - EN_K1);
             int32_t value = (int32_t)starter_controls[control] + delta;
             if (value < 0)
@@ -566,6 +577,12 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_credits);
     signature = fm_display_signature_mix(signature, starter_glo);
     signature = fm_display_signature_mix(signature, starter_fx);
+    signature = fm_display_signature_mix(signature, starter_stagline);
+    signature = fm_display_signature_mix(signature, starter_stagline_page);
+    signature = fm_display_signature_mix(signature, library_fx.enabled);
+    for (uint32_t parameter = 0u; parameter < 4u; ++parameter)
+        signature = fm_display_signature_mix(signature,
+                                             library_fx.parameters[parameter]);
     signature = fm_display_signature_mix(signature, starter_howlin_active);
     signature = fm_display_signature_mix(signature, starter_howlin_phase);
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
@@ -647,8 +664,39 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 178, "K1 MAIN OUTPUT TRIM",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
-    } else if (starter_fx && starter_fx_page == 0u) {
-        fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
+    } else if (starter_fx) {
+        fm_render_text(&elk_render_ops, 8, 10, "FOUNDATION FX",
+                       FM_RENDER_TITLE);
+        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 42, "RAD BONE",
+                       FM_RENDER_HEADING);
+        fm_render_text(&elk_render_ops, 8, 78, "RATE", FM_RENDER_LABEL);
+        starter_int_text(library_fx.parameters[0], value);
+        fm_render_text(&elk_render_ops, 8, 98, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 68, 78, "FEEDBACK",
+                       FM_RENDER_LABEL);
+        starter_int_text(library_fx.parameters[1], value);
+        fm_render_text(&elk_render_ops, 68, 98, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 128, 78, "SHIFT", FM_RENDER_LABEL);
+        starter_int_text(library_fx.parameters[2], value);
+        fm_render_text(&elk_render_ops, 128, 98, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 188, 78, "MODE", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 188, 98,
+                       library_fx.parameters[3] ? "MANUAL" : "AUTO",
+                       FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 144, "SLOT 1",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 164,
+                       library_fx.enabled ? "ACTIVE" : "BYPASS",
+                       FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 196,
+                       "FX TOGGLES BYPASS", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 222,
+                       "K1 RATE / K2 FB / K3 SHIFT / K4 MODE",
+                       FM_RENDER_DIM);
+    } else if (starter_stagline && starter_stagline_page == 0u) {
+        fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
@@ -675,12 +723,12 @@ static void starter_draw(void)
                        "FULL-WET STEREO EFFECT", FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "K1 GAIN / K2 PHASE",
                        FM_RENDER_DIM);
-    } else if (starter_fx && starter_fx_page == 1u) {
+    } else if (starter_stagline && starter_stagline_page == 1u) {
         char high_hz[8];
         char low_hz[8];
         starter_hz_text(starter_ensemble_high_rate, 1u, high_hz);
         starter_hz_text(starter_ensemble_low_rate, 0u, low_hz);
-        fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
+        fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
@@ -703,8 +751,8 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 222,
                        "K1 HFREQ / K2 HLVL / K3 LFREQ / K4 LLVL",
                        FM_RENDER_DIM);
-    } else if (starter_fx && starter_fx_page == 2u) {
-        fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
+    } else if (starter_stagline && starter_stagline_page == 2u) {
+        fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
@@ -725,8 +773,8 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 222,
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
-    } else if (starter_fx && starter_fx_page == 3u) {
-        fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
+    } else if (starter_stagline && starter_stagline_page == 3u) {
+        fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
@@ -747,8 +795,8 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 222,
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
-    } else if (starter_fx) {
-        fm_render_text(&elk_render_ops, 8, 10, "FX MANAGEMENT",
+    } else if (starter_stagline) {
+        fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
@@ -818,7 +866,7 @@ static void starter_draw(void)
             }
         }
         fm_render_text(&elk_render_ops, 8, 222,
-                       "FX ENSEMBLE  /  EDIT DEV", FM_RENDER_DIM);
+                       "FX RAD BONE / HOLD FX STAGLINE", FM_RENDER_DIM);
     }
     fm_render_end(&elk_render_ops);
 }
@@ -837,7 +885,7 @@ static void starter_update_lights(void)
         bright_buttons |= 1u << B_EDIT;
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME);
-    else if (starter_fx)
+    else if (starter_fx || starter_stagline)
         bright_buttons |= (1u << B_FX) | (1u << B_HOME)
             | (1u << B_SEL);
     else
@@ -864,6 +912,7 @@ void app_init(void)
     fm_string_engine_init(&string_engine);
     fm_mono_voice_init(&bass_voice);
     fm_elkorus_init(&ensemble);
+    fm_library_fx_init(&library_fx, 48000u);
     fm_main_output_init(&main_output);
     starter_output_peak = 0;
     starter_output_clip = 0u;
@@ -902,6 +951,8 @@ void app_init(void)
     starter_glo = 0u;
     starter_fx = 0u;
     starter_fx_page = 0u;
+    starter_stagline = 0u;
+    starter_stagline_page = 0u;
     starter_howlin_active = 0u;
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
@@ -921,6 +972,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
             / 127u;
         fm_mono_voice_render(&bass_voice, lr, n, bass_master);
     }
+    fm_library_fx_process(&library_fx, lr, n);
     fm_elkorus_set_line(&ensemble, 0u, starter_ensemble_line1_level,
                         starter_ensemble_line1_pan,
                         starter_ensemble_line1_eq);
@@ -1075,13 +1127,23 @@ void app_frame(void)
         if (events.short_press & (1u << B_HOME))
             starter_fx = 0u;
         else if (events.short_press & (1u << B_FX))
-            starter_fx_page = 0u;
+            library_fx.enabled = library_fx.enabled ? 0u : 1u;
+    } else if (starter_stagline) {
+        starter_update_octave(events.pressed);
+        if (events.short_press & (1u << B_HOME))
+            starter_stagline = 0u;
         else if (events.short_press & (1u << B_SEL))
-            starter_fx_page = (starter_fx_page + 1u) % 5u;
+            starter_stagline_page = (starter_stagline_page + 1u) % 5u;
+        else if (events.short_press & (1u << B_FX))
+            starter_stagline_page = 0u;
     } else if (events.short_press & (1u << B_GLO)) {
         starter_glo = 1u;
+    } else if (events.long_press & (1u << B_FX)) {
+        starter_stagline = 1u;
+        starter_stagline_page = 0u;
     } else if (events.short_press & (1u << B_FX)) {
         starter_fx = 1u;
+        starter_fx_page = 0u;
     } else if (events.long_press & (1u << B_LFO)) {
         starter_howlin_start();
     } else if (events.pressed & (1u << B_LFO)) {
@@ -1139,11 +1201,36 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_page")) {
-        *got = starter_fx;
+        *got = starter_fx || starter_stagline;
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_page_number")) {
-        *got = starter_fx_page + 1u;
+        *got = starter_fx ? starter_fx_page + 1u
+                           : starter_stagline_page + 1u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "library_fx_enabled")) {
+        *got = library_fx.enabled;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "library_fx_param0")) {
+        *got = library_fx.parameters[0];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "library_fx_param1")) {
+        *got = library_fx.parameters[1];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "library_fx_param2")) {
+        *got = library_fx.parameters[2];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "library_fx_param3")) {
+        *got = library_fx.parameters[3];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "stagline_page")) {
+        *got = starter_stagline ? starter_stagline_page + 1u : 0;
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_led")) {

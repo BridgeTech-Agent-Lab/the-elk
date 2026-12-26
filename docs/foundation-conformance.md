@@ -20,6 +20,9 @@ The Elk currently adopts the generated Foundation starter services:
 - shared `framework/input.h` and `framework/note.h` note ownership and routing;
 - shared `framework/output.h` MAIN attenuation, applied after voice rendering
   with the −24 dB safe boot default.
+- pinned Foundation Library integration through the product-owned Rad Bone
+  adapter; the Library owns the effect DSP and metadata while The Elk owns
+  slot state, routing, and presentation.
 
 For audio-producing products, explicitly record whether `framework/output.h`
 is adopted. If adopted, apply MAIN attenuation after voice/FX processing and
@@ -35,9 +38,9 @@ The Elk currently omits Foundation's generic LFO bank, generic FX shell,
 persistence, and USB-audio routing. These omissions are product decisions, not
 permission to delete the shared framework snapshot. The product does use
 generated raster assets for its splash screen and other product-owned artwork.
-The Elk owns its compact string voice, Bass/Perc layer, and Elkorus-inspired
-Ensemble locally while those behaviors are being characterized; they are not
-yet claims that the corresponding reusable Library contracts are complete.
+The Elk owns its compact string voice, Bass/Perc layer, and Stagline Ensemble
+locally. Rad Bone is the first reusable Library effect integrated into the
+product, and is routed before Stagline and MAIN.
 
 ## Product-owned extensions
 
@@ -45,7 +48,8 @@ The active product-owned string voice, fixed C2 split, MAIN trim, and Stagline
 Ensemble are documented in
 [`the-elk-product-contract.md`](the-elk-product-contract.md). The current
 development candidate activates the 49-voice milestone, the complete first
-five-page Stagline interface, and the generated product artwork, and has
-passed native and initial hardware/audio validation. Remaining work is Rad
-Bone calibration and integration, presets, final resource/release validation,
-and release preparation.
+five-page Stagline interface, the generated product artwork, and the first
+Foundation Library FX slot. It has passed native and initial hardware/audio
+validation before the Rad Bone route was added. Remaining work is Rad Bone
+hardware/audio validation, calibration access, presets, final
+resource/release validation, and release preparation.

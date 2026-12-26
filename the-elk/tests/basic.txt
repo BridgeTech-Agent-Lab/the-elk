@@ -111,8 +111,34 @@ expect fx_page_number 1
 expect octave 4
 tap OCT-
 expect octave 3
+expect library_fx_enabled 0
+expect library_fx_param0 64
+expect library_fx_param1 32
+expect library_fx_param2 64
+expect library_fx_param3 0
+turn K1 1
+turn K2 1
+turn K3 -1
+turn K4 1
+expect library_fx_param0 65
+expect library_fx_param1 33
+expect library_fx_param2 63
+expect library_fx_param3 1
+tap FX
+expect library_fx_enabled 1
+tap FX
+expect library_fx_enabled 0
+tap HOME
+press FX
+wait 100
+release FX
+expect fx_page 1
+expect stagline_page 1
+expect fx_page_number 1
+expect octave 3
+tap OCT+
+expect octave 4
 expect ensemble_gain 64
-expect ensemble_phase 0
 turn K1 10
 expect ensemble_gain 74
 turn K2 1

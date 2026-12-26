@@ -4,8 +4,9 @@ This is the working product contract for The Elk. The original bootstrap
 candidate contained safe silence only. The current development candidate adds
 the fixed-point string voice, Bass/Perc layer, MAIN trim, player-facing page,
 and Elkorus-inspired Ensemble described below. The first player-facing
-calibration pass is complete. Rad Bone now exists as a reusable Library effect
-and Laboratory prototype, but has not yet been integrated into The Elk.
+calibration pass is complete. Rad Bone is now integrated as the first reusable
+Foundation Library effect in The Elk, while Stagline remains a product-owned
+feature family. Hardware/audio validation of that new route remains open.
 Presets, final resource/release validation, and release preparation remain
 open.
 
@@ -91,7 +92,7 @@ effects. Those modules are fallback, test, and reuse assets; The Elk does not
 need to expose all of them in its first product interface if the Elkorus-style
 Ensemble succeeds.
 
-## FX ownership correction and Rad Bone integration plan
+## FX ownership correction and Rad Bone integration
 
 Stagline remains a product-owned synth feature. Its DSP, five-page control
 surface, calibrated defaults, and distinctive three-line stereo behavior are
@@ -100,8 +101,8 @@ the physical FX route, which is an ownership mistake recorded in the
 Foundation incident log: the Foundation FX family is reserved for reusable
 Library effects.
 
-The planned correction keeps the proven Stagline implementation and separates
-the audio and UI ownership models:
+The correction keeps the proven Stagline implementation and separates the
+audio and UI ownership models:
 
 ```text
 String voices + Bass/Perc
@@ -115,29 +116,25 @@ MAIN
 FM-1 output
 ```
 
-Implementation order:
+The current implementation:
 
-1. Preserve the current Stagline DSP and five-page controls while moving their
-   page ownership out of the Library FX family.
-2. Pin Foundation Library in The Elk's native workflow and register Rad Bone
-   as the first actual Library FX slot.
-3. Process Rad Bone after the voice/Bass/Perc mix and before Stagline, keeping
-   MAIN after both processors.
-4. Expose Rad Bone's normal pages and its calibration access through the
-   shared Library FX contract. The proposed calibration gesture is ordered
-   `EDIT → SEL` within the Foundation chord window; products may opt out when
-   EDIT has a conflicting product role.
-5. Decide how the limited physical controls open the product-owned Stagline
-   family once the FX route is reserved for Library effects. This is a UI
-   decision and must not be solved by silently relabeling Stagline as a
-   Library effect.
-6. Add native coverage for effect ordering, bypass, parameter changes,
-   output bounds, and resource size, followed by focused hardware/audio
-   validation.
+1. Pins Foundation Library in the native workflow and adapts the Rad Bone
+   descriptor without copying its DSP into The Elk.
+2. Processes the string voices and Bass/Perc, then Rad Bone, then Stagline,
+   with MAIN attenuation applied last.
+3. Opens the Foundation Library FX family with a short FX press. Rad Bone is
+   the first slot; its page exposes RATE, FEEDBACK, SHIFT, and MODE, and a
+   short FX press on that page toggles its bypass state.
+4. Opens the product-owned five-page Stagline editor with a long FX press.
+   SEL cycles its pages, HOME exits, and FX remains illuminated while it is
+   active.
+5. Covers adapter defaults, parameter mapping, bypass behavior, and bounded
+   processing in native tests. Rad Bone calibration access through the
+   proposed ordered `EDIT → SEL` gesture remains future work.
 
-No runtime behavior changes are implied by this planning section. Rad Bone is
-not yet integrated, and the current Stagline pages remain the reference until
-the ownership correction is implemented and tested.
+The new route still requires focused hardware/audio validation, resource
+measurement, and confirmation that Rad Bone's mono-source behavior is musical
+before it is treated as release-ready.
 
 ## Interface direction
 
@@ -145,9 +142,11 @@ The player-facing interface should be immediate and Streichfett-inspired:
 
 - HOME page with Strings level, Solo/Bass level, Tone, and a simple MIDI
   keybed display;
-- FX page family, initially with Ensemble GAIN on K1 and phase selection on
-  K2, followed by independent high/low LFO frequency and level controls and
-  Delay Line 1, 2, and 3 level, pan, and EQ selection;
+- short FX opens the Foundation Library FX family, initially Rad Bone with
+  RATE, FEEDBACK, SHIFT, and MODE;
+- long FX opens the product-owned five-page Stagline editor with independent
+  high/low LFO frequency and level controls and Delay Line 1, 2, and 3 level,
+  pan, and EQ selection;
 - fixed C2 Bass/Perc behavior with K2 level control; deeper Bass/Perc controls
   remain future work;
 - stereo balance and master output behavior that remain safe and obvious;
@@ -200,8 +199,8 @@ headroom normalization. The calibrated defaults are in the runtime and native
 expectations. The latest reported candidate resource values were flash
 362116 bytes, RAM 76732 bytes, pool 125596 bytes, RAM text 3408 bytes, and an
 app slot of 581564 bytes; a new measurement is required after any substantial
-audio integration. The next gates are the FX ownership correction, Rad Bone
-integration, presets, final resource/release validation, release
+audio integration. The next gates are Rad Bone hardware/audio validation,
+calibration access, presets, final resource/release validation, release
 documentation, and a release decision.
 
 ## Kordbot companion direction
