@@ -74,13 +74,49 @@ phase mode on K2. The second page exposes high-LFO frequency and level on K1
 and K2, and low-LFO frequency and level on K3 and K4. The third page exposes
 Delay Line 1 level and pan on K1/K2 and its EQ1/EQ2 voicing on K3; K4 remains
 reserved because the reference line has three controls. The fourth page
-exposes the same controls for Delay Line 2, whose default pan is left-biased
-in the FM-1 model to preserve the reference stereo spread. The fifth page
-exposes the same controls for Delay Line 3, whose default pan is right-biased
-in the FM-1 model to preserve the reference stereo spread. The pages are
+exposes the same controls for Delay Line 2, whose calibrated default pan is
+centered. The fifth page exposes the same controls for Delay Line 3, whose
+calibrated default pan is right-biased. The pages are
 full-wet; there is no player-facing dry/mix control. The Elkorus remains a
 product-specific effect and is not required to use the generic Foundation
 Library FX CAL page.
+
+## Calibration result
+
+The accepted first-pass calibration candidate was
+`27-balanced-dl2-center.wav`, recorded at MAIN -24 dB, Ensemble GAIN 64,
+120-degree phase, and EQ1 on all three lines. Its defaults are:
+
+| Line | Level | Pan | EQ |
+| --- | ---: | ---: | --- |
+| DL1 | 98 | 7 | EQ1 |
+| DL2 | 127 | 64 | EQ1 |
+| DL3 | 112 | 121 | EQ1 |
+
+The preceding candidate measured 7.19 dB right-heavy. Centering DL2 reduced
+the imbalance to 0.80 dB, with no clipping and useful stereo separation. The
+result is now the product's compiled default; future calibration should treat
+it as the baseline rather than retuning all three lines at once.
+
+## Next effect candidate: Moon Phase
+
+`Moon Phase` is the working name for a clean-room, Bad Stone-inspired phaser.
+It is preparation only; no phaser implementation is part of the current Elk
+calibration change.
+
+The proposed development order is:
+
+1. define and implement the reusable phaser module in Foundation Library;
+2. prototype and measure it in Laboratory, including stereo behavior, output
+   headroom, and full-wet operation;
+3. determine the final controls and calibration/trimpot behavior; and
+4. integrate it into The Elk before Stagline, then repeat the stereo and
+   resource checks.
+
+The model should pursue behavioral character—regeneration, sweep shape,
+phase movement, and musical harshness limits—without copying a proprietary
+schematic or firmware implementation. The exact insertion point and control
+contract remain open until the Laboratory prototype is measured.
 
 ## Sources
 

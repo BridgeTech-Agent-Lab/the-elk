@@ -3,8 +3,9 @@
 This is the working product contract for The Elk. The original bootstrap
 candidate contained safe silence only. The current development candidate adds
 the fixed-point string voice, Bass/Perc layer, MAIN trim, player-facing page,
-and Elkorus-inspired Ensemble described below. Resource measurement, detailed
-calibration, presets, and release validation remain open.
+and Elkorus-inspired Ensemble described below. The first player-facing
+calibration pass is complete; resource measurement, presets, and release
+validation remain open.
 
 ## Product identity
 
@@ -117,17 +118,38 @@ Before a public release, host and hardware evidence must cover:
 6. USB/headphone recording at safe physical volume; and
 7. mirror captures for every player-facing page.
 
+## Calibration record
+
+The first Stagline calibration pass used MAIN at -24 dB, Ensemble GAIN 64,
+120-degree phase, and EQ1 on all three delay lines. The accepted balanced
+candidate was `27-balanced-dl2-center.wav`:
+
+- Delay Line 1: level 98, pan 7, EQ1;
+- Delay Line 2: level 127, pan 64, EQ1; and
+- Delay Line 3: level 112, pan 121, EQ1.
+
+The preceding candidate was 7.19 dB louder on the right channel. Centering
+Delay Line 2 reduced the measured imbalance to 0.80 dB while retaining a
+clearly stereo output. Neither candidate clipped, and the 27-second capture
+remained balanced across its full duration. These settings are now the
+compiled Stagline defaults and are the reference point for future changes.
+
+The calibration result is an electrical balance reference, not a requirement
+that every future sound be narrow or centered. A later preset may deliberately
+use a wider or asymmetric image, but it should be labeled and measured as an
+intentional voicing choice.
+
 ## Current development status
 
 The 49-voice string engine, C2 Bass/Perc split, three-bank TONE control,
 Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, and GLO MAIN trim
-page have passed native and initial hardware/audio checks. The first five FX
-family pages now expose Ensemble GAIN/phase, independent high/low LFO
-frequency/level controls, and all three delay-line level/pan/EQ controls. The
-Ensemble's full-wet recordings are clean after interpolation hardening and
-wet-path headroom normalization. The next gates are formal resource
-measurement, broader fixed-note and sweep captures, player-facing
-calibration, and a release decision.
+page have passed native and hardware/audio checks. The first five FX family
+pages now expose Ensemble GAIN/phase, independent high/low LFO frequency/level
+controls, and all three delay-line level/pan/EQ controls. The Ensemble's
+full-wet recordings are clean after interpolation hardening and wet-path
+headroom normalization. The calibrated defaults are now in the runtime and
+native expectations. The next gates are formal resource measurement, presets,
+release documentation, and a release decision.
 
 ## Engineering maintenance notes
 
