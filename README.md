@@ -33,7 +33,10 @@ any other utility page.
 For stereo ensemble effects, use headphones or USB audio. The built-in FM-1
 speaker is mono. Start at a low listening volume.
 
-The Elk is currently in development and is not yet a public release.
+Version 0.1.0 is an early development snapshot that preserves the current
+validated instrument. The Elk remains in active development; Rad Bone
+integration, presets, and the final FX ownership layout are planned for later
+revisions.
 
 The Elk is an original instrument inspired by classic string machines. It is
 not an exact circuit clone.
