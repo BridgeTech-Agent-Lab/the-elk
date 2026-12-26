@@ -32,16 +32,20 @@ remain compatible with exact PNG capture through `tools/fm1_mirror.py`.
 ## Intentionally omitted Foundation services
 
 The Elk currently omits Foundation's generic LFO bank, generic FX shell,
-persistence, USB-audio routing, and product raster assets. These omissions are
-product decisions, not permission to delete the shared framework snapshot.
+persistence, and USB-audio routing. These omissions are product decisions, not
+permission to delete the shared framework snapshot. The product does use
+generated raster assets for its splash screen and other product-owned artwork.
 The Elk owns its compact string voice, Bass/Perc layer, and Elkorus-inspired
 Ensemble locally while those behaviors are being characterized; they are not
 yet claims that the corresponding reusable Library contracts are complete.
 
 ## Product-owned extensions
 
-The active product-owned string voice, C2 split, MAIN trim, and Ensemble are
-documented in [`the-elk-product-contract.md`](the-elk-product-contract.md).
-The current development candidate activates the 49-voice milestone and has
-passed initial hardware/audio validation. Remaining work is characterization,
-resource measurement, interface refinement, and release preparation.
+The active product-owned string voice, fixed C2 split, MAIN trim, and Stagline
+Ensemble are documented in
+[`the-elk-product-contract.md`](the-elk-product-contract.md). The current
+development candidate activates the 49-voice milestone, the complete first
+five-page Stagline interface, and the generated product artwork, and has
+passed native and initial hardware/audio validation. Remaining work is Rad
+Bone calibration and integration, presets, final resource/release validation,
+and release preparation.

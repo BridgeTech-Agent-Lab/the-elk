@@ -4,8 +4,10 @@ This is the working product contract for The Elk. The original bootstrap
 candidate contained safe silence only. The current development candidate adds
 the fixed-point string voice, Bass/Perc layer, MAIN trim, player-facing page,
 and Elkorus-inspired Ensemble described below. The first player-facing
-calibration pass is complete; resource measurement, presets, and release
-validation remain open.
+calibration pass is complete. Rad Bone now exists as a reusable Library effect
+and Laboratory prototype, but has not yet been integrated into The Elk.
+Presets, final resource/release validation, and release preparation remain
+open.
 
 ## Product identity
 
@@ -28,22 +30,19 @@ product from any of those manufacturers.
 - The first bank pass uses Core at 1/2 level, Warm at 1/4 level with a
   -1/256 detune, and Shimmer at 1/4 level with a +1/256 detune. These are
   internal voice roles until the player-facing registrations are designed.
-- Monophonic Bass/Perc section, normally assigned below a configurable split
-  point.
+- Monophonic Bass/Perc section assigned below the current fixed C2 split.
 - The first Bass/Perc pass uses a fixed C2 split (MIDI 36), lowest-note
   priority, retrigger on priority changes, and K2 level control. Notes below
   the split add Bass/Perc without removing the corresponding string voice.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
   the centered blend to Shimmer emphasis while preserving total bank level.
-- The HOME page reserves K1 for Strings level, K2 for Solo/Bass level, and K3
-  for Tone. The first staged FX page uses K1 for Ensemble input GAIN and K2
-  for the 120/180-degree phase relationship; K4 is reserved on HOME until
-  the expanded Elkorus control set is introduced in stages. Ensemble is
-  full-wet in this model. The first pass uses three short modulated delay
-  lines and two fixed-rate, de-phased LFOs; deeper effect controls remain
-  future work. The next Ensemble revision should promote the Elkorus control
-  architecture into a complete, high-headroom ear-candy design rather than
-  treating the effect as a small guitar-pedal emulation.
+- The HOME page uses K1 for Strings level, K2 for Solo/Bass level, and K3 for
+  Tone; K4 remains reserved. The five-page Stagline FX family now exposes
+  input GAIN and the 120/180-degree phase relationship, independent high/low
+  LFO frequency and level, and level, pan, and EQ selection for all three
+  delay lines. Stagline is full-wet in this model and uses three short
+  modulated delay lines with two de-phased LFOs. The player pages currently
+  label it `ELKORUS ENSEMBLE`.
 - GLO exposes MAIN output trim from -24 dB through 0 dB. The product boots at
   -24 dB and K1 adjusts the trim while the GLO page is active.
 - Explicit Bass/Perc note-priority and retrigger behavior.
@@ -101,9 +100,13 @@ The player-facing interface should be immediate and Streichfett-inspired:
 - FX page family, initially with Ensemble GAIN on K1 and phase selection on
   K2, followed by independent high/low LFO frequency and level controls and
   Delay Line 1, 2, and 3 level, pan, and EQ selection;
-- Bass/Perc section with mode, level, envelope, and split;
+- fixed C2 Bass/Perc behavior with K2 level control; deeper Bass/Perc controls
+  remain future work;
 - stereo balance and master output behavior that remain safe and obvious;
-- DEV pages for deeper oscillator-bank and Ensemble calibration;
+- DEV access for build identity and diagnostics; deeper voice and effect
+  calibration remains product-development work;
+- Credits access by holding EDIT on HOME, with HOME as the exit;
+- OCT−/OCT+ remain available while the FX family is open;
 - presets later, after the voice and Ensemble behavior are stable.
 
 ## Validation gates
@@ -141,30 +144,17 @@ intentional voicing choice.
 
 ## Current development status
 
-The 49-voice string engine, C2 Bass/Perc split, three-bank TONE control,
-Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, and GLO MAIN trim
-page have passed native and hardware/audio checks. The first five FX family
-pages now expose Ensemble GAIN/phase, independent high/low LFO frequency/level
-controls, and all three delay-line level/pan/EQ controls. The Ensemble's
-full-wet recordings are clean after interpolation hardening and wet-path
-headroom normalization. The calibrated defaults are now in the runtime and
-native expectations. The next gates are formal resource measurement, presets,
-release documentation, and a release decision.
-
-## Engineering maintenance notes
-
-The Howlin' Elk animation exposed a display-lifecycle requirement. Its first
-renderer reused the shared canvas and called `cv_blit()` without first calling
-`cv_begin()`. Foundation's `cv_begin()` performs the LCD synchronization
-barrier before the canvas is reused; omitting it caused a repeatable visible
-frame flash during the heavier, near-full-screen frames. The renderer now
-calls `cv_begin(FM_DISPLAY_WIDTH, FM_DISPLAY_HEIGHT, C_BLACK)` before each
-animation frame. The generated artwork is validated independently, and the
-final elk placement is X=28, Y=10.
-
-This is a product-local fix and does not expose the Easter egg in player-facing
-documentation. Future custom animations must preserve the same canvas
-synchronization and bounded-rendering rules.
+The 49-voice string engine, fixed C2 Bass/Perc split, three-bank TONE control,
+Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, GLO MAIN trim page,
+and five-page Stagline interface have passed native and hardware/audio checks.
+The full-wet recordings are clean after interpolation hardening and wet-path
+headroom normalization. The calibrated defaults are in the runtime and native
+expectations. The latest reported candidate resource values were flash
+362116 bytes, RAM 76732 bytes, pool 125596 bytes, RAM text 3408 bytes, and an
+app slot of 581564 bytes; a new measurement is required after any substantial
+audio integration. The next gates are Rad Bone calibration/integration,
+presets, final resource/release validation, release documentation, and a
+release decision.
 
 ## Kordbot companion direction
 

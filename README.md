@@ -11,8 +11,31 @@ Credits, DEV screen, release diagnostics, and web-install scaffolding. The
 current development milestone now includes a fixed-point 49-voice string
 engine with three oscillator banks, a C2 Bass/Perc layer, a player-facing
 string-machine page, MAIN output trim, and an Elkorus-inspired stereo
-Ensemble. The Elk has passed native builds and initial hardware/audio
-validation, but is still a development candidate rather than a public release.
+Ensemble. The current Ensemble controls are implemented across five FX pages;
+the product-local model is called Stagline in the engineering notes and is
+labelled `ELKORUS ENSEMBLE` on the player pages. The Elk has passed native
+builds and initial hardware/audio validation, but is still a development
+candidate rather than a public release.
+
+## Current player interface
+
+The current development build provides:
+
+- HOME: K1 Strings level, K2 Solo/Bass level, K3 Tone, and a simple MIDI
+  keybed display. K4 is reserved on HOME.
+- GLO: MAIN output trim from −24 dB through 0 dB. The safe boot default is
+  −24 dB.
+- FX: five Stagline pages. They expose input GAIN and 120/180-degree phase;
+  high and low LFO frequency/level; and level, pan, and EQ selection for each
+  of the three delay lines. The effect is full-wet at the product boundary.
+- OCT−/OCT+ remain active while the FX pages are open. SEL cycles the FX
+  pages, FX returns to the first FX page, and HOME exits the FX family.
+- DEV: hold EDIT during boot. HOME exits the diagnostic screen.
+- Credits: hold EDIT on the HOME page. HOME exits the Credits screen.
+
+The Bass/Perc section currently uses a fixed C2 split and lowest-note priority;
+its future split and voice controls are not yet player-facing. Presets and
+Rad Bone integration remain future work.
 
 Product planning is recorded in:
 

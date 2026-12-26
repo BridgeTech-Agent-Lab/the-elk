@@ -81,6 +81,12 @@ full-wet; there is no player-facing dry/mix control. The Elkorus remains a
 product-specific effect and is not required to use the generic Foundation
 Library FX CAL page.
 
+The current FM-1 implementation is called Stagline in the product engineering
+notes and is labelled `ELKORUS ENSEMBLE` in the player interface. Its five
+player-facing pages and calibrated defaults are implemented and hardware
+tested. The name describes our clean-room behavioral model; it does not claim
+to be an official Synthoma product or implementation.
+
 ## Calibration result
 
 The accepted first-pass calibration candidate was
@@ -100,18 +106,17 @@ it as the baseline rather than retuning all three lines at once.
 
 ## Next effect candidate: Rad Bone
 
-`Rad Bone` is the working name for a clean-room, Bad Stone-inspired phaser.
-It is preparation only; no phaser implementation is part of the current Elk
-calibration change.
+`Rad Bone` is a clean-room, Bad Stone-inspired phaser. Its reusable Foundation
+Library implementation and Laboratory prototype now exist, but it is not yet
+part of The Elk.
 
 The proposed development order is:
 
-1. define and implement the reusable phaser module in Foundation Library;
-2. prototype and measure it in Laboratory, including stereo behavior, output
+1. complete the Laboratory calibration, including stereo behavior, output
    headroom, and full-wet operation;
-3. determine the final controls and calibration/trimpot behavior; and
-4. integrate it into The Elk before Stagline, then repeat the stereo and
-   resource checks.
+2. freeze the public controls and internal calibration/trimpot behavior; and
+3. integrate it into The Elk before Stagline, then repeat the audio, native,
+   and resource checks.
 
 The model should pursue behavioral character—regeneration, sweep shape,
 phase movement, and musical harshness limits—without copying a proprietary

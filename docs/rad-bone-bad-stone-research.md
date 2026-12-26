@@ -1,7 +1,7 @@
 # Rad Bone / Bad Stone research
 
-This note records the clean-room behavioral research for Rad Bone, the working
-name for The Elk's future Bad Stone-inspired phaser. It does not reproduce a
+This note records the clean-room behavioral research for Rad Bone, The Elk's
+Bad Stone-inspired phaser candidate. It does not reproduce a
 proprietary schematic, firmware, artwork, or text. The goal is to identify the
 musical and architectural behavior worth modeling.
 
@@ -73,7 +73,7 @@ architecture matches the current design direction more closely.
 
 ## Proposed Rad Bone contract
 
-The first reusable module should provide:
+The reusable module provides the following current prototype contract:
 
 - six bounded fixed-point all-pass stages;
 - RATE control covering the original-style useful range, initially about
@@ -84,14 +84,17 @@ The first reusable module should provide:
 - internal dry/phase-shifted recombination required to create phaser notches,
   but no external player-facing MIX control, following the Foundation full-wet
   effect contract; and
-- mono-in/mono-out behavior first, with stereo extensions deferred until the
-  mono model is measured.
+- independent left/right processing with no cross-lane mixing; this preserves
+  stereo separation while remaining faithful to the mono source behavior when
+  fed a mono signal.
 
-The module should be prototyped and measured in Laboratory before The Elk
-integration. The tests must cover sweep range, manual freeze, feedback
-stability, output headroom, phase-notch motion, and behavior with string-machine
-chords. The exact FM-1 control mapping and any hidden calibration/trimpot
-values remain open until the Laboratory prototype exists.
+The current prototype is implemented in Foundation Library and is available as
+the fifth effect in Laboratory. Laboratory maps the four public parameters to
+the effect controls and exposes the internal `phase_mix` calibration value on
+its FX CAL page. The tests must cover sweep range, manual freeze, feedback
+stability, output headroom, phase-notch motion, and behavior with
+string-machine chords. The Elk integration remains pending until this
+calibration is complete; the intended insertion point is before Stagline.
 
 ## Sources
 
