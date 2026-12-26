@@ -602,6 +602,9 @@ static void starter_draw(void)
     for (uint32_t parameter = 0u; parameter < 4u; ++parameter)
         signature = fm_display_signature_mix(signature,
                                              library_fx.parameters[parameter]);
+    for (uint32_t parameter = 0u; parameter < 4u; ++parameter)
+        signature = fm_display_signature_mix(signature,
+                                             library_fx.calibration[parameter]);
     signature = fm_display_signature_mix(signature, starter_howlin_active);
     signature = fm_display_signature_mix(signature, starter_howlin_phase);
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
