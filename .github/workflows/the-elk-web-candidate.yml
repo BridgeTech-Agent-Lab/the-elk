@@ -9,7 +9,7 @@ on:
       release_tag:
         description: "The Elk release tag whose firmware package should be deployed"
         required: true
-        default: the-elk-v1.0.0
+        default: the-elk-v0.1.0
       template_ref:
         description: "Branch or ref containing the website templates"
         required: true
