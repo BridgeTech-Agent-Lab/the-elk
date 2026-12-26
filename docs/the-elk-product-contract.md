@@ -91,6 +91,54 @@ effects. Those modules are fallback, test, and reuse assets; The Elk does not
 need to expose all of them in its first product interface if the Elkorus-style
 Ensemble succeeds.
 
+## FX ownership correction and Rad Bone integration plan
+
+Stagline remains a product-owned synth feature. Its DSP, five-page control
+surface, calibrated defaults, and distinctive three-line stereo behavior are
+already hardware-tested. The current implementation places those pages under
+the physical FX route, which is an ownership mistake recorded in the
+Foundation incident log: the Foundation FX family is reserved for reusable
+Library effects.
+
+The planned correction keeps the proven Stagline implementation and separates
+the audio and UI ownership models:
+
+```text
+String voices + Bass/Perc
+        ↓
+Rad Bone — Foundation Library FX slot 1
+        ↓
+Stagline — The Elk product feature family
+        ↓
+MAIN
+        ↓
+FM-1 output
+```
+
+Implementation order:
+
+1. Preserve the current Stagline DSP and five-page controls while moving their
+   page ownership out of the Library FX family.
+2. Pin Foundation Library in The Elk's native workflow and register Rad Bone
+   as the first actual Library FX slot.
+3. Process Rad Bone after the voice/Bass/Perc mix and before Stagline, keeping
+   MAIN after both processors.
+4. Expose Rad Bone's normal pages and its calibration access through the
+   shared Library FX contract. The proposed calibration gesture is ordered
+   `EDIT → SEL` within the Foundation chord window; products may opt out when
+   EDIT has a conflicting product role.
+5. Decide how the limited physical controls open the product-owned Stagline
+   family once the FX route is reserved for Library effects. This is a UI
+   decision and must not be solved by silently relabeling Stagline as a
+   Library effect.
+6. Add native coverage for effect ordering, bypass, parameter changes,
+   output bounds, and resource size, followed by focused hardware/audio
+   validation.
+
+No runtime behavior changes are implied by this planning section. Rad Bone is
+not yet integrated, and the current Stagline pages remain the reference until
+the ownership correction is implemented and tested.
+
 ## Interface direction
 
 The player-facing interface should be immediate and Streichfett-inspired:
@@ -152,9 +200,9 @@ headroom normalization. The calibrated defaults are in the runtime and native
 expectations. The latest reported candidate resource values were flash
 362116 bytes, RAM 76732 bytes, pool 125596 bytes, RAM text 3408 bytes, and an
 app slot of 581564 bytes; a new measurement is required after any substantial
-audio integration. The next gates are Rad Bone calibration/integration,
-presets, final resource/release validation, release documentation, and a
-release decision.
+audio integration. The next gates are the FX ownership correction, Rad Bone
+integration, presets, final resource/release validation, release
+documentation, and a release decision.
 
 ## Kordbot companion direction
 
