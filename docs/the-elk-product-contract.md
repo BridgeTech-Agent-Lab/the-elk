@@ -129,9 +129,10 @@ The current implementation:
 4. Opens the product-owned five-page Stagline editor with a long FX press.
    SEL cycles its pages, HOME exits, and FX remains illuminated while it is
    active.
-5. Covers adapter defaults, parameter mapping, bypass behavior, and bounded
-   processing in native tests. Rad Bone calibration access through the
-   proposed ordered `EDIT → SEL` gesture remains future work.
+5. Covers adapter defaults, parameter mapping, bypass behavior, calibration,
+   and bounded processing in native tests. On the Rad Bone page, SEL enters
+   the calibration page, K1 adjusts the internal phase-mix trimpot, FX returns
+   to the normal page, and HOME exits the family.
 
 The new route still requires focused hardware/audio validation, resource
 measurement, and confirmation that Rad Bone's mono-source behavior is musical

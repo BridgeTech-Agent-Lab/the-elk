@@ -51,5 +51,5 @@ development candidate activates the 49-voice milestone, the complete first
 five-page Stagline interface, the generated product artwork, and the first
 Foundation Library FX slot. It has passed native and initial hardware/audio
 validation before the Rad Bone route was added. Remaining work is Rad Bone
-hardware/audio validation, calibration access, presets, final
+hardware/audio validation, presets, final
 resource/release validation, and release preparation.

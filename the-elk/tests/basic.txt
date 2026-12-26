@@ -124,6 +124,17 @@ expect library_fx_param0 65
 expect library_fx_param1 33
 expect library_fx_param2 63
 expect library_fx_param3 1
+expect fx_cal_page 0
+tap SEL
+expect fx_cal_page 1
+expect fx_cal_page_number 1
+expect fx_cal_param0 64
+turn K1 5
+expect fx_cal_param0 69
+tap SEL
+expect fx_cal_page 1
+tap FX
+expect fx_cal_page 0
 turn SELECT 1
 expect library_fx_enabled 1
 turn SELECT -1
