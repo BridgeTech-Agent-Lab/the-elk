@@ -40,3 +40,9 @@ revisions.
 
 The Elk is an original instrument inspired by classic string machines. It is
 not an exact circuit clone.
+
+## Required Foundation inheritance
+
+The Elk was created from the Foundation native-product starter. Its inherited
+FM-1 services and the exact Foundation snapshot are recorded in
+[`docs/foundation-conformance.md`](docs/foundation-conformance.md).
