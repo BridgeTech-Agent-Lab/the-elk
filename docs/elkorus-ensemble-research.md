@@ -98,9 +98,9 @@ the imbalance to 0.80 dB, with no clipping and useful stereo separation. The
 result is now the product's compiled default; future calibration should treat
 it as the baseline rather than retuning all three lines at once.
 
-## Next effect candidate: Moon Phase
+## Next effect candidate: Rad Bone
 
-`Moon Phase` is the working name for a clean-room, Bad Stone-inspired phaser.
+`Rad Bone` is the working name for a clean-room, Bad Stone-inspired phaser.
 It is preparation only; no phaser implementation is part of the current Elk
 calibration change.
 
