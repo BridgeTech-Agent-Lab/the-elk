@@ -124,9 +124,9 @@ expect library_fx_param0 65
 expect library_fx_param1 33
 expect library_fx_param2 63
 expect library_fx_param3 1
-tap FX
+turn SELECT 1
 expect library_fx_enabled 1
-tap FX
+turn SELECT -1
 expect library_fx_enabled 0
 tap HOME
 press FX

@@ -467,6 +467,11 @@ static void starter_drain_encoders(void)
         if (role == EN_K1 && starter_glo && delta) {
             int32_t value = (int32_t)main_output.db + delta;
             fm_main_output_set_db(&main_output, value);
+        } else if (starter_fx && starter_fx_page == 0u
+                   && role == EN_SELECT && delta) {
+            library_fx.enabled = delta > 0 ? 1u : 0u;
+            if (!library_fx.enabled)
+                fm_library_fx_reset(&library_fx);
         } else if (starter_fx && starter_fx_page == 0u && delta
                    && role >= EN_K1 && role <= EN_K4) {
             uint32_t parameter = (uint32_t)(role - EN_K1);
@@ -691,7 +696,7 @@ static void starter_draw(void)
                        library_fx.enabled ? "ACTIVE" : "BYPASS",
                        FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 196,
-                       "FX TOGGLES BYPASS", FM_RENDER_LABEL);
+                       "SELECT: ACTIVE / BYPASS", FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222,
                        "K1 RATE / K2 FB / K3 SHIFT / K4 MODE",
                        FM_RENDER_DIM);
@@ -1126,8 +1131,6 @@ void app_frame(void)
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
             starter_fx = 0u;
-        else if (events.short_press & (1u << B_FX))
-            library_fx.enabled = library_fx.enabled ? 0u : 1u;
     } else if (starter_stagline) {
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))

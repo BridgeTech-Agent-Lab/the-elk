@@ -84,6 +84,13 @@ static inline void fm_library_fx_set_calibration(FmLibraryFx *fx,
         fx->rad_bone.phase_mix = (uint8_t)value;
 }
 
+static inline void fm_library_fx_reset(FmLibraryFx *fx)
+{
+    if (!fx || !fx->descriptor || !fx->descriptor->reset)
+        return;
+    fx->descriptor->reset(&fx->rad_bone);
+}
+
 static inline void fm_library_fx_process(FmLibraryFx *fx, int32_t *lr,
                                           uint32_t frames)
 {

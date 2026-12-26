@@ -24,10 +24,11 @@ On the HOME page:
 - OCT− and OCT+ shift the playing range.
 
 Use short FX to open the Foundation Library Rad Bone effect. Its first page
-provides RATE, FEEDBACK, SHIFT, and MODE, and another short FX press toggles
-the effect. Hold FX to open the five-page Stagline ensemble editor, which
-provides gain, phase, high and low modulation, and controls for the three
-stereo delay lines. Use GLO to adjust the MAIN output trim.
+provides RATE, FEEDBACK, SHIFT, and MODE. Turn the SELECT encoder positive
+to activate it or negative to bypass it. Hold FX to open the five-page
+Stagline ensemble editor, which provides gain, phase, high and low modulation,
+and controls for the three stereo delay lines. Use GLO to adjust the MAIN
+output trim.
 
 Hold EDIT on the HOME page to open Credits. Press HOME to leave Credits or
 any other utility page.

@@ -123,8 +123,9 @@ The current implementation:
 2. Processes the string voices and Bass/Perc, then Rad Bone, then Stagline,
    with MAIN attenuation applied last.
 3. Opens the Foundation Library FX family with a short FX press. Rad Bone is
-   the first slot; its page exposes RATE, FEEDBACK, SHIFT, and MODE, and a
-   short FX press on that page toggles its bypass state.
+   the first slot; its page exposes RATE, FEEDBACK, SHIFT, and MODE. The
+   SELECT encoder activates it when turned positive and bypasses it when
+   turned negative.
 4. Opens the product-owned five-page Stagline editor with a long FX press.
    SEL cycles its pages, HOME exits, and FX remains illuminated while it is
    active.
