@@ -130,7 +130,8 @@ tap FX
 expect library_fx_enabled 0
 tap HOME
 press FX
-wait 100
+# The shared gesture router measures long presses in foreground frames.
+wait 1600
 release FX
 expect fx_page 1
 expect stagline_page 1
