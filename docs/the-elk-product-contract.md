@@ -24,8 +24,8 @@ product from any of those manufacturers.
 
 - String section: divide-down-inspired polyphonic string voice.
 - Initial simultaneous string-note target: 49 notes.
-- Expansion target: 61 notes only if target CPU, RAM, and audio-stability
-  measurements pass.
+- The string engine remains capped at 49 simultaneous notes; no polyphony
+  expansion is planned for this product revision.
 - Three master oscillator banks per string note, with shared pitch generation
   where practical and per-note keying/gating.
 - The first bank pass uses Core at 1/2 level, Warm at 1/4 level with a
@@ -35,8 +35,8 @@ product from any of those manufacturers.
 - The first Bass/Perc pass uses a fixed C3 split (MIDI 48), lowest-note
   priority, retrigger on priority changes, and K2 level control. Notes below
   the split add Bass/Perc without removing the corresponding string voice.
-- The supported note range is MIDI 24–84 inclusive (C1–C6 under the
-  C4=60 naming convention), providing five octaves while excluding the
+- The supported note range is MIDI 36–84 inclusive (C2–C6 under the
+  C4=60 naming convention), providing four octaves while excluding the
   highest register that is not musically useful for this instrument.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
   the centered blend to Shimmer emphasis while preserving total bank level.

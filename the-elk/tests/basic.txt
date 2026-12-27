@@ -76,21 +76,12 @@ tap OCT-
 tap OCT-
 tap OCT-
 tap OCT-
-expect octave -4
-tap OCT-
-expect octave -4
+expect octave -1
 tap OCT+
 tap OCT+
+expect octave 1
 tap OCT+
-tap OCT+
-tap OCT+
-tap OCT+
-tap OCT+
-tap OCT+
-tap OCT+
-expect octave 4
-tap OCT+
-expect octave 4
+expect octave 1
 
 # Player-facing K controls are bounded and K1 also scales string output.
 expect strings_level 127
@@ -108,9 +99,9 @@ tap FX
 expect fx_page 1
 expect fx_led 1
 expect fx_page_number 1
-expect octave 4
+expect octave 1
 tap OCT-
-expect octave 3
+expect octave 0
 expect library_fx_enabled 0
 expect library_fx_param0 64
 expect library_fx_param1 32
@@ -147,9 +138,9 @@ release FX
 expect fx_page 1
 expect stagline_page 1
 expect fx_page_number 1
-expect octave 3
+expect octave 0
 tap OCT+
-expect octave 4
+expect octave 1
 expect ensemble_gain 64
 turn K1 10
 expect ensemble_gain 74
@@ -160,7 +151,7 @@ expect ensemble_phase 0
 tap SEL
 expect fx_page_number 2
 tap OCT+
-expect octave 4
+expect octave 1
 expect ensemble_high_rate 10
 expect ensemble_high_level 32
 expect ensemble_low_rate 0
@@ -213,9 +204,6 @@ wait 10
 expect fx_page 0
 # Return to the central playable range before the physical-key audio checks.
 tap OCT-
-tap OCT-
-tap OCT-
-tap OCT-
 expect octave 0
 
 # First audio milestone: one keybed note, release, and a full 49-note hold.
@@ -245,8 +233,8 @@ key w4 up
 wait 500
 
 # MIDI must reach the same polyphonic engine from both supported input routes.
-# The Elk accepts exactly five octaves, C1 through C6 (MIDI 24..84).
-midi USB 90 17 7F
+# The Elk accepts exactly four octaves, C2 through C6 (MIDI 36..84).
+midi USB 90 23 7F
 wait 100
 expect string_held 0
 midi USB 90 55 7F
@@ -271,22 +259,22 @@ expect string_held 0
 
 # Notes below C3 are routed to the monophonic Bass/Perc voice while also
 # sounding the corresponding string voice.
-midi USB 90 1E 7F
+midi USB 90 2A 7F
 wait 100
 expect bass_active 1
-expect bass_note 30
+expect bass_note 42
 expect string_held 1
 expect string_active_voices 1
-midi USB 90 1C 7F
+midi USB 90 28 7F
 wait 100
-expect bass_note 28
+expect bass_note 40
 expect string_held 2
 expect string_active_voices 2
-midi USB 80 1C 00
+midi USB 80 28 00
 wait 100
-expect bass_note 30
+expect bass_note 42
 expect string_held 1
-midi USB 80 1E 00
+midi USB 80 2A 00
 wait 500
 expect bass_active 0
 expect string_held 0

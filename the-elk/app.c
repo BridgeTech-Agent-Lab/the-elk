@@ -141,9 +141,9 @@ static const FmCreditsDescriptor elk_credits = {
 };
 
 enum {
-    THE_ELK_OCTAVE_MIN = -4,
-    THE_ELK_OCTAVE_MAX = 4,
-    THE_ELK_NOTE_MIN = 24,
+    THE_ELK_OCTAVE_MIN = -1,
+    THE_ELK_OCTAVE_MAX = 1,
+    THE_ELK_NOTE_MIN = 36,
     THE_ELK_NOTE_MAX = 84,
     THE_ELK_BASS_SPLIT = 48,
     THE_ELK_HOWLIN_FORWARD = 0,
