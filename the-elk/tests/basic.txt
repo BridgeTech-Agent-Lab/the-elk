@@ -315,9 +315,12 @@ expect fingerbot_note0 60
 expect fingerbot_note1 64
 expect fingerbot_note2 67
 expect string_active_voices >2
+expect fingerbot_led_key_count 3
+expect fingerbot_led_keys 18560
 midi USB 80 3C 00
 wait 100
 expect fingerbot_root -1
+expect fingerbot_led_key_count 0
 midi USB 90 3C 7F
 midi USB 90 40 7F
 wait 100
@@ -337,12 +340,15 @@ wait 100
 expect arp_held 3
 expect arp_note 60
 expect fingerbot_root 60
+expect fingerbot_led_key_count 1
 wait 300
 expect arp_steps >1
+expect fingerbot_led_key_count 1
 midi USB 80 3C 00
 wait 100
 expect arp_held 0
 expect fingerbot_root -1
+expect fingerbot_led_key_count 0
 tap ARP
 expect arp_active 0
 tap SEQ

@@ -586,6 +586,7 @@ static void starter_fingerbot_clear_chord(void)
     }
     starter_fingerbot_root = -1;
     starter_fingerbot_note_count = 0u;
+    starter_arp_output_note = -1;
     starter_fingerbot_notes[0] = 0u;
     starter_fingerbot_notes[1] = 0u;
     starter_fingerbot_notes[2] = 0u;
@@ -1521,6 +1522,24 @@ static void starter_update_lights(void)
                                        : THE_ELK_OCTAVE_MIN;
     const int octave_max = starter_dev ? THE_ELK_DEV_OCTAVE_MAX
                                        : THE_ELK_OCTAVE_MAX;
+    uint32_t fingerbot_keys = 0u;
+
+    if (starter_fingerbot) {
+        int base_note = 53 + 12 * (int)starter_dev_state.octave;
+        if (starter_arp_enabled) {
+            int note = starter_arp_output_note;
+            int key = note - base_note;
+            if (key >= 0 && key < NKEYS)
+                fingerbot_keys |= 1u << (uint32_t)key;
+        } else {
+            for (uint32_t index = 0u;
+                 index < starter_fingerbot_note_count; ++index) {
+                int key = (int)starter_fingerbot_notes[index] - base_note;
+                if (key >= 0 && key < NKEYS)
+                    fingerbot_keys |= 1u << (uint32_t)key;
+            }
+        }
+    }
 
     if (starter_howlin_active)
         bright_buttons |= 1u << B_HOME;
@@ -1545,7 +1564,7 @@ static void starter_update_lights(void)
         && !starter_dev)
         bright_buttons |= 1u << B_SEQ;
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
-                   0u, 0u, 1);
+                   fingerbot_keys, 0u, 1);
     fm_led_range_indicate(&starter_leds, starter_dev_state.octave,
                           octave_min, octave_max,
                           1u << B_OCTDN, 1u << B_OCTUP);
@@ -2036,6 +2055,20 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "fingerbot_spread")) {
         *got = 1;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_led_keys")) {
+        *got = starter_leds.bright_keys;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_led_key_count")) {
+        uint32_t keys = starter_leds.bright_keys;
+        int count = 0;
+        while (keys) {
+            count += (int)(keys & 1u);
+            keys >>= 1;
+        }
+        *got = count;
         return 1;
     }
     if (!__builtin_strcmp(what, "glo_page")) {
