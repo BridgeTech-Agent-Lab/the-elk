@@ -80,7 +80,8 @@ Ensemble are documented in
 [`the-elk-product-contract.md`](the-elk-product-contract.md). The current
 development candidate activates the 49-voice milestone, the complete first
 five-page Stagline interface, the generated product artwork, and two
-Foundation Library FX slots. Rad Bone's route has passed native and
-hardware/audio validation; Stereo Tremolo remains subject to focused native
-and hardware validation. Remaining work is presets, final resource/release
+Foundation Library FX slots. Rad Bone's route and the Stereo Tremolo slot have
+passed native and hardware/audio validation, including the block-processing
+correction for Rad Bone's deliberate callback-load stress case. Remaining work
+is formal post-fix target measurement, presets, final resource/release
 validation, and release preparation.

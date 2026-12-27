@@ -6,9 +6,10 @@ the fixed-point string voice, Bass/Perc layer, MAIN trim, player-facing page,
 and Elkorus-inspired Ensemble described below. The first player-facing
 calibration pass is complete. Rad Bone is integrated as the first reusable
 Foundation Library effect in The Elk, while Stagline remains a product-owned
-feature family. The proven route is hardware-tested; Stereo Tremolo is now
-being added as the second reusable Library slot. Presets, final
-resource/release validation, and release preparation remain open.
+feature family. The proven route, including Stereo Tremolo as the second
+reusable Library slot, is hardware-tested. Target performance measurement,
+presets, final resource/release validation, and release preparation remain
+open.
 
 ## Product identity
 
@@ -149,9 +150,10 @@ The current implementation:
    Library page, SEL enters that effect's calibration page, K1 adjusts its
    internal trimpot, FX returns to the normal page, and HOME exits the family.
 
-The new route still requires focused hardware/audio validation, resource
-measurement, and confirmation that Rad Bone's mono-source behavior is musical
-before it is treated as release-ready.
+The route has passed native and hardware/audio checks, including the Rad Bone
+callback-load correction under the deliberate diagnostic stress test. Formal
+target measurement, resource/release validation, and final confirmation of
+Rad Bone's mono-source voicing remain before release-ready status.
 
 ## Interface direction
 
@@ -178,7 +180,7 @@ The player-facing interface should be immediate and Streichfett-inspired:
 
 Before a public release, host and hardware evidence must cover:
 
-1. held-note count at the selected 49- or 61-note target;
+1. held-note count at the selected 49-note target;
 2. note-on/off, retrigger, split, and Bass/Perc priority behavior;
 3. three-bank tuning, phase, and detune behavior;
 4. stereo Ensemble movement and mono compatibility;
@@ -216,9 +218,11 @@ Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, GLO MAIN trim page,
 and five-page Stagline interface have passed native and hardware/audio checks.
 The full-wet recordings are clean after interpolation hardening and wet-path
 headroom normalization. The calibrated defaults are in the runtime and native
-expectations. Stereo Tremolo is now integrated as the bypassed-by-default
-second Library slot; its native and hardware validation remains open. A new
-resource measurement is required after this audio integration.
+expectations. Rad Bone and Stereo Tremolo are integrated as the two
+bypassable Foundation Library slots, and the adapter now processes Library
+effects in full audio blocks rather than once per sample. Formal post-fix
+target measurement, resource validation, presets, and release preparation
+remain open.
 
 ## Kordbot companion direction
 

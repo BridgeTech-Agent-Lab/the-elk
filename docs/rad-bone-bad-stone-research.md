@@ -72,7 +72,7 @@ effect rather than being declared redundant. Rad Bone is still the correct
 first phaser to build for The Elk because its six-stage feedback/manual-shift
 architecture matches the current design direction more closely.
 
-## Proposed Rad Bone contract
+## Current Rad Bone contract
 
 The reusable module provides the following current prototype contract:
 
@@ -94,11 +94,13 @@ the fifth effect in Laboratory. Laboratory maps the four public parameters to
 the effect controls and exposes the internal `phase_mix` calibration value on
 its FX CAL page. The tests must cover sweep range, manual freeze, feedback
 stability, output headroom, phase-notch motion, and behavior with
-string-machine chords. The Elk integration now uses this module after
-Stagline and before MAIN. The product owns the slot state and UI while
-Foundation Library owns the effect implementation and metadata. Additional
-reusable effects follow the same adapter and slot contract; they are not
-copied into product DSP.
+string-machine chords. The Elk integration uses this module as Library FX slot
+1 after Stagline, followed by Stereo Tremolo as slot 2, with MAIN last. The
+Library adapter now processes full audio blocks, avoiding repeated per-sample
+work in Rad Bone's block-invariant calculations. The product owns slot state
+and UI while Foundation Library owns the effect implementation and metadata.
+Additional reusable effects follow the same adapter and slot contract; they are
+not copied into product DSP.
 
 ## Sources
 

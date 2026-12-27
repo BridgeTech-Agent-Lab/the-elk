@@ -105,25 +105,28 @@ the imbalance to 0.80 dB, with no clipping and useful stereo separation. The
 result is now the product's compiled default; future calibration should treat
 it as the baseline rather than retuning all three lines at once.
 
-## Next effect candidate: Rad Bone
+## Rad Bone and Stereo Tremolo integration
 
 `Rad Bone` is a clean-room, Bad Stone-inspired phaser. Its reusable Foundation
 Library implementation is now integrated into The Elk as Library FX slot 1,
-after the product-owned Stagline feature family. Stereo Tremolo is the second
-Library slot. The current route is hardware-tested; the new Tremolo slot
-still needs focused validation.
+after the product-owned Stagline feature family. Stereo Tremolo is Library FX
+slot 2. Both slots have passed native and hardware/audio checks, including the
+Rad Bone callback-load correction that changed the adapter from per-sample
+processing to full audio blocks.
 
 The remaining development order is:
 
-1. complete the Laboratory calibration, including stereo behavior, output
-   headroom, and full-wet operation;
-2. validate the integrated The Elk route after Stagline; and
-3. freeze the public controls and internal calibration/trimpot behavior.
+1. complete formal post-fix target measurement and resource validation;
+2. complete the remaining Laboratory calibration, including stereo behavior,
+   output headroom, and full-wet operation; and
+3. freeze the public controls and internal calibration/trimpot behavior before
+   release preparation.
 
 The model should pursue behavioral character—regeneration, sweep shape,
 phase movement, and musical harshness limits—without copying a proprietary
-schematic or firmware implementation. The exact insertion point and control
-contract remain open until the Laboratory prototype is measured.
+schematic or firmware implementation. The current insertion order is
+Stagline, Library FX slots in order, then MAIN; future effects must preserve
+that product/library boundary and slot contract.
 
 ## Sources
 

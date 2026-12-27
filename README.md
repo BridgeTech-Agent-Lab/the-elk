@@ -12,6 +12,7 @@ rich ensemble effect.
 - F-to-G player range from F0 through G6 across five selectable octave
   positions (−4 through 0 in the FM-1 octave display).
 - Bass/Perc voice from F0 through C3, layered with strings from C2 through G6.
+- HOME controls for Strings, Solo/Bass, Tone, and shared DECAY release.
 - Stereo Elkorus-inspired ensemble processing.
 - Onboard keybed and MIDI input.
 - Adjustable output level for headphones, USB audio, and external equipment.
@@ -44,9 +45,10 @@ For stereo ensemble effects, use headphones or USB audio. The built-in FM-1
 speaker is mono. Start at a low listening volume.
 
 Version 0.1.0 is an early development snapshot that preserves the current
-validated instrument. The Elk remains in active development; Rad Bone
-hardware/audio validation, presets, and final resource/release validation
-remain open.
+validated instrument. Rad Bone and Stereo Tremolo have passed native and
+hardware checks, including Rad Bone's callback-load correction. Target
+performance measurement, presets, and final resource/release validation remain
+open.
 
 The Elk is an original instrument inspired by classic string machines. It is
 not an exact circuit clone.
