@@ -22,7 +22,6 @@
 #include "ui/the_elk_splash_assets.h"
 
 static int product_note = -1;
-static int starter_last_note = -1;
 static int starter_last_midi_note = -1;
 static FmDisplayState starter_display;
 static FmGestureRouter starter_gestures;
@@ -414,8 +413,6 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
     if (!event || (event->on && !event->transition.became_held)
         || (!event->on && !event->transition.became_released))
         return;
-    if (event->on)
-        starter_last_note = (int)event->note;
     if (event->source == FM_NOTE_SOURCE_MIDI && event->on)
         starter_last_midi_note = (int)event->note;
     product_note = event->on ? (int)event->note : -1;
@@ -616,7 +613,6 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
     signature = fm_display_signature_mix(signature, main_output.db);
     signature = fm_display_signature_mix(signature, starter_octave);
-    signature = fm_display_signature_mix(signature, starter_last_note);
     signature = fm_display_signature_mix(signature, starter_last_midi_note);
     signature = fm_display_signature_mix(signature, starter_ensemble_gain);
     signature = fm_display_signature_mix(signature, starter_ensemble_phase);
@@ -677,14 +673,12 @@ static void starter_draw(void)
                        FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 96, PRODUCT_PACKAGE_ID,
                        FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 136, "LAST NOTE",
-                       FM_RENDER_LABEL);
-        starter_int_text(starter_last_note, value);
-        fm_render_text(&elk_render_ops, 8, 156, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 184, "LAST MIDI NOTE",
+        fm_render_text(&elk_render_ops, 8, 136, "LAST MIDI NOTE",
                        FM_RENDER_LABEL);
         starter_int_text(starter_last_midi_note, value);
-        fm_render_text(&elk_render_ops, 8, 204, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 156, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 190, "DEV MIDI RANGE 0..127",
+                       FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
     } else if (starter_glo) {
         fm_render_text(&elk_render_ops, 8, 10, "MAIN OUTPUT",
@@ -958,7 +952,6 @@ static void starter_update_lights(void)
 void app_init(void)
 {
     product_note = -1;
-    starter_last_note = -1;
     starter_last_midi_note = -1;
     starter_display = (FmDisplayState){0};
     starter_gestures = (FmGestureRouter){0};
@@ -1185,8 +1178,6 @@ void app_frame(void)
     } else if (starter_dev) {
         if (events.short_press & (1u << B_HOME))
             starter_dev = 0u;
-        else
-            starter_update_octave(events.pressed);
     } else if (starter_glo) {
         if (events.short_press & (1u << B_HOME))
             starter_glo = 0u;
@@ -1255,10 +1246,6 @@ int app_expect(const char *what, int *got)
     if (what[0] == 'n' && what[1] == 'o' && what[2] == 't'
         && what[3] == 'e' && what[4] == 0) {
         *got = product_note;
-        return 1;
-    }
-    if (!__builtin_strcmp(what, "last_note")) {
-        *got = starter_last_note;
         return 1;
     }
     if (!__builtin_strcmp(what, "last_midi_note")) {
