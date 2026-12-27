@@ -110,6 +110,8 @@ jobs:
           set -euo pipefail
           fm1-base/.venv/bin/python project/tools/generate_assets.py
           fm1-base/.venv/bin/python project/tools/generate_howlin_elk_assets.py
+          fm1-base/.venv/bin/python project/tools/generate_howlin_elk_audio.py \
+            --check
           git -C project diff --exit-code
 
       - name: Cache verified target dependency state
@@ -276,6 +278,12 @@ jobs:
         run: |
           set -euo pipefail
           grep -Fq 'mirror = true' "${PRODUCT_DIR}/fm1.toml"
+          grep -Fq '#include "ui/howlin_elk_audio.h"' \
+            "${PRODUCT_DIR}/app.c"
+          grep -Fq 'starter_howlin_audio_start' "${PRODUCT_DIR}/app.c"
+          grep -Fq 'starter_howlin_audio_sample' "${PRODUCT_DIR}/app.c"
+          grep -Fq 'howlin_elk_audio_source_frames' \
+            "${PRODUCT_DIR}/ui/howlin_elk_audio.h"
           if [[ "$GITHUB_REF" == refs/tags/${PRODUCT_SLUG}-v* ]]; then
             release="${GITHUB_REF_NAME#${PRODUCT_SLUG}-v}"
             .venv/bin/python tools/build.py "$PRODUCT_DIR" --no-ble --release "$release"

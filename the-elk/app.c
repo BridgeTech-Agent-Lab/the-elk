@@ -21,6 +21,7 @@
 #include "framework/render.h"
 #include "framework/string_voice.c"
 #include "framework/touch.h"
+#include "ui/howlin_elk_audio.h"
 #include "ui/howlin_elk_assets.h"
 #include "ui/the_elk_splash_assets.h"
 
@@ -56,6 +57,8 @@ static uint8_t starter_howlin_active;
 static uint8_t starter_howlin_phase;
 static uint8_t starter_howlin_frame;
 static uint32_t starter_howlin_next_ms;
+static uint8_t starter_howlin_audio_active;
+static uint32_t starter_howlin_audio_position;
 static uint8_t starter_arp_enabled;
 static uint8_t starter_arp_velocity;
 static int starter_arp_output_note;
@@ -391,18 +394,47 @@ static void starter_draw_howlin(void)
     cv_blit(0, 0);
 }
 
+static void starter_howlin_audio_start(void)
+{
+    starter_howlin_audio_active = 1u;
+    starter_howlin_audio_position = 0u;
+}
+
+static int32_t starter_howlin_audio_sample(uint32_t master_q12)
+{
+    uint32_t output_frames = howlin_elk_audio_source_frames * 2u;
+    uint32_t position = starter_howlin_audio_position;
+    uint32_t source_index;
+    int32_t sample;
+
+    if (!starter_howlin_audio_active || position >= output_frames)
+        return 0;
+    source_index = position >> 1;
+    sample = howlin_elk_audio[source_index];
+    if ((position & 1u) && source_index + 1u <
+        howlin_elk_audio_source_frames)
+        sample = (sample + howlin_elk_audio[source_index + 1u]) / 2;
+    ++starter_howlin_audio_position;
+    if (starter_howlin_audio_position >= output_frames)
+        starter_howlin_audio_active = 0u;
+    return sample * (int32_t)master_q12 * 16;
+}
+
 static void starter_howlin_start(void)
 {
     starter_howlin_active = 1u;
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
     starter_howlin_next_ms = plat_ms() + THE_ELK_HOWLIN_FORWARD_MS;
+    starter_howlin_audio_start();
 }
 
 static void starter_howlin_stop(void)
 {
     starter_howlin_active = 0u;
     starter_howlin_frame = 0u;
+    starter_howlin_audio_active = 0u;
+    starter_howlin_audio_position = 0u;
 }
 
 static void starter_howlin_tick(uint32_t now_ms)
@@ -440,6 +472,7 @@ static void starter_howlin_tick(uint32_t now_ms)
             starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
             starter_howlin_frame = 0u;
             starter_howlin_next_ms = now_ms + THE_ELK_HOWLIN_FORWARD_MS;
+            starter_howlin_audio_start();
             break;
         }
     }
@@ -1565,6 +1598,8 @@ void app_init(void)
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
     starter_howlin_next_ms = 0u;
+    starter_howlin_audio_active = 0u;
+    starter_howlin_audio_position = 0u;
     starter_arp_enabled = 0u;
     starter_arp_velocity = 127u;
     starter_arp_output_note = -1;
@@ -1612,7 +1647,13 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                        starter_ensemble_low_rate,
                        starter_ensemble_low_level);
     fm_library_fx_process(&library_fx, lr, n);
+    uint32_t master = master_q12 > 4096u ? 4096u : master_q12;
     for (uint32_t index = 0; index < 2u * n; ++index) {
+        if (!(index & 1u)) {
+            int32_t sample = starter_howlin_audio_sample(master);
+            lr[index] += sample;
+            lr[index + 1u] += sample;
+        }
         lr[index] = fm_main_output_apply(&main_output, lr[index]);
         if (lr[index] > 8388607 || lr[index] < -8388608)
             starter_output_clip = 1u;
@@ -1857,6 +1898,15 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "howlin_home_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_HOME)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "howlin_audio_active")) {
+        *got = starter_howlin_audio_active;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "howlin_audio_position")) {
+        *got = starter_howlin_audio_position > 0u
+            ? (int)starter_howlin_audio_position : 0;
         return 1;
     }
     if (!__builtin_strcmp(what, "arp_active")) {

@@ -104,6 +104,8 @@ wait 30
 expect howlin_active 1
 expect howlin_frame 16
 expect howlin_home_led 1
+expect howlin_audio_active 1
+expect howlin_audio_position >0
 tap HOME
 wait 10
 expect howlin_active 0
