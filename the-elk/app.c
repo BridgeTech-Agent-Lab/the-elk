@@ -1008,6 +1008,22 @@ static const FmFxDescriptor *starter_fx_render_descriptor(
     return &starter_render_fx_descriptor;
 }
 
+static void starter_draw_seq(void)
+{
+    const FmStandardFamilyRenderModel model = {
+        "FINGERBOT",
+        "ACTIVE",
+        {"CHORD", "SPREAD", "NOTES", "ARP"},
+        {"MAJ", "1/16", "3", starter_arp_enabled ? "ON" : "OFF"},
+        "ONE-FINGER MAJOR CHORD",
+        "HOME: EXIT FINGERBOT",
+        0,
+        0
+    };
+
+    fm_standard_render_seq(&elk_render_ops, &model);
+}
+
 static void starter_draw(void)
 {
     const FmLibraryFxSlot *library_slot =
@@ -1173,6 +1189,11 @@ static void starter_draw(void)
             page, pages
         };
         fm_standard_render_dev(&elk_render_ops, &model);
+        return;
+    }
+
+    if (starter_fingerbot) {
+        starter_draw_seq();
         return;
     }
 
@@ -1503,6 +1524,8 @@ static void starter_update_lights(void)
     else if (starter_dev)
         bright_buttons |= (1u << B_EDIT) | (1u << B_HOME)
             | (1u << B_SEL);
+    else if (starter_fingerbot)
+        bright_buttons |= (1u << B_SEQ) | (1u << B_HOME);
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME);
     else if (starter_fx || starter_stagline)
@@ -1787,8 +1810,6 @@ void app_frame(void)
     if (!starter_howlin_active && !starter_credits && !starter_dev) {
         if (events.short_press & (1u << B_ARP))
             starter_arp_set_enabled(!starter_arp_enabled);
-        if (events.short_press & (1u << B_SEQ))
-            starter_fingerbot_set_enabled(!starter_fingerbot);
     }
     if (starter_howlin_active) {
         if (events.short_press & (1u << B_HOME))
@@ -1803,6 +1824,11 @@ void app_frame(void)
             fm_dev_next_page(&starter_dev_state);
         else
             starter_update_octave(events.pressed);
+    } else if (starter_fingerbot) {
+        starter_update_octave(events.pressed);
+        if ((events.short_press & (1u << B_HOME))
+            || (events.short_press & (1u << B_SEQ)))
+            starter_fingerbot_set_enabled(0u);
     } else if (starter_glo) {
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
@@ -1839,6 +1865,8 @@ void app_frame(void)
     } else if (events.short_press & (1u << B_GLO)) {
         starter_glo = 1u;
         starter_glo_page = 0u;
+    } else if (events.short_press & (1u << B_SEQ)) {
+        starter_fingerbot_set_enabled(1u);
     } else if (events.long_press & (1u << B_FX)) {
         starter_stagline = 1u;
         starter_stagline_page = 0u;
@@ -1960,6 +1988,22 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "seq_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_SEQ)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "seq_page")) {
+        *got = starter_fingerbot;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "seq_page_number")) {
+        *got = starter_fingerbot ? 1 : 0;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "seq_page_count")) {
+        *got = starter_fingerbot ? 1 : 0;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_spread")) {
+        *got = 1;
         return 1;
     }
     if (!__builtin_strcmp(what, "glo_page")) {

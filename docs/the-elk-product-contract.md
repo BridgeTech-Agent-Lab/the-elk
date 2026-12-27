@@ -239,13 +239,16 @@ The Elk is a strong candidate for an Isla Instruments Kordbot controller. The
 first Fingerbot MVP is now implemented as a deliberately small, testable step:
 
 - SEQ toggles Fingerbot and illuminates while it is active;
+- while active, SEQ displays a Foundation-rendered status page with CHORD:
+  MAJ, SPREAD: 1/16, NOTES: 3, and live ARP ON/OFF state;
 - Fingerbot accepts one root at a time, replacing the previous root cleanly;
 - the fixed Major chord is root, major third, and perfect fifth;
 - the root remains subject to the normal Bass/Perc and string split, while the
   generated third and fifth are voiced in the string range; and
 - when ARP is enabled, all three chord notes feed the existing Foundation ARP.
 
-The MVP intentionally does not add chord selection, spread, or a button grid.
+The MVP displays the planned 1–16 spread domain but does not yet add spread
+editing, chord selection, or a button grid.
 The full Fingerbot direction remains:
 
 - PRESETS and K4 address a matrix/Etch-a-Sketch-style selector for 32 chord

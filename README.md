@@ -16,6 +16,7 @@ rich ensemble effect.
 - Stereo Elkorus-inspired ensemble processing.
 - Foundation ARP mode for repeating held MIDI or keybed notes.
 - Fingerbot MVP: a fixed Major triad from one held root key.
+- SEQ/Fingerbot status page: CHORD MAJ, SPREAD 1/16, NOTES 3, and ARP state.
 - Onboard keybed and MIDI input.
 - Adjustable output level for headphones, USB audio, and external equipment.
 
@@ -34,8 +35,9 @@ On the HOME page:
 
 Press ARP to toggle the Foundation arpeggiator. While it is on, held notes
 are routed through the existing bass/string voice split and repeated at the
-current Foundation ARP defaults. Press SEQ to toggle Fingerbot. While it is
-on, the keybed and MIDI input are monophonic: one held root produces a Major
+current Foundation ARP defaults. Press SEQ to toggle Fingerbot and open its
+status page. While it is on, the keybed and MIDI input are monophonic: one
+held root produces a Major
 triad, with the third and fifth voiced in the string range. With ARP enabled,
 the triad notes feed the same Foundation arpeggiator. Chord selection, spread,
 and the full Kordbot-style button grid remain future work.
