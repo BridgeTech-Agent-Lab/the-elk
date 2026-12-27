@@ -183,6 +183,7 @@ expect octave 0
 expect strings_level 127
 expect solo_level 32
 expect tone 64
+expect decay 0
 turn K1 -20
 turn K2 10
 turn K3 10
@@ -190,6 +191,7 @@ turn K4 10
 expect strings_level 107
 expect solo_level 42
 expect tone 74
+expect decay 10
 expect fx_page 0
 tap FX
 expect fx_page 1

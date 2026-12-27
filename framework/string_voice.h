@@ -21,7 +21,7 @@ typedef struct {
     uint8_t gate;
     uint8_t note;
     uint8_t velocity;
-    uint16_t envelope;
+    uint32_t envelope;
     uint32_t age;
     uint32_t phase[FM_STRING_BANK_COUNT];
     uint32_t increment[FM_STRING_BANK_COUNT];
@@ -31,6 +31,7 @@ typedef struct {
     FmStringVoice voices[FM_STRING_VOICE_COUNT];
     uint32_t age;
     uint8_t tone;
+    uint8_t release;
     int32_t output_peak;
     uint8_t output_clip;
 } FmStringEngine;
@@ -41,6 +42,7 @@ void fm_string_engine_note_on(FmStringEngine *engine, uint8_t note,
                               uint8_t velocity);
 void fm_string_engine_note_off(FmStringEngine *engine, uint8_t note);
 void fm_string_engine_set_tone(FmStringEngine *engine, uint8_t tone);
+void fm_string_engine_set_release(FmStringEngine *engine, uint8_t release);
 void fm_string_engine_render(FmStringEngine *engine, int32_t *lr,
                              uint32_t frames, uint32_t master_q12);
 uint32_t fm_string_engine_active_voices(const FmStringEngine *engine);

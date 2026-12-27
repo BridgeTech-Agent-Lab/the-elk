@@ -16,6 +16,18 @@ static const uint16_t voice_mix_gain_q15[FM_STRING_VOICE_COUNT + 1u] = {
     4730u, 4681u
 };
 
+/* The player-facing DECAY control is a release time. Keep the mapping
+ * integer-only for the FM-1 target: 25 ms at zero and 6 s at 127. */
+static uint32_t string_release_step_q16(uint8_t release)
+{
+    uint32_t squared = (uint32_t)release * (uint32_t)release;
+    uint32_t duration_ms = 25u + (squared * 5975u) / 16129u;
+    uint32_t frames = (duration_ms * 441u + 9u) / 10u;
+    uint32_t step = (65535u << 16) / frames;
+
+    return step ? step : 1u;
+}
+
 /* Phase increments for C0 through B0 at 44.1 kHz. */
 static const uint32_t semitone_increment[12] = {
     1592507u, 1687203u, 1787529u, 1893821u,
@@ -151,6 +163,12 @@ void fm_string_engine_set_tone(FmStringEngine *engine, uint8_t tone)
         engine->tone = tone;
 }
 
+void fm_string_engine_set_release(FmStringEngine *engine, uint8_t release)
+{
+    if (engine)
+        engine->release = release;
+}
+
 uint32_t fm_string_engine_active_voices(const FmStringEngine *engine)
 {
     uint32_t count = 0u;
@@ -171,6 +189,7 @@ void fm_string_engine_render(FmStringEngine *engine, int32_t *lr,
         master_q12 = 4096u;
     uint16_t bank_levels[FM_STRING_BANK_COUNT];
     string_bank_levels(engine->tone, bank_levels);
+    uint32_t release_step = string_release_step_q16(engine->release);
 
     for (uint32_t frame = 0; frame < frames; ++frame) {
         int32_t sum = 0;
@@ -185,10 +204,11 @@ void fm_string_engine_render(FmStringEngine *engine, int32_t *lr,
             if (!voice->active)
                 continue;
             if (voice->gate) {
-                voice->envelope = voice->envelope > 64767u
-                    ? 65535u : (uint16_t)(voice->envelope + 768u);
-            } else if (voice->envelope > 384u) {
-                voice->envelope = (uint16_t)(voice->envelope - 384u);
+                voice->envelope = voice->envelope > ((65535u << 16)
+                                                      - (768u << 16))
+                    ? (65535u << 16) : voice->envelope + (768u << 16);
+            } else if (voice->envelope > release_step) {
+                voice->envelope -= release_step;
             } else {
                 voice->envelope = 0u;
                 voice->active = 0u;
@@ -200,7 +220,7 @@ void fm_string_engine_render(FmStringEngine *engine, int32_t *lr,
                 voice->phase[bank] += voice->increment[bank];
             }
             sample = bank_sum;
-            amplitude = ((uint32_t)voice->envelope * voice->velocity
+            amplitude = ((voice->envelope >> 16) * voice->velocity
                          + 8128u) / FM_STRING_VELOCITY_MAX;
             sample = (sample * (int32_t)amplitude) >> 16;
             sum += sample;

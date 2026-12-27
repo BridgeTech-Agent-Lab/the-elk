@@ -615,7 +615,7 @@ static void starter_drain_encoders(void)
             } else if (role == EN_K3) {
                 starter_ensemble_line3_eq = delta > 0 ? 1u : 0u;
             }
-        } else if (role >= EN_K1 && role <= EN_K3 &&
+        } else if (role >= EN_K1 && role <= EN_K4 &&
                    !starter_dev && !starter_credits && !starter_glo
                    && !starter_fx && !starter_stagline && delta) {
             uint32_t control = (uint32_t)(role - EN_K1);
@@ -953,8 +953,10 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 128, "K3 TONE", FM_RENDER_LABEL);
         starter_int_text(starter_controls[2], value);
         fm_render_text(&elk_render_ops, 160, 128, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 154, "MIDI KEYBED",
+        fm_render_text(&elk_render_ops, 8, 154, "K4 DECAY",
                        FM_RENDER_LABEL);
+        starter_int_text(starter_controls[3], value);
+        fm_render_text(&elk_render_ops, 160, 154, value, FM_RENDER_VALUE);
         {
             static const uint8_t white_pitch_classes[7] = {0u, 2u, 4u, 5u,
                                                             7u, 9u, 11u};
@@ -1099,10 +1101,12 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     starter_apply_midi_policy();
     starter_drain_midi();
     fm_string_engine_set_tone(&string_engine, starter_controls[2]);
+    fm_string_engine_set_release(&string_engine, starter_controls[3]);
     fm_string_engine_render(&string_engine, lr, n, string_master);
     {
         uint32_t bass_master = (master_q12 * starter_controls[1] + 63u)
             / 127u;
+        fm_mono_voice_set_release(&bass_voice, starter_controls[3]);
         fm_mono_voice_render(&bass_voice, lr, n, bass_master);
     }
     fm_library_fx_process(&library_fx, lr, n);
@@ -1418,6 +1422,10 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "tone")) {
         *got = starter_controls[2];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "decay")) {
+        *got = starter_controls[3];
         return 1;
     }
     if (!__builtin_strcmp(what, "ensemble_gain")) {

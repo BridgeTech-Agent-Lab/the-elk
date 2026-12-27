@@ -30,7 +30,17 @@ int main(void)
     CHECK(fm_mono_voice_current_note(&voice) == 64u);
     fm_mono_voice_render(&voice, block, 128u, 4096u);
     fm_mono_voice_note_off(&voice, 64u);
+    for (uint32_t block_count = 0u; block_count < 4u; ++block_count)
+        fm_mono_voice_render(&voice, block, 512u, 4096u);
+    CHECK(!fm_mono_voice_is_active(&voice));
+
+    fm_mono_voice_init(&voice);
+    fm_mono_voice_set_release(&voice, 127u);
+    fm_mono_voice_note_on(&voice, 60u, 127u);
     fm_mono_voice_render(&voice, block, 512u, 4096u);
+    fm_mono_voice_note_off(&voice, 60u);
+    for (uint32_t block_count = 0u; block_count < 79u; ++block_count)
+        fm_mono_voice_render(&voice, block, 512u, 4096u);
     CHECK(!fm_mono_voice_is_active(&voice));
     return 0;
 }

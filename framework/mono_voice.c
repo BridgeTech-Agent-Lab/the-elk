@@ -10,6 +10,18 @@ static const uint32_t mono_semitone_increment[12] = {
     2527948u, 2678268u, 2837526u, 3006254u
 };
 
+/* Bass/Perc shares HOME DECAY with the strings, but stays tight: 25 ms at
+ * zero and 700 ms at 127, matching the intended percussive character. */
+static uint32_t mono_release_step_q16(uint8_t release)
+{
+    uint32_t squared = (uint32_t)release * (uint32_t)release;
+    uint32_t duration_ms = 25u + (squared * 675u) / 16129u;
+    uint32_t frames = (duration_ms * 441u + 9u) / 10u;
+    uint32_t step = (65535u << 16) / frames;
+
+    return step ? step : 1u;
+}
+
 static uint32_t mono_note_phase_increment(uint8_t note)
 {
     uint32_t octave = note / 12u;
@@ -95,6 +107,12 @@ uint8_t fm_mono_voice_current_note(const FmMonoVoice *voice)
     return voice ? voice->note : 0u;
 }
 
+void fm_mono_voice_set_release(FmMonoVoice *voice, uint8_t release)
+{
+    if (voice)
+        voice->release = release;
+}
+
 void fm_mono_voice_render(FmMonoVoice *voice, int32_t *lr, uint32_t frames,
                           uint32_t level_q12)
 {
@@ -102,6 +120,7 @@ void fm_mono_voice_render(FmMonoVoice *voice, int32_t *lr, uint32_t frames,
         return;
     if (level_q12 > 4096u)
         level_q12 = 4096u;
+    uint32_t release_step = mono_release_step_q16(voice->release);
 
     for (uint32_t frame = 0; frame < frames; ++frame) {
         int32_t sample;
@@ -110,10 +129,11 @@ void fm_mono_voice_render(FmMonoVoice *voice, int32_t *lr, uint32_t frames,
         if (!voice->active)
             continue;
         if (voice->gate) {
-            voice->envelope = voice->envelope > 64511u
-                ? 65535u : (uint16_t)(voice->envelope + 1024u);
-        } else if (voice->envelope > 384u) {
-            voice->envelope = (uint16_t)(voice->envelope - 384u);
+            voice->envelope = voice->envelope > ((65535u << 16)
+                                                  - (1024u << 16))
+                ? (65535u << 16) : voice->envelope + (1024u << 16);
+        } else if (voice->envelope > release_step) {
+            voice->envelope -= release_step;
         } else {
             voice->envelope = 0u;
             voice->active = 0u;
@@ -121,7 +141,7 @@ void fm_mono_voice_render(FmMonoVoice *voice, int32_t *lr, uint32_t frames,
         }
         sample = (int32_t)(voice->phase >> 16) - 32768;
         voice->phase += voice->increment;
-        amplitude = ((uint32_t)voice->envelope * voice->current_velocity
+        amplitude = ((voice->envelope >> 16) * voice->current_velocity
                      + 8128u) / 127u;
         sample = (sample * (int32_t)amplitude) >> 16;
         sample = (sample * 3) / 4;

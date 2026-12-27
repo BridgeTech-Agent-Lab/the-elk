@@ -74,8 +74,23 @@ int main(void)
     CHECK(fm_string_engine_active_voices(&engine) == FM_STRING_VOICE_COUNT);
     CHECK(engine.output_clip == 0u);
     fm_string_engine_note_off(&engine, 60u);
-    fm_string_engine_render(&engine, block, 512u, 4096u);
+    for (uint32_t block_count = 0u; block_count < 4u; ++block_count)
+        fm_string_engine_render(&engine, block, 512u, 4096u);
     CHECK(fm_string_engine_active_voices(&engine) == FM_STRING_VOICE_COUNT - 1u);
+
+    /* DECAY 127 produces a six-second tail; the short default still clears
+     * promptly while the long setting keeps the voice alive. */
+    fm_string_engine_init(&engine);
+    fm_string_engine_set_release(&engine, 127u);
+    fm_string_engine_note_on(&engine, 60u, 127u);
+    fm_string_engine_render(&engine, block, 512u, 4096u);
+    fm_string_engine_note_off(&engine, 60u);
+    for (uint32_t block_count = 0u; block_count < 195u; ++block_count)
+        fm_string_engine_render(&engine, block, 512u, 4096u);
+    CHECK(fm_string_engine_active_voices(&engine) == 1u);
+    for (uint32_t block_count = 0u; block_count < 333u; ++block_count)
+        fm_string_engine_render(&engine, block, 512u, 4096u);
+    CHECK(fm_string_engine_active_voices(&engine) == 0u);
 
     /* A four-note chord should retain useful energy instead of falling to
      * one quarter of a single note merely because four voices are active. */
