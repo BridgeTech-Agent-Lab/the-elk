@@ -36,9 +36,9 @@ product from any of those manufacturers.
 - Polyphonic string voice spanning C2–G6 (MIDI 36–91 under the C4=60 naming
   convention). Notes C2–C3 intentionally layer Bass/Perc and strings.
 - Normal player access accepts the union MIDI range 17–91 and exposes octave
-  controls from -3 through 0, booting at octave -2. DEV mode remains
-  unrestricted at MIDI 0–127 and uses Foundation's full diagnostic octave
-  range.
+  controls from -3 through +1, covering the FM-1's physical F0–G6 span and
+  booting at octave -2. DEV mode remains unrestricted at MIDI 0–127 and uses
+  Foundation's full diagnostic octave range.
 - DEV mode deliberately bypasses the product range and accepts MIDI 0–127;
   its screen follows Foundation's current-note diagnostic, showing the note
   number and name from the keybed or MIDI input.
