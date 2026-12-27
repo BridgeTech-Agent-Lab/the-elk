@@ -141,13 +141,16 @@ static const FmCreditsDescriptor elk_credits = {
 };
 
 enum {
-    THE_ELK_OCTAVE_MIN = -1,
-    THE_ELK_OCTAVE_MAX = 1,
+    THE_ELK_OCTAVE_MIN = -3,
+    THE_ELK_OCTAVE_MAX = 2,
     THE_ELK_DEV_OCTAVE_MIN = -4,
     THE_ELK_DEV_OCTAVE_MAX = 4,
-    THE_ELK_NOTE_MIN = 36,
-    THE_ELK_NOTE_MAX = 84,
-    THE_ELK_BASS_SPLIT = 48,
+    THE_ELK_NOTE_MIN = 17,
+    THE_ELK_NOTE_MAX = 91,
+    THE_ELK_BASS_NOTE_MIN = 17,
+    THE_ELK_BASS_NOTE_MAX = 48,
+    THE_ELK_STRING_NOTE_MIN = 36,
+    THE_ELK_STRING_NOTE_MAX = 91,
     THE_ELK_HOWLIN_FORWARD = 0,
     THE_ELK_HOWLIN_PEAK_HOLD = 1,
     THE_ELK_HOWLIN_REVERSE = 2,
@@ -443,18 +446,22 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
             }
         }
     }
-    if (event->note < THE_ELK_BASS_SPLIT) {
+    if (event->note >= THE_ELK_BASS_NOTE_MIN
+        && event->note <= THE_ELK_BASS_NOTE_MAX) {
         if (event->on)
             fm_mono_voice_note_on(&bass_voice, event->note,
                                   event->velocity);
         else
             fm_mono_voice_note_off(&bass_voice, event->note);
     }
-    if (event->on) {
-        fm_string_engine_note_on(&string_engine, event->note,
-                                 event->velocity);
-    } else {
-        fm_string_engine_note_off(&string_engine, event->note);
+    if (event->note >= THE_ELK_STRING_NOTE_MIN
+        && event->note <= THE_ELK_STRING_NOTE_MAX) {
+        if (event->on) {
+            fm_string_engine_note_on(&string_engine, event->note,
+                                     event->velocity);
+        } else {
+            fm_string_engine_note_off(&string_engine, event->note);
+        }
     }
 }
 

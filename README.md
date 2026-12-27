@@ -9,15 +9,18 @@ rich ensemble effect.
 ## Features
 
 - Polyphonic string ensemble with three oscillator banks.
-- Four-octave C2–C6 playing range.
-- Bass/Perc voice below C3.
+- Bass/Perc voice from F0 through C3, layered with strings from C2 through
+  G6.
+- Five-octave-plus player access, with OCT−/OCT+ spanning the requested
+  physical-key range.
 - Stereo Elkorus-inspired ensemble processing.
 - Onboard keybed and MIDI input.
 - Adjustable output level for headphones, USB audio, and external equipment.
 
 DEV mode follows Foundation's note diagnostic: it displays the current note
 number and name from the keybed or MIDI. It intentionally accepts the full
-MIDI 0–127 range for diagnostics; normal playing remains limited to C2–C6.
+MIDI 0–127 range for diagnostics; normal playing remains limited to the
+documented F0–G6 union.
 
 ## Controls
 
