@@ -10,7 +10,7 @@ int main(void)
 
     fm_library_fx_init(&fx, 48000u);
     assert(fx.descriptor == &foundation_library_rad_bone_effect);
-    assert(fx.parameters[0] == 64u);
+    assert(fx.parameters[0] == 0u);
     assert(fx.parameters[1] == 32u);
     assert(fx.parameters[2] == 64u);
     assert(fx.parameters[3] == 0u);

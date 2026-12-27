@@ -28,6 +28,10 @@ static inline void fm_library_fx_init(FmLibraryFx *fx, uint32_t sample_rate)
          index < fx->descriptor->parameter_count && index < 4u; ++index)
         fx->parameters[index] =
             (uint8_t)fx->descriptor->parameters[index].initial;
+    /* The Elk's calibrated player default starts Rad Bone at its slowest
+     * visible RATE; the Library descriptor default remains shared. */
+    fx->parameters[FOUNDATION_LIBRARY_RAD_BONE_PARAM_RATE] = 0u;
+    fx->rad_bone.rate = 0u;
     if (fx->descriptor->calibration) {
         for (uint32_t index = 0u;
              index < fx->descriptor->calibration->parameter_count
