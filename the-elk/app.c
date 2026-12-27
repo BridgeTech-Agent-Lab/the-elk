@@ -426,7 +426,18 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
     if (!event || (event->on && !event->transition.became_held)
         || (!event->on && !event->transition.became_released))
         return;
-    product_note = event->on ? (int)event->note : -1;
+    if (event->on) {
+        product_note = (int)event->note;
+    } else if (product_note == (int)event->note) {
+        product_note = -1;
+        for (int note = FM_MIDI_NOTE_MAX; note >= FM_MIDI_NOTE_MIN; --note) {
+            if (fm_note_tracker_note_active(&starter_notes,
+                                            (uint8_t)note)) {
+                product_note = note;
+                break;
+            }
+        }
+    }
     if (event->note < THE_ELK_BASS_SPLIT) {
         if (event->on)
             fm_mono_voice_note_on(&bass_voice, event->note,
@@ -1193,10 +1204,6 @@ void app_frame(void)
             starter_dev = 1u;
     }
     starter_apply_midi_policy();
-    /* Keep MIDI diagnostics responsive even when the audio callback is
-     * temporarily idle.  The render path also drains the queue for normal
-     * low-latency playing; this is only a fallback for the UI/input frame. */
-    starter_drain_midi();
     fm_touch_poll();
     fm_input_pump_touch(&starter_input, fm_touch_keys());
     FmGestureEvents events = fm_gesture_update(
