@@ -231,7 +231,13 @@ remain open.
 GLO is a two-page Foundation family: MIDI MANAGEMENT is page 1 and MAIN
 OUTPUT is page 2. MIDI MANAGEMENT exposes the Foundation ARP controls for
 tempo, MIDI channel, clock source, clock rate, and pattern type; GLO cycles
-between the pages and HOME exits.
+between the pages and HOME exits. From any GLO page, short FX opens the
+Library FX family and short SEQ opens Fingerbot.
+
+The three short-press families form a direct navigation set: from any FX page,
+short GLO opens MIDI MANAGEMENT and short SEQ opens Fingerbot; from the
+Fingerbot SEQ page, short FX opens the Library FX family and short GLO opens
+MIDI MANAGEMENT. HOME exits the active family.
 
 ## Kordbot companion direction
 

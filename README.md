@@ -45,7 +45,8 @@ and the full Kordbot-style button grid remain future work.
 Use short GLO to open the Foundation MIDI family. Page 1 is MIDI MANAGEMENT:
 SELECT adjusts tempo, K1 selects MIDI channel (OMNI or 1–16), K2 selects the
 ARP clock source, K3 selects the clock rate, and K4 selects the ARP pattern.
-Press GLO again for page 2, MAIN OUTPUT. Use HOME to exit.
+Press GLO again for page 2, MAIN OUTPUT. Short FX and SEQ jump directly to the
+Library FX and Fingerbot families; HOME exits the active family.
 
 Use short FX to open the Foundation Library effects. FX cycles Rad Bone in
 slot 1 and Stereo Tremolo in slot 2; each page presents the controls supplied
@@ -53,7 +54,8 @@ by its Foundation Library descriptor. Turn the SELECT encoder positive to
 activate the selected slot or negative to bypass it. Hold FX to open the five-page
 Stagline ensemble editor, which provides gain, phase, high and low modulation,
 and controls for the three stereo delay lines. Use the second GLO page to
-adjust the MAIN output trim.
+adjust the MAIN output trim. From any FX page, short GLO and SEQ jump to the
+corresponding short-press families.
 
 Hold EDIT on the HOME page to open Credits. Press HOME to leave Credits or
 any other utility page.

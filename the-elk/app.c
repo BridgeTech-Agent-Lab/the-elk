@@ -1834,6 +1834,16 @@ void app_frame(void)
         if ((events.short_press & (1u << B_HOME))
             || (events.short_press & (1u << B_SEQ)))
             starter_fingerbot_set_enabled(0u);
+        else if (events.short_press & (1u << B_GLO)) {
+            starter_fingerbot_set_enabled(0u);
+            starter_glo = 1u;
+            starter_glo_page = 0u;
+        } else if (events.short_press & (1u << B_FX)) {
+            starter_fingerbot_set_enabled(0u);
+            starter_fx = 1u;
+            starter_fx_page = 0u;
+            fm_library_fx_select(&library_fx, starter_fx_page);
+        }
     } else if (starter_glo) {
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
@@ -1841,6 +1851,15 @@ void app_frame(void)
         else if (events.short_press & (1u << B_GLO))
             starter_glo_page = (starter_glo_page + 1u)
                 % THE_ELK_GLO_PAGE_COUNT;
+        else if (events.short_press & (1u << B_SEQ)) {
+            starter_glo = 0u;
+            starter_fingerbot_set_enabled(1u);
+        } else if (events.short_press & (1u << B_FX)) {
+            starter_glo = 0u;
+            starter_fx = 1u;
+            starter_fx_page = 0u;
+            fm_library_fx_select(&library_fx, starter_fx_page);
+        }
     } else if (starter_fx) {
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME)) {
@@ -1855,8 +1874,16 @@ void app_frame(void)
                     % FM_LIBRARY_FX_SLOT_COUNT;
                 fm_library_fx_select(&library_fx, starter_fx_page);
             }
-        }
-        else if (events.short_press & (1u << B_SEL))
+        } else if (events.short_press & (1u << B_GLO)) {
+            starter_fx = 0u;
+            fm_calibration_exit(&starter_library_fx_calibration);
+            starter_glo = 1u;
+            starter_glo_page = 0u;
+        } else if (events.short_press & (1u << B_SEQ)) {
+            starter_fx = 0u;
+            fm_calibration_exit(&starter_library_fx_calibration);
+            starter_fingerbot_set_enabled(1u);
+        } else if (events.short_press & (1u << B_SEL))
             fm_calibration_advance(&starter_library_fx_calibration,
                                    starter_library_fx_descriptor());
     } else if (starter_stagline) {
