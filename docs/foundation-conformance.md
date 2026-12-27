@@ -34,6 +34,27 @@ Development and candidate builds inherit Foundation's screen-mirror contract:
 the generated `fm1.toml` must contain `mirror = true`, and the product must
 remain compatible with exact PNG capture through `tools/fm1_mirror.py`.
 
+## Target-performance diagnostics
+
+The native workflow also carries Foundation's opt-in measurement path. Run
+`.github/workflows/the-elk-native-build.yml` manually with
+`target_measurement` enabled when a target-performance investigation requires
+the pinned `fm1-base` debug counters. The normal push and release paths do not
+enable them. The resulting candidate README identifies the diagnostic package;
+it is not a release candidate.
+
+After flashing that diagnostic package, collect the counters from the matching
+pinned `fm1-base` checkout with:
+
+```sh
+python3 tools/fm1_remote.py stats
+```
+
+Save the raw output with the workflow URL, package SHA-256, DEV ID, hardware
+identity, test duration, and any observed audio or UI fault. This is the
+measurement gate for The Elk's current audio path; it does not change the
+runtime DSP or replace the separate host and hardware tests.
+
 ## Intentionally omitted Foundation services
 
 The Elk currently omits Foundation's generic LFO bank, generic FX shell,
