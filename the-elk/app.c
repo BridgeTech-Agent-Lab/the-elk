@@ -60,6 +60,7 @@ static uint32_t starter_howlin_next_ms;
 static uint8_t starter_howlin_audio_active;
 static uint8_t starter_howlin_audio_clip;
 static uint32_t starter_howlin_audio_position;
+static uint32_t starter_howlin_background_only_until_ms;
 static uint8_t starter_arp_enabled;
 static uint8_t starter_arp_velocity;
 static int starter_arp_output_note;
@@ -250,6 +251,7 @@ enum {
     THE_ELK_HOWLIN_START_HOLD_MS = 5000,
     THE_ELK_HOWLIN_AUDIO_RANDOM_DENOMINATOR = 10,
     THE_ELK_HOWLIN_AUDIO_ALTERNATE_CHANCE = 3,
+    THE_ELK_HOWLIN_AUDIO_ALTERNATE_BACKGROUND_MS = 5000,
     THE_ELK_GLO_PAGE_COUNT = 2
 };
 
@@ -466,13 +468,17 @@ static void starter_draw_howlin(void)
         cached_frame = starter_howlin_frame;
     }
     starter_draw_howlin_background();
-    for (uint32_t y = 0u; y < howlin_elk_frame_height; ++y)
-        starter_draw_howlin_row(
-            &frame[y * ((howlin_elk_frame_width + 1u) / 2u)],
-            howlin_elk_frame_width,
-            (int32_t)howlin_elk_frame_origin_x,
-            (int32_t)howlin_elk_frame_origin_y + (int32_t)y,
-            howlin_elk_frame_colors, 0u);
+    if (!starter_howlin_background_only_until_ms
+        || (int32_t)(plat_ms() -
+                     starter_howlin_background_only_until_ms) >= 0) {
+        for (uint32_t y = 0u; y < howlin_elk_frame_height; ++y)
+            starter_draw_howlin_row(
+                &frame[y * ((howlin_elk_frame_width + 1u) / 2u)],
+                howlin_elk_frame_width,
+                (int32_t)howlin_elk_frame_origin_x,
+                (int32_t)howlin_elk_frame_origin_y + (int32_t)y,
+                howlin_elk_frame_colors, 0u);
+    }
     cv_blit(0, 0);
 }
 
@@ -485,6 +491,8 @@ static void starter_howlin_audio_start(void)
         (plat_ms() % THE_ELK_HOWLIN_AUDIO_RANDOM_DENOMINATOR)
         < THE_ELK_HOWLIN_AUDIO_ALTERNATE_CHANCE;
 #endif
+    starter_howlin_background_only_until_ms = starter_howlin_audio_clip
+        ? plat_ms() + THE_ELK_HOWLIN_AUDIO_ALTERNATE_BACKGROUND_MS : 0u;
     starter_howlin_audio_active = 1u;
     starter_howlin_audio_position = 0u;
 }
@@ -522,6 +530,7 @@ static void starter_howlin_start(void)
     starter_howlin_next_ms = plat_ms() + THE_ELK_HOWLIN_FORWARD_MS;
     starter_howlin_audio_active = 0u;
     starter_howlin_audio_position = 0u;
+    starter_howlin_background_only_until_ms = 0u;
 }
 
 static void starter_howlin_stop(void)
@@ -1817,6 +1826,7 @@ void app_init(void)
     starter_howlin_audio_active = 0u;
     starter_howlin_audio_clip = 0u;
     starter_howlin_audio_position = 0u;
+    starter_howlin_background_only_until_ms = 0u;
     starter_arp_enabled = 0u;
     starter_arp_velocity = 127u;
     starter_arp_output_note = -1;
