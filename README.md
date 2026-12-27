@@ -9,18 +9,15 @@ rich ensemble effect.
 ## Features
 
 - Polyphonic string ensemble with three oscillator banks.
-- Bass/Perc voice from F0 through C3, layered with strings from C2 through
-  G6.
-- Five-octave-plus player access, with OCT−/OCT+ spanning the requested
-  physical-key range.
+- Four-octave C2–C6 playing range.
+- Bass/Perc voice below C3.
 - Stereo Elkorus-inspired ensemble processing.
 - Onboard keybed and MIDI input.
 - Adjustable output level for headphones, USB audio, and external equipment.
 
 DEV mode follows Foundation's note diagnostic: it displays the current note
 number and name from the keybed or MIDI. It intentionally accepts the full
-MIDI 0–127 range for diagnostics; normal playing remains limited to the
-documented F0–G6 union.
+MIDI 0–127 range for diagnostics; normal playing remains limited to C2–C6.
 
 ## Controls
 
@@ -36,8 +33,7 @@ provides RATE, FEEDBACK, SHIFT, and MODE. Turn the SELECT encoder positive
 to activate it or negative to bypass it. Hold FX to open the five-page
 Stagline ensemble editor, which provides gain, phase, high and low modulation,
 and controls for the three stereo delay lines. Use GLO to adjust the MAIN
-output trim. Press SEL from GLO to open the live note-status page, which shows
-the current MIDI note, octave, and the Bass/Perc and string ranges.
+output trim.
 
 Hold EDIT on the HOME page to open Credits. Press HOME to leave Credits or
 any other utility page.

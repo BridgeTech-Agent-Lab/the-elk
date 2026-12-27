@@ -38,7 +38,6 @@ static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
 static uint8_t starter_glo;
-static uint8_t starter_glo_page;
 static uint8_t starter_fx;
 static uint8_t starter_fx_page;
 static uint8_t starter_library_fx_calibration;
@@ -142,16 +141,13 @@ static const FmCreditsDescriptor elk_credits = {
 };
 
 enum {
-    THE_ELK_OCTAVE_MIN = -3,
-    THE_ELK_OCTAVE_MAX = 2,
+    THE_ELK_OCTAVE_MIN = -1,
+    THE_ELK_OCTAVE_MAX = 1,
     THE_ELK_DEV_OCTAVE_MIN = -4,
     THE_ELK_DEV_OCTAVE_MAX = 4,
-    THE_ELK_NOTE_MIN = 17,
-    THE_ELK_NOTE_MAX = 91,
-    THE_ELK_BASS_NOTE_MIN = 17,
-    THE_ELK_BASS_NOTE_MAX = 48,
-    THE_ELK_STRING_NOTE_MIN = 36,
-    THE_ELK_STRING_NOTE_MAX = 91,
+    THE_ELK_NOTE_MIN = 36,
+    THE_ELK_NOTE_MAX = 84,
+    THE_ELK_BASS_SPLIT = 48,
     THE_ELK_HOWLIN_FORWARD = 0,
     THE_ELK_HOWLIN_PEAK_HOLD = 1,
     THE_ELK_HOWLIN_REVERSE = 2,
@@ -447,22 +443,18 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
             }
         }
     }
-    if (event->note >= THE_ELK_BASS_NOTE_MIN
-        && event->note <= THE_ELK_BASS_NOTE_MAX) {
+    if (event->note < THE_ELK_BASS_SPLIT) {
         if (event->on)
             fm_mono_voice_note_on(&bass_voice, event->note,
                                   event->velocity);
         else
             fm_mono_voice_note_off(&bass_voice, event->note);
     }
-    if (event->note >= THE_ELK_STRING_NOTE_MIN
-        && event->note <= THE_ELK_STRING_NOTE_MAX) {
-        if (event->on) {
-            fm_string_engine_note_on(&string_engine, event->note,
-                                     event->velocity);
-        } else {
-            fm_string_engine_note_off(&string_engine, event->note);
-        }
+    if (event->on) {
+        fm_string_engine_note_on(&string_engine, event->note,
+                                 event->velocity);
+    } else {
+        fm_string_engine_note_off(&string_engine, event->note);
     }
 }
 
@@ -515,8 +507,7 @@ static void starter_drain_encoders(void)
     for (int role = EN_SELECT; role <= EN_K4; ++role) {
         int32_t delta = fm_encoder_accelerated_delta(
             &starter_encoder_acceleration[role], plat_enc(role));
-        if (role == EN_K1 && starter_glo && starter_glo_page == 0u
-            && delta) {
+        if (role == EN_K1 && starter_glo && delta) {
             int32_t value = (int32_t)main_output.db + delta;
             fm_main_output_set_db(&main_output, value);
         } else if (starter_fx && !starter_library_fx_calibration
@@ -646,7 +637,6 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_credits);
     signature = fm_display_signature_mix(signature, starter_glo);
-    signature = fm_display_signature_mix(signature, starter_glo_page);
     signature = fm_display_signature_mix(signature, starter_fx);
     signature = fm_display_signature_mix(signature,
                                          starter_library_fx_calibration);
@@ -749,7 +739,7 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 104, 190, "MIDI 0..127",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
-    } else if (starter_glo && starter_glo_page == 0u) {
+    } else if (starter_glo) {
         fm_render_text(&elk_render_ops, 8, 10, "MAIN OUTPUT",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 8, 48, "MAIN dB", FM_RENDER_LABEL);
@@ -759,38 +749,6 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 108, "RANGE", FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 128, "-24..0", FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 178, "K1 MAIN OUTPUT TRIM",
-                       FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 206, "SEL: NOTE STATUS",
-                       FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
-    } else if (starter_glo) {
-        char note_name[4];
-
-        fm_render_text(&elk_render_ops, 8, 10, "GLO STATUS",
-                       FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 8, 42, "NOTE",
-                       FM_RENDER_LABEL);
-        if (product_note >= 0) {
-            starter_int_text(product_note, value);
-            starter_note_name(product_note, note_name);
-            fm_render_text(&elk_render_ops, 8, 66, value,
-                           FM_RENDER_VALUE);
-            fm_render_text(&elk_render_ops, 48, 66, note_name,
-                           FM_RENDER_VALUE);
-        } else {
-            fm_render_text(&elk_render_ops, 8, 66, "--",
-                           FM_RENDER_DIM);
-        }
-        fm_render_text(&elk_render_ops, 8, 104, "OCTAVE",
-                       FM_RENDER_LABEL);
-        starter_int_text(starter_octave, value);
-        fm_render_text(&elk_render_ops, 8, 128, value,
-                       FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 158, "BASS/PERC F0-C3",
-                       FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 178, "STRINGS C2-G6",
-                       FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 206, "SEL: MAIN OUTPUT",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
     } else if (starter_fx && starter_library_fx_calibration) {
@@ -1037,8 +995,7 @@ static void starter_update_lights(void)
     else if (starter_dev)
         bright_buttons |= 1u << B_EDIT;
     else if (starter_glo)
-        bright_buttons |= (1u << B_GLO) | (1u << B_HOME)
-            | (1u << B_SEL);
+        bright_buttons |= (1u << B_GLO) | (1u << B_HOME);
     else if (starter_fx || starter_stagline)
         bright_buttons |= (1u << B_FX) | (1u << B_HOME)
             | (1u << B_SEL);
@@ -1107,7 +1064,6 @@ void app_init(void)
     starter_dev = 0u;
     starter_credits = 0u;
     starter_glo = 0u;
-    starter_glo_page = 0u;
     starter_fx = 0u;
     starter_fx_page = 0u;
     starter_library_fx_calibration = 0u;
@@ -1285,11 +1241,8 @@ void app_frame(void)
         else
             starter_update_octave(events.pressed);
     } else if (starter_glo) {
-        starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
             starter_glo = 0u;
-        else if (events.short_press & (1u << B_SEL))
-            starter_glo_page = (starter_glo_page + 1u) % 2u;
     } else if (starter_fx) {
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
@@ -1319,7 +1272,6 @@ void app_frame(void)
             starter_stagline_page = 0u;
     } else if (events.short_press & (1u << B_GLO)) {
         starter_glo = 1u;
-        starter_glo_page = 0u;
     } else if (events.long_press & (1u << B_FX)) {
         starter_stagline = 1u;
         starter_stagline_page = 0u;
@@ -1380,10 +1332,6 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "glo_page")) {
         *got = starter_glo;
-        return 1;
-    }
-    if (!__builtin_strcmp(what, "glo_page_number")) {
-        *got = starter_glo ? (int)starter_glo_page + 1 : 0;
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_page")) {

@@ -31,14 +31,13 @@ product from any of those manufacturers.
 - The first bank pass uses Core at 1/2 level, Warm at 1/4 level with a
   -1/256 detune, and Shimmer at 1/4 level with a +1/256 detune. These are
   internal voice roles until the player-facing registrations are designed.
-- Monophonic Bass/Perc section spanning F0–C3 (MIDI 17–48), with lowest-note
-  priority, retrigger on priority changes, and K2 level control.
-- Polyphonic string voice spanning C2–G6 (MIDI 36–91 under the C4=60 naming
-  convention). Notes C2–C3 intentionally layer Bass/Perc and strings.
-- Normal player access accepts the union MIDI range 17–91 and exposes octave
-  controls from -3 through +2 so the FM-1 keybed can reach both ends. DEV mode
-  remains unrestricted at MIDI 0–127 and uses Foundation's full diagnostic
-  octave range.
+- Monophonic Bass/Perc section assigned below the current fixed C3 split.
+- The first Bass/Perc pass uses a fixed C3 split (MIDI 48), lowest-note
+  priority, retrigger on priority changes, and K2 level control. Notes below
+  the split add Bass/Perc without removing the corresponding string voice.
+- The supported note range is MIDI 36–84 inclusive (C2–C6 under the
+  C4=60 naming convention), providing four octaves while excluding the
+  highest register that is not musically useful for this instrument.
 - DEV mode deliberately bypasses the product range and accepts MIDI 0–127;
   its screen follows Foundation's current-note diagnostic, showing the note
   number and name from the keybed or MIDI input.
@@ -52,9 +51,7 @@ product from any of those manufacturers.
   modulated delay lines with two de-phased LFOs. The player pages currently
   label it `ELKORUS ENSEMBLE`.
 - GLO exposes MAIN output trim from -24 dB through 0 dB. The product boots at
-  -24 dB and K1 adjusts the trim on GLO page 1. SEL opens GLO page 2, which
-  displays the current note name and MIDI number, current octave, and the
-  Bass/Perc and string voice ranges. OCT−/OCT+ remain active on both pages.
+  -24 dB and K1 adjusts the trim while the GLO page is active.
 - Explicit Bass/Perc note-priority and retrigger behavior.
 - Stereo output through the signature ensemble effect.
 - Stereo input routing follows the Elkorus model: delay line 1 receives left,

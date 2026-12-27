@@ -84,34 +84,15 @@ expect howlin_home_led 0
 
 # GLO exposes the safe MAIN output trim without changing its -24 dB boot default.
 expect glo_page 0
-expect glo_page_number 0
 expect main_db -24
 tap GLO
 expect glo_page 1
-expect glo_page_number 1
 expect main_db -24
 turn K1 6
 expect main_db -18
-tap SEL
-expect glo_page 1
-expect glo_page_number 2
-expect octave 0
-tap OCT+
-expect octave 1
-tap OCT-
-expect octave 0
-midi USB 90 3C 7F
-wait 100
-expect note 60
-midi USB 80 3C 00
-wait 100
-expect note -1
-tap SEL
-expect glo_page_number 1
 tap HOME
 wait 10
 expect glo_page 0
-expect glo_page_number 0
 expect main_db -18
 tap GLO
 turn K1 -6
@@ -119,7 +100,7 @@ expect main_db -24
 tap HOME
 wait 10
 
-# OCT-/OCT+ transpose the physical keybed across the normal player range.
+# OCT-/OCT+ transpose the physical keybed across the Foundation range.
 expect octave 0
 tap OCT+
 expect octave 1
@@ -139,22 +120,11 @@ tap OCT-
 tap OCT-
 tap OCT-
 tap OCT-
-expect octave -3
-tap OCT-
-expect octave -3
-tap OCT+
-expect octave -2
-tap OCT+
 expect octave -1
 tap OCT+
-expect octave 0
 tap OCT+
 expect octave 1
 tap OCT+
-expect octave 2
-tap OCT+
-expect octave 2
-tap OCT-
 expect octave 1
 
 # Player-facing K controls are bounded and K1 also scales string output.
@@ -225,7 +195,7 @@ expect ensemble_phase 0
 tap SEL
 expect fx_page_number 2
 tap OCT+
-expect octave 2
+expect octave 1
 expect ensemble_high_rate 10
 expect ensemble_high_level 32
 expect ensemble_low_rate 0
@@ -278,7 +248,6 @@ wait 10
 expect fx_page 0
 # Return to the central playable range before the physical-key audio checks.
 tap OCT-
-tap OCT-
 expect octave 0
 
 # First audio milestone: one keybed note, release, and a full 49-note hold.
@@ -307,23 +276,14 @@ key w3 up
 key w4 up
 wait 500
 
-# MIDI must reach the documented voice ranges from both supported input routes.
-# Normal input accepts the union F0 through G6 (MIDI 17..91).
-midi USB 90 0A 7F
+# MIDI must reach the same polyphonic engine from both supported input routes.
+# The Elk accepts exactly four octaves, C2 through C6 (MIDI 36..84).
+midi USB 90 23 7F
 wait 100
 expect string_held 0
-midi USB 90 64 7F
+midi USB 90 55 7F
 wait 100
 expect string_held 0
-
-midi USB 90 11 7F
-wait 100
-expect bass_active 1
-expect bass_note 17
-expect string_held 1
-midi USB 80 11 00
-wait 100
-expect bass_active 0
 
 midi USB 90 3C 7F
 wait 100
@@ -341,23 +301,14 @@ midi TRS 80 40 00
 wait 500
 expect string_held 0
 
-# Notes through C3 are routed to the monophonic Bass/Perc voice; C2 through C3
-# also sound the corresponding string voice.
+# Notes below C3 are routed to the monophonic Bass/Perc voice while also
+# sounding the corresponding string voice.
 midi USB 90 2A 7F
 wait 100
 expect bass_active 1
 expect bass_note 42
 expect string_held 1
 expect string_active_voices 1
-midi USB 90 30 7F
-wait 100
-expect bass_note 42
-expect string_held 2
-expect string_active_voices 2
-midi USB 80 30 00
-wait 100
-expect bass_note 42
-expect string_held 1
 midi USB 90 28 7F
 wait 100
 expect bass_note 40
@@ -370,12 +321,4 @@ expect string_held 1
 midi USB 80 2A 00
 wait 500
 expect bass_active 0
-expect string_held 0
-
-midi USB 90 5B 7F
-wait 100
-expect string_held 1
-expect string_active_voices 1
-midi USB 80 5B 00
-wait 500
 expect string_held 0
