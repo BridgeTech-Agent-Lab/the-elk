@@ -10,7 +10,7 @@ rich ensemble effect.
 
 - Polyphonic string ensemble with three oscillator banks.
 - F-to-G player range from F0 through G6 across five selectable octave
-  positions.
+  positions (−4 through 0 in the FM-1 octave display).
 - Bass/Perc voice from F0 through C3, layered with strings from C2 through G6.
 - Stereo Elkorus-inspired ensemble processing.
 - Onboard keybed and MIDI input.
