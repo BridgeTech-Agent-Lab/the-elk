@@ -18,6 +18,8 @@ The Elk currently adopts the generated Foundation starter services:
 - target-safe arithmetic and resource-budget checks;
 - native host smoke tests and reusable native evidence collection;
 - shared `framework/input.h` and `framework/note.h` note ownership and routing;
+- shared `framework/arp.h` held-note arpeggiation, internal timing, and MIDI
+  realtime handling;
 - shared `framework/output.h` MAIN attenuation, applied after voice rendering
   with the −24 dB safe boot default.
 - pinned Foundation Library integration through the product-owned reusable FX

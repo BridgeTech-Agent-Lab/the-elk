@@ -14,6 +14,7 @@ rich ensemble effect.
 - Bass/Perc voice from F0 through C3, layered with strings from C2 through G6.
 - HOME controls for Strings, Solo/Bass, Tone, and shared DECAY release.
 - Stereo Elkorus-inspired ensemble processing.
+- Foundation ARP mode for repeating held MIDI or keybed notes.
 - Onboard keybed and MIDI input.
 - Adjustable output level for headphones, USB audio, and external equipment.
 
@@ -29,6 +30,11 @@ On the HOME page:
 - K2 controls Solo/Bass level.
 - K3 controls Tone.
 - OCT− and OCT+ shift the playing range.
+
+Press ARP to toggle the Foundation arpeggiator. While it is on, held notes
+are routed through the existing bass/string voice split and repeated at the
+current Foundation ARP defaults. Fingerbot chord selection and spread remain
+future work.
 
 Use short FX to open the Foundation Library effects. FX cycles Rad Bone in
 slot 1 and Stereo Tremolo in slot 2; each page presents the controls supplied

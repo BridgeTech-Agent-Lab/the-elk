@@ -196,6 +196,36 @@ expect decay 42
 # DECAY to zero after verifying the new default and control response.
 turn K4 -42
 expect decay 0
+
+# The Foundation ARP owns the held performance notes while enabled and feeds
+# the same bass/string routing as a directly played note.
+expect arp_active 0
+tap ARP
+expect arp_active 1
+expect arp_led 1
+midi USB 90 3C 7F
+wait 100
+expect arp_held 1
+expect arp_note 60
+expect arp_steps 1
+wait 300
+expect arp_steps >1
+midi USB 90 40 7F
+wait 100
+expect arp_held 2
+expect arp_note 60
+midi USB 80 40 00
+wait 100
+expect arp_held 1
+midi USB 80 3C 00
+wait 100
+expect arp_held 0
+expect arp_note -1
+tap ARP
+expect arp_active 0
+expect arp_held 0
+expect arp_led 0
+
 expect fx_page 0
 tap FX
 expect fx_page 1

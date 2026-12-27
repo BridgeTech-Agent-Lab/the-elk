@@ -4,6 +4,7 @@
 #include "build_id.h"
 #include "identity.h"
 #include "version.h"
+#include "framework/arp.h"
 #include "framework/display.h"
 #include "framework/encoder.h"
 #include "framework/gesture.h"
@@ -27,6 +28,7 @@ static FmGestureRouter starter_gestures;
 static FmLedFrame starter_leds;
 static FmInputPump starter_input;
 static FmNoteTracker starter_notes;
+static FmArpeggiator starter_arpeggiator;
 static FmStringEngine string_engine;
 static FmMonoVoice bass_voice;
 static FmElkorus ensemble;
@@ -48,6 +50,10 @@ static uint8_t starter_howlin_active;
 static uint8_t starter_howlin_phase;
 static uint8_t starter_howlin_frame;
 static uint32_t starter_howlin_next_ms;
+static uint8_t starter_arp_enabled;
+static uint8_t starter_arp_velocity;
+static int starter_arp_output_note;
+static uint32_t starter_arp_last_ms;
 static int8_t starter_octave;
 static uint8_t starter_controls[4] = {127u, 48u, 64u, 32u};
 static uint8_t starter_ensemble_gain = 64u;
@@ -429,6 +435,64 @@ static void starter_howlin_tick(uint32_t now_ms)
     }
 }
 
+static void starter_voice_note_on(int note, uint8_t velocity)
+{
+    if (note < FM_MIDI_NOTE_MIN || note > FM_MIDI_NOTE_MAX)
+        return;
+    if (starter_dev) {
+        fm_string_engine_note_on(&string_engine, (uint8_t)note, velocity);
+        return;
+    }
+    if (note >= THE_ELK_BASS_NOTE_MIN && note <= THE_ELK_BASS_NOTE_MAX)
+        fm_mono_voice_note_on(&bass_voice, (uint8_t)note, velocity);
+    if (note >= THE_ELK_STRING_NOTE_MIN && note <= THE_ELK_STRING_NOTE_MAX)
+        fm_string_engine_note_on(&string_engine, (uint8_t)note, velocity);
+}
+
+static void starter_voice_note_off(int note)
+{
+    if (note < FM_MIDI_NOTE_MIN || note > FM_MIDI_NOTE_MAX)
+        return;
+    if (starter_dev) {
+        fm_string_engine_note_off(&string_engine, (uint8_t)note);
+        return;
+    }
+    if (note >= THE_ELK_BASS_NOTE_MIN && note <= THE_ELK_BASS_NOTE_MAX)
+        fm_mono_voice_note_off(&bass_voice, (uint8_t)note);
+    if (note >= THE_ELK_STRING_NOTE_MIN && note <= THE_ELK_STRING_NOTE_MAX)
+        fm_string_engine_note_off(&string_engine, (uint8_t)note);
+}
+
+static void starter_arp_note(void *context, int note)
+{
+    (void)context;
+    if (starter_arp_output_note >= FM_MIDI_NOTE_MIN)
+        starter_voice_note_off(starter_arp_output_note);
+    starter_voice_note_on(note, starter_arp_velocity);
+    starter_arp_output_note = note;
+}
+
+static void starter_arp_silence(void *context)
+{
+    (void)context;
+    if (starter_arp_output_note >= FM_MIDI_NOTE_MIN)
+        starter_voice_note_off(starter_arp_output_note);
+    starter_arp_output_note = -1;
+}
+
+static void starter_arp_set_enabled(uint8_t enabled)
+{
+    if (enabled) {
+        fm_arp_panic(&starter_arpeggiator);
+        starter_arp_enabled = 1u;
+        starter_arp_velocity = 127u;
+        fm_arp_start(&starter_arpeggiator);
+    } else {
+        fm_arp_panic(&starter_arpeggiator);
+        starter_arp_enabled = 0u;
+    }
+}
+
 static void starter_input_note(void *context, const FmInputNoteEvent *event)
 {
     (void)context;
@@ -447,35 +511,26 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
             }
         }
     }
-    if (starter_dev) {
-        if (event->on)
-            fm_string_engine_note_on(&string_engine, event->note,
-                                     event->velocity);
-        else
-            fm_string_engine_note_off(&string_engine, event->note);
+    if (starter_arp_enabled) {
+        if (event->on) {
+            starter_arp_velocity = event->velocity;
+            fm_arp_note_on(&starter_arpeggiator, event->note);
+        } else {
+            fm_arp_note_off(&starter_arpeggiator, event->note);
+        }
         return;
     }
-    if (event->note >= THE_ELK_BASS_NOTE_MIN
-        && event->note <= THE_ELK_BASS_NOTE_MAX) {
-        if (event->on)
-            fm_mono_voice_note_on(&bass_voice, event->note,
-                                  event->velocity);
-        else
-            fm_mono_voice_note_off(&bass_voice, event->note);
-    }
-    if (event->note >= THE_ELK_STRING_NOTE_MIN
-        && event->note <= THE_ELK_STRING_NOTE_MAX) {
-        if (event->on)
-            fm_string_engine_note_on(&string_engine, event->note,
-                                     event->velocity);
-        else
-            fm_string_engine_note_off(&string_engine, event->note);
-    }
+    if (event->on)
+        starter_voice_note_on(event->note, event->velocity);
+    else
+        starter_voice_note_off(event->note);
 }
 
 static void starter_input_panic(void *context)
 {
     (void)context;
+    fm_arp_panic(&starter_arpeggiator);
+    starter_arp_enabled = 0u;
     fm_string_engine_panic(&string_engine);
     fm_mono_voice_panic(&bass_voice);
     fm_elkorus_init(&ensemble);
@@ -491,7 +546,7 @@ static void starter_input_cc(void *context, const FmMidiMessage *message)
 static void starter_input_realtime(void *context, uint8_t status)
 {
     (void)context;
-    (void)status;
+    fm_arp_realtime(&starter_arpeggiator, status);
 }
 
 static void starter_drain_midi(void)
@@ -671,6 +726,7 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_howlin_active);
     signature = fm_display_signature_mix(signature, starter_howlin_phase);
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
+    signature = fm_display_signature_mix(signature, starter_arp_enabled);
     signature = fm_display_signature_mix(signature, main_output.db);
     signature = fm_display_signature_mix(signature, product_note);
     signature = fm_display_signature_mix(signature, starter_octave);
@@ -1005,7 +1061,9 @@ static void starter_draw(void)
             }
         }
         fm_render_text(&elk_render_ops, 8, 222,
-                       "FX RAD BONE / HOLD FX STAGLINE", FM_RENDER_DIM);
+                       starter_arp_enabled ? "ARP ON / FX RAD BONE"
+                                           : "FX RAD BONE / HOLD FX STAGLINE",
+                       FM_RENDER_DIM);
     }
     fm_render_end(&elk_render_ops);
 }
@@ -1033,6 +1091,9 @@ static void starter_update_lights(void)
             | (1u << B_SEL);
     else
         bright_buttons |= (1u << B_GLO) | (1u << B_FX);
+    if (starter_arp_enabled && !starter_howlin_active && !starter_credits
+        && !starter_dev)
+        bright_buttons |= 1u << B_ARP;
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
                    0u, 0u, 1);
     fm_led_range_indicate(&starter_leds, starter_octave,
@@ -1052,6 +1113,13 @@ void app_init(void)
     starter_leds = (FmLedFrame){0};
     starter_input = (FmInputPump){0};
     fm_note_tracker_init(&starter_notes);
+    {
+        const FmArpOutput output = {
+            starter_arp_note, starter_arp_silence, 0
+        };
+        fm_arp_init(&starter_arpeggiator, 120u, FM_ARP_CLOCK_INTERNAL,
+                    1u, FM_ARP_TYPE_UP, output);
+    }
     fm_string_engine_init(&string_engine);
     fm_mono_voice_init(&bass_voice);
     fm_elkorus_init(&ensemble);
@@ -1106,6 +1174,10 @@ void app_init(void)
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
     starter_howlin_next_ms = 0u;
+    starter_arp_enabled = 0u;
+    starter_arp_velocity = 127u;
+    starter_arp_output_note = -1;
+    starter_arp_last_ms = plat_ms();
     starter_octave = THE_ELK_OCTAVE_DEFAULT;
 #ifdef FM1B_DBGSTATS
     plat_stats_enable(1);
@@ -1255,6 +1327,12 @@ void app_redraw(void)
 
 void app_frame(void)
 {
+    uint32_t now_ms = plat_ms();
+    uint32_t elapsed_ms = now_ms - starter_arp_last_ms;
+
+    starter_arp_last_ms = now_ms;
+    if (starter_arp_enabled)
+        fm_arp_tick_elapsed_ms(&starter_arpeggiator, elapsed_ms);
     if (!starter_boot_sampled) {
         starter_boot_sampled = 1u;
         if (plat_buttons() & (1u << B_EDIT))
@@ -1266,6 +1344,9 @@ void app_frame(void)
     FmGestureEvents events = fm_gesture_update(
         &starter_gestures, plat_buttons(), 90u);
     starter_drain_encoders();
+    if (!starter_howlin_active && !starter_credits && !starter_dev
+        && (events.short_press & (1u << B_ARP)))
+        starter_arp_set_enabled(!starter_arp_enabled);
     if (starter_howlin_active) {
         if (events.short_press & (1u << B_HOME))
             starter_howlin_stop();
@@ -1376,6 +1457,26 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "howlin_home_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_HOME)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "arp_active")) {
+        *got = starter_arp_enabled;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "arp_held")) {
+        *got = fm_arp_held_count(&starter_arpeggiator);
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "arp_note")) {
+        *got = fm_arp_note(&starter_arpeggiator);
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "arp_steps")) {
+        *got = fm_arp_steps(&starter_arpeggiator);
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "arp_led")) {
+        *got = (starter_leds.bright_buttons & (1u << B_ARP)) != 0u;
         return 1;
     }
     if (!__builtin_strcmp(what, "glo_page")) {

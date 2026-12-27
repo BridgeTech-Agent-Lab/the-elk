@@ -218,7 +218,9 @@ Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, GLO MAIN trim page,
 and five-page Stagline interface have passed native and hardware/audio checks.
 The full-wet recordings are clean after interpolation hardening and wet-path
 headroom normalization. The calibrated defaults are in the runtime and native
-expectations. Rad Bone and Stereo Tremolo are integrated as the two
+expectations. The Foundation ARP now owns held-note repetition when the ARP
+button is enabled, using the same product voice split as direct playing. Rad
+Bone and Stereo Tremolo are integrated as the two
 bypassable Foundation Library slots, and the adapter now processes Library
 effects in full audio blocks rather than once per sample. Formal post-fix
 target measurement, resource validation, presets, and release preparation
@@ -239,4 +241,4 @@ The proposed model is:
 
 Before implementation, validate Kordbot MIDI behavior, chord vocabulary,
 selection ergonomics, note ownership, and whether this should replace the
-current Elk arpeggiator or coexist as a separate mode.
+current Foundation ARP or coexist as a separate Fingerbot mode.
