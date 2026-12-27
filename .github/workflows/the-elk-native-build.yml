@@ -282,7 +282,9 @@ jobs:
             "${PRODUCT_DIR}/app.c"
           grep -Fq 'starter_howlin_audio_start' "${PRODUCT_DIR}/app.c"
           grep -Fq 'starter_howlin_audio_sample' "${PRODUCT_DIR}/app.c"
-          grep -Fq 'howlin_elk_audio_source_frames' \
+          grep -Fq 'howlin_elk_audio_1_source_frames' \
+            "${PRODUCT_DIR}/ui/howlin_elk_audio.h"
+          grep -Fq 'howlin_elk_audio_2_source_frames' \
             "${PRODUCT_DIR}/ui/howlin_elk_audio.h"
           if [[ "$GITHUB_REF" == refs/tags/${PRODUCT_SLUG}-v* ]]; then
             release="${GITHUB_REF_NAME#${PRODUCT_SLUG}-v}"

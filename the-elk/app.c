@@ -58,7 +58,9 @@ static uint8_t starter_howlin_phase;
 static uint8_t starter_howlin_frame;
 static uint32_t starter_howlin_next_ms;
 static uint8_t starter_howlin_audio_active;
+static uint8_t starter_howlin_audio_clip;
 static uint32_t starter_howlin_audio_position;
+static uint32_t starter_howlin_random_state;
 static uint8_t starter_arp_enabled;
 static uint8_t starter_arp_velocity;
 static int starter_arp_output_note;
@@ -247,6 +249,8 @@ enum {
     THE_ELK_HOWLIN_PEAK_HOLD_MS = 2000,
     THE_ELK_HOWLIN_REVERSE_MS = 33,
     THE_ELK_HOWLIN_START_HOLD_MS = 5000,
+    THE_ELK_HOWLIN_AUDIO_RANDOM_DENOMINATOR = 10,
+    THE_ELK_HOWLIN_AUDIO_ALTERNATE_CHANCE = 3,
     THE_ELK_GLO_PAGE_COUNT = 2
 };
 
@@ -475,13 +479,24 @@ static void starter_draw_howlin(void)
 
 static void starter_howlin_audio_start(void)
 {
+    starter_howlin_random_state = starter_howlin_random_state * 1664525u
+        + 1013904223u;
+    starter_howlin_audio_clip =
+        (starter_howlin_random_state
+         % THE_ELK_HOWLIN_AUDIO_RANDOM_DENOMINATOR)
+        < THE_ELK_HOWLIN_AUDIO_ALTERNATE_CHANCE;
     starter_howlin_audio_active = 1u;
     starter_howlin_audio_position = 0u;
 }
 
 static int32_t starter_howlin_audio_sample(uint32_t master_q12)
 {
-    uint32_t output_frames = howlin_elk_audio_source_frames * 2u;
+    const int8_t *audio = starter_howlin_audio_clip
+        ? howlin_elk_audio_2 : howlin_elk_audio_1;
+    uint32_t source_frames = starter_howlin_audio_clip
+        ? howlin_elk_audio_2_source_frames
+        : howlin_elk_audio_1_source_frames;
+    uint32_t output_frames = source_frames * 2u;
     uint32_t position = starter_howlin_audio_position;
     uint32_t source_index;
     int32_t sample;
@@ -489,10 +504,10 @@ static int32_t starter_howlin_audio_sample(uint32_t master_q12)
     if (!starter_howlin_audio_active || position >= output_frames)
         return 0;
     source_index = position >> 1;
-    sample = howlin_elk_audio[source_index];
+    sample = audio[source_index];
     if ((position & 1u) && source_index + 1u <
-        howlin_elk_audio_source_frames)
-        sample = (sample + howlin_elk_audio[source_index + 1u]) / 2;
+        source_frames)
+        sample = (sample + audio[source_index + 1u]) / 2;
     ++starter_howlin_audio_position;
     if (starter_howlin_audio_position >= output_frames)
         starter_howlin_audio_active = 0u;
@@ -1800,7 +1815,13 @@ void app_init(void)
     starter_howlin_frame = 0u;
     starter_howlin_next_ms = 0u;
     starter_howlin_audio_active = 0u;
+    starter_howlin_audio_clip = 0u;
     starter_howlin_audio_position = 0u;
+#ifdef PLAT_HOST
+    starter_howlin_random_state = 1u;
+#else
+    starter_howlin_random_state = plat_ms() ^ 0x9E3779B9u;
+#endif
     starter_arp_enabled = 0u;
     starter_arp_velocity = 127u;
     starter_arp_output_note = -1;
