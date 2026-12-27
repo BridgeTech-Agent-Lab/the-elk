@@ -32,11 +32,25 @@ I recommend:
 - HOME exits Fingerbot.
 - One keybed press supplies the root and triggers the selected chord.
 - Releasing the root releases the generated chord.
-- The existing Foundation ARP should receive the generated chord notes, rather than creating a second unrelated arpeggiator.
+- The existing Foundation ARP receives the generated chord notes, rather than
+  Fingerbot creating a second unrelated arpeggiator.
 
-One important architectural fact: The Elk currently contains the generic `framework/arp.h` implementation and tests, but does not instantiate or route an ARP in `app.c`. So Fingerbot will require actual ARP integration; it is not merely a UI mode switch.
+The Elk now uses the Foundation ARP in two related ways:
 
-For The Elk’s split, I recommend this product-specific behavior:
+1. In normal mode, ARP repeats the held keybed or MIDI notes through the
+   product's ordinary Bass/Perc and string voice split.
+2. When SEQ activates Fingerbot, one held root generates the selected chord;
+   with ARP enabled, those generated chord notes become the ARP's held-note
+   set and are repeated by that same Foundation ARP.
+
+Fingerbot adds one product-specific note clamp on top of the ordinary voice
+split. The pressed root still follows the normal F0–C3 Bass/Perc and C2–G6
+string rules. Generated chord notes are folded upward by octaves until they
+reach the string range, and notes that remain above G6 are discarded. This
+keeps the Fingerbot chord inside The Elk's playable string range without
+changing DEV mode or the normal non-Fingerbot MIDI range.
+
+The current Fingerbot split behavior is:
 
 - Bass/Perc receives the pressed root when it is within F0–C3.
 - The generated chord tones feed the string section.
