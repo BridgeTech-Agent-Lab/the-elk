@@ -75,6 +75,7 @@ static uint8_t starter_fingerbot_chord;
 static uint8_t starter_fingerbot_spread;
 static uint8_t starter_fingerbot_notes[22];
 static uint8_t starter_fingerbot_note_count;
+static uint32_t starter_fingerbot_arp_played_mask;
 static uint8_t starter_controls[4] = {127u, 48u, 64u, 32u};
 static uint8_t starter_ensemble_gain = 64u;
 static uint8_t starter_ensemble_phase;
@@ -742,32 +743,68 @@ static int starter_fingerbot_string_member(int note)
     return 0;
 }
 
+static int starter_fingerbot_note_index(int note)
+{
+    for (uint32_t index = 0u;
+         index < starter_fingerbot_note_count; ++index) {
+        if (starter_fingerbot_notes[index] == (uint8_t)note)
+            return (int)index;
+    }
+    return -1;
+}
+
+static uint32_t starter_fingerbot_arp_target_mask(void)
+{
+    if (!starter_fingerbot_note_count)
+        return 0u;
+    return (1u << starter_fingerbot_note_count) - 1u;
+}
+
 static void starter_arp_note(void *context, int note)
 {
+    int note_index;
+
     (void)context;
-    if (starter_arp_output_note >= FM_MIDI_NOTE_MIN) {
-        if (starter_fingerbot
-            && starter_fingerbot_string_member(starter_arp_output_note))
-            starter_string_note_off(starter_arp_output_note);
-        else
-            starter_voice_note_off(starter_arp_output_note);
+    if (starter_fingerbot) {
+        note_index = starter_fingerbot_note_index(note);
+        if (note_index < 0)
+            return;
+        if (!(starter_fingerbot_arp_played_mask
+              & (1u << (uint32_t)note_index))) {
+            if (starter_fingerbot_string_member(note))
+                starter_string_note_on(note, starter_arp_velocity);
+            else
+                starter_voice_note_on(note, starter_arp_velocity);
+            starter_fingerbot_arp_played_mask |=
+                1u << (uint32_t)note_index;
+            starter_arp_output_note = note;
+            if (starter_fingerbot_arp_played_mask
+                == starter_fingerbot_arp_target_mask()) {
+                /* Fingerbot ARP is a one-shot chord expansion: once every
+                 * selected note has joined, leave them held until the
+                 * player's root key is released. */
+                starter_arpeggiator.active = 0u;
+                starter_arpeggiator.clock_running = 0u;
+            }
+        }
+        return;
     }
-    if (starter_fingerbot && starter_fingerbot_string_member(note))
-        starter_string_note_on(note, starter_arp_velocity);
-    else
-        starter_voice_note_on(note, starter_arp_velocity);
+    if (starter_arp_output_note >= FM_MIDI_NOTE_MIN) {
+        starter_voice_note_off(starter_arp_output_note);
+    }
+    starter_voice_note_on(note, starter_arp_velocity);
     starter_arp_output_note = note;
 }
 
 static void starter_arp_silence(void *context)
 {
     (void)context;
+    if (starter_fingerbot) {
+        starter_arp_output_note = -1;
+        return;
+    }
     if (starter_arp_output_note >= FM_MIDI_NOTE_MIN) {
-        if (starter_fingerbot
-            && starter_fingerbot_string_member(starter_arp_output_note))
-            starter_string_note_off(starter_arp_output_note);
-        else
-            starter_voice_note_off(starter_arp_output_note);
+        starter_voice_note_off(starter_arp_output_note);
     }
     starter_arp_output_note = -1;
 }
@@ -776,15 +813,15 @@ static void starter_fingerbot_clear_chord(void)
 {
     if (starter_arp_enabled) {
         fm_arp_panic(&starter_arpeggiator);
-    } else {
-        if (starter_fingerbot_root >= FM_MIDI_NOTE_MIN)
-            starter_voice_note_off(starter_fingerbot_root);
-        for (uint32_t index = 1u;
-             index < starter_fingerbot_note_count; ++index)
-            starter_string_note_off(starter_fingerbot_notes[index]);
     }
+    if (starter_fingerbot_root >= FM_MIDI_NOTE_MIN)
+        starter_voice_note_off(starter_fingerbot_root);
+    for (uint32_t index = 1u;
+         index < starter_fingerbot_note_count; ++index)
+        starter_string_note_off(starter_fingerbot_notes[index]);
     starter_fingerbot_root = -1;
     starter_fingerbot_note_count = 0u;
+    starter_fingerbot_arp_played_mask = 0u;
     starter_arp_output_note = -1;
     for (uint32_t index = 0u; index < THE_ELK_FINGERBOT_MAX_NOTES;
          ++index)
@@ -1936,6 +1973,7 @@ void app_init(void)
     starter_fingerbot_spread = THE_ELK_FINGERBOT_SPREAD_MIN;
     starter_fingerbot_root = -1;
     starter_fingerbot_velocity = 127u;
+    starter_fingerbot_arp_played_mask = 0u;
     for (uint32_t index = 0u; index < THE_ELK_FINGERBOT_MAX_NOTES;
          ++index)
         starter_fingerbot_notes[index] = 0u;
@@ -2303,6 +2341,16 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "fingerbot_chord_count")) {
         *got = starter_fingerbot_note_count;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_arp_held_count")) {
+        uint32_t mask = starter_fingerbot_arp_played_mask;
+        int count = 0;
+        while (mask) {
+            count += (int)(mask & 1u);
+            mask >>= 1;
+        }
+        *got = count;
         return 1;
     }
     if (!__builtin_strcmp(what, "fingerbot_note0")) {

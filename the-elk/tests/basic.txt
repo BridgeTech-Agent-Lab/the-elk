@@ -385,14 +385,21 @@ wait 100
 expect arp_held 3
 expect arp_note 60
 expect fingerbot_root 60
+expect fingerbot_arp_held_count 1
 expect fingerbot_led_key_count 1
 wait 300
 expect arp_steps >1
+expect fingerbot_arp_held_count 2
+wait 300
+expect fingerbot_arp_held_count 3
+wait 300
+expect fingerbot_arp_held_count 3
 expect fingerbot_led_key_count 1
 midi USB 80 3C 00
 wait 100
 expect arp_held 0
 expect fingerbot_root -1
+expect fingerbot_arp_held_count 0
 expect fingerbot_led_key_count 0
 tap ARP
 expect arp_active 0

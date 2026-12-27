@@ -257,19 +257,22 @@ selector:
 - the root remains subject to the normal Bass/Perc and string split, while
   generated chord tones are voiced in the string range; and
 - when ARP is enabled, all notes in the selected chord feed the existing
-  Foundation ARP.
+  Foundation ARP. Fingerbot ARP introduces each selected note once according
+  to the active ARP pattern, holds every note that has joined, and releases
+  the complete generated chord when the root key is released; ordinary
+  non-Fingerbot ARP remains repeating.
 
-The current step displays the planned 1–16 spread domain but does not yet add
-spread editing or the physical button grid. The selected chord is changed by
-the existing K1/CHORD control.
+The current step implements the 1–16 spread domain with K2/SPREAD editing;
+the physical button grid remains future work. The selected chord is changed
+by the existing K1/CHORD control.
 The full Fingerbot direction remains:
 
 - PRESETS and K4 address a matrix/Etch-a-Sketch-style selector for 32 chord
   types, including major, mMaj7, and three-tone-plus-ninth families;
-- a stacking polyphonic arpeggiator holds each chord note until the chord is
-  formed, with SPREAD determining how many notes are emitted; and
+- a stacking polyphonic Fingerbot arpeggiator holds each chord note until the
+  chord is formed, with SPREAD determining how many notes are emitted; and
 - after chord selection, one keybed press triggers the selected chord at the
-  chosen SPREAD and optionally starts the chord arpeggiator.
+  chosen SPREAD and optionally starts the stacking chord arpeggiator.
 
 Before expanding the MVP, validate Kordbot MIDI behavior, chord vocabulary,
 selection ergonomics, note ownership, and the final relationship between

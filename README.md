@@ -43,9 +43,12 @@ turn Fingerbot on or off. Its state remains latched while navigating between
 HOME, GLO, and FX. While it is on, the keybed and MIDI input are monophonic:
 one held root produces the selected chord, with generated tones voiced in the
 string range. K1 cycles all 32 chord definitions; counter-clockwise from the
-first entry wraps to the final entry. With ARP enabled, the selected chord
-notes feed the same Foundation arpeggiator. Spread editing and the full
-Kordbot-style button grid remain future work.
+first entry wraps to the final entry. K2 selects SPREAD from 1–16 and the
+page reports the resulting note count. With ARP enabled, the selected chord
+notes join one at a time according to the selected ARP pattern, remain held
+after the chord is complete, and release together when the root key is
+released. The ordinary non-Fingerbot ARP remains a repeating held-note
+arpeggiator. The full Kordbot-style button grid remains future work.
 
 Use short GLO to open the Foundation MIDI family. Page 1 is MIDI MANAGEMENT:
 SELECT adjusts tempo, K1 selects MIDI channel (OMNI or 1–16), K2 selects the

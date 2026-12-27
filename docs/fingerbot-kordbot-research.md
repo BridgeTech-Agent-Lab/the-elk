@@ -159,7 +159,11 @@ I recommend:
 - One keybed press supplies the root and triggers the selected chord.
 - Releasing the root releases the generated chord.
 - The existing Foundation ARP receives the generated chord notes, rather than
-  Fingerbot creating a second unrelated arpeggiator.
+  Fingerbot creating a second unrelated arpeggiator. In Fingerbot ARP mode,
+  each selected chord note is introduced once according to the active ARP
+  pattern, remains held as later notes join, and all generated notes release
+  together when the root is released. Ordinary non-Fingerbot ARP behavior is
+  unchanged and continues repeating held notes.
 
 The Elk now uses the Foundation ARP in two related ways:
 
@@ -167,7 +171,8 @@ The Elk now uses the Foundation ARP in two related ways:
    product's ordinary Bass/Perc and string voice split.
 2. When SEQ activates Fingerbot, one held root generates the selected chord;
    with ARP enabled, those generated chord notes become the ARP's held-note
-   set and are repeated by that same Foundation ARP.
+   set and join one at a time through that same Foundation ARP. Once all
+   selected notes have joined, they remain held until the root is released.
 
 Fingerbot adds one product-specific note clamp on top of the ordinary voice
 split. The pressed root still follows the normal F0–C3 Bass/Perc and C2–G6
@@ -186,4 +191,4 @@ The current Fingerbot split behavior is:
 
 This preserves the pressed bass root while allowing Fingerbot chords to sound properly through the string section.
 
-I could not find a public changelog specifically matching your BETA 4.05.06 build, so the official beta manual is the behavioral reference and your hardware remains the final authority. The current The Elk implementation uses the 32-entry vocabulary above with K1 selection; the Spread mapping above is documented for the next implementation step, and the physical 6×6 matrix remains future work.
+I could not find a public changelog specifically matching your BETA 4.05.06 build, so the official beta manual is the behavioral reference and your hardware remains the final authority. The current The Elk implementation uses the 32-entry vocabulary above with K1 selection and the documented 1–16 Spread mapping with K2 editing. The physical 6×6 matrix remains future work.
