@@ -1055,6 +1055,11 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_howlin_active);
     signature = fm_display_signature_mix(signature, starter_howlin_phase);
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
+    signature = fm_display_signature_mix(signature, starter_fingerbot);
+    signature = fm_display_signature_mix(signature,
+                                         (uint32_t)(starter_fingerbot_root + 1));
+    signature = fm_display_signature_mix(signature,
+                                         starter_fingerbot_note_count);
     signature = fm_display_signature_mix(signature, starter_arp_enabled);
     signature = fm_display_signature_mix(signature,
                                          starter_arpeggiator.tempo);
