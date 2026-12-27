@@ -44,7 +44,7 @@ any other utility page.
 For stereo ensemble effects, use headphones or USB audio. The built-in FM-1
 speaker is mono. Start at a low listening volume.
 
-Version 0.1.0 is an early development snapshot that preserves the current
+Version 0.2.0 is an early development snapshot that preserves the current
 validated instrument. Rad Bone and Stereo Tremolo have passed native and
 hardware checks, including Rad Bone's callback-load correction. Target
 performance measurement, presets, and final resource/release validation remain
