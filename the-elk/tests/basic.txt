@@ -9,17 +9,15 @@ press EDIT
 reboot
 wait 30
 expect dev_ui 1
-expect octave 0
+expect octave -2
 tap OCT+
-expect octave 1
-tap OCT-
-expect octave 0
-tap OCT-
 expect octave -1
 tap OCT-
 expect octave -2
 tap OCT-
 expect octave -3
+tap OCT-
+expect octave -4
 tap OCT-
 expect octave -4
 key w0 down
@@ -36,11 +34,21 @@ tap OCT+
 expect octave 0
 tap OCT+
 expect octave 1
-tap OCT-
-expect octave 0
-tap OCT-
-expect octave -1
 tap OCT+
+expect octave 2
+tap OCT+
+expect octave 3
+tap OCT+
+expect octave 4
+tap OCT+
+expect octave 4
+tap OCT-
+expect octave 3
+tap OCT-
+expect octave 2
+tap OCT-
+expect octave 1
+tap OCT-
 expect octave 0
 key w0 down
 wait 100
@@ -100,28 +108,51 @@ expect main_db -24
 tap HOME
 wait 10
 
-# OCT-/OCT+ transpose the physical keybed across the Foundation range.
+# OCT-/OCT+ transpose the physical F3-G5 keybed across F0-G6.
 expect octave 0
 tap OCT+
 expect octave 1
-key w0 down
+key 26 down
 wait 100
-expect note 65
-key w0 up
+expect note 91
+expect string_active_voices 1
+key 26 up
+wait 500
 tap OCT-
 expect octave 0
+key 0 down
+wait 100
+expect note 53
+expect string_active_voices 1
+key 0 up
+wait 500
 tap OCT-
 expect octave -1
-key w0 down
+key 0 down
 wait 100
 expect note 41
-key w0 up
+expect string_active_voices 1
+key 0 up
+wait 500
 tap OCT-
+expect octave -2
 tap OCT-
+expect octave -3
+key 0 down
+wait 100
+expect note 17
+expect bass_active 1
+expect string_active_voices 0
+key 0 up
+wait 500
 tap OCT-
-tap OCT-
+expect octave -3
+tap OCT+
+expect octave -2
+tap OCT+
 expect octave -1
 tap OCT+
+expect octave 0
 tap OCT+
 expect octave 1
 tap OCT+
@@ -276,14 +307,23 @@ key w3 up
 key w4 up
 wait 500
 
-# MIDI must reach the same polyphonic engine from both supported input routes.
-# The Elk accepts exactly four octaves, C2 through C6 (MIDI 36..84).
-midi USB 90 23 7F
+# MIDI must reach the documented voice ranges from both supported input routes.
+# Normal input accepts F0 through G6 (MIDI 17..91).
+midi USB 90 10 7F
 wait 100
-expect string_held 0
-midi USB 90 55 7F
+expect string_active_voices 0
+midi USB 90 5C 7F
 wait 100
-expect string_held 0
+expect string_active_voices 0
+
+midi USB 90 11 7F
+wait 100
+expect bass_active 1
+expect bass_note 17
+expect string_active_voices 0
+midi USB 80 11 00
+wait 500
+expect bass_active 0
 
 midi USB 90 3C 7F
 wait 100
@@ -293,16 +333,15 @@ midi USB 80 3C 00
 wait 500
 expect string_held 0
 
-midi TRS 90 40 7F
+midi USB 90 5B 7F
 wait 100
 expect string_held 1
 expect string_active_voices 1
-midi TRS 80 40 00
+midi USB 80 5B 00
 wait 500
 expect string_held 0
 
-# Notes below C3 are routed to the monophonic Bass/Perc voice while also
-# sounding the corresponding string voice.
+# C2 through C3 layer the monophonic Bass/Perc voice with strings.
 midi USB 90 2A 7F
 wait 100
 expect bass_active 1
@@ -321,4 +360,22 @@ expect string_held 1
 midi USB 80 2A 00
 wait 500
 expect bass_active 0
+expect string_held 0
+
+midi USB 90 30 7F
+wait 100
+expect bass_active 1
+expect bass_note 48
+expect string_active_voices 1
+midi USB 80 30 00
+wait 500
+expect bass_active 0
+expect string_held 0
+
+midi TRS 90 40 7F
+wait 100
+expect string_held 1
+expect string_active_voices 1
+midi TRS 80 40 00
+wait 500
 expect string_held 0

@@ -31,13 +31,12 @@ product from any of those manufacturers.
 - The first bank pass uses Core at 1/2 level, Warm at 1/4 level with a
   -1/256 detune, and Shimmer at 1/4 level with a +1/256 detune. These are
   internal voice roles until the player-facing registrations are designed.
-- Monophonic Bass/Perc section assigned below the current fixed C3 split.
-- The first Bass/Perc pass uses a fixed C3 split (MIDI 48), lowest-note
-  priority, retrigger on priority changes, and K2 level control. Notes below
-  the split add Bass/Perc without removing the corresponding string voice.
-- The supported note range is MIDI 36–84 inclusive (C2–C6 under the
-  C4=60 naming convention), providing four octaves while excluding the
-  highest register that is not musically useful for this instrument.
+- Monophonic Bass/Perc section spanning F0–C3 (MIDI 17–48), with lowest-note
+  priority, retrigger on priority changes, and K2 level control.
+- Polyphonic string voice spanning C2–G6 (MIDI 36–91 under the C4=60 naming
+  convention). Notes C2–C3 intentionally layer Bass/Perc and strings.
+- Normal player access accepts the union MIDI range 17–91 and exposes five
+  physical F-to-G octave positions, from -3 through +1, booting at -2.
 - DEV mode deliberately bypasses the product range and accepts MIDI 0–127;
   its screen follows Foundation's current-note diagnostic, showing the note
   number and name from the keybed or MIDI input.
