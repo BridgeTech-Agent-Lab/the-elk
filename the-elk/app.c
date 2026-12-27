@@ -870,11 +870,14 @@ static void starter_fingerbot_start(int note, uint8_t velocity)
         }
     }
     if (starter_arp_enabled) {
-        fm_arp_start(&starter_arpeggiator);
         for (uint32_t index = 0u;
              index < starter_fingerbot_note_count; ++index)
             fm_arp_note_on(&starter_arpeggiator,
                            starter_fingerbot_notes[index]);
+        /* Register the complete chord before starting the clock. This keeps
+         * the first timed step on the next chord note instead of repeating
+         * the root that was used to seed an empty arpeggiator. */
+        fm_arp_start(&starter_arpeggiator);
     } else {
         starter_voice_note_on(note, velocity);
         for (uint32_t index = 1u;
