@@ -143,8 +143,7 @@ static const FmCreditsDescriptor elk_credits = {
 
 enum {
     THE_ELK_OCTAVE_MIN = -3,
-    THE_ELK_OCTAVE_MAX = 1,
-    THE_ELK_OCTAVE_DEFAULT = -2,
+    THE_ELK_OCTAVE_MAX = 2,
     THE_ELK_DEV_OCTAVE_MIN = -4,
     THE_ELK_DEV_OCTAVE_MAX = 4,
     THE_ELK_NOTE_MIN = 17,
@@ -1119,7 +1118,7 @@ void app_init(void)
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
     starter_howlin_next_ms = 0u;
-    starter_octave = THE_ELK_OCTAVE_DEFAULT;
+    starter_octave = 0;
 }
 
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)

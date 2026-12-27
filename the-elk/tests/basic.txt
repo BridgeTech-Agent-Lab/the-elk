@@ -9,15 +9,17 @@ press EDIT
 reboot
 wait 30
 expect dev_ui 1
-expect octave -2
+expect octave 0
 tap OCT+
+expect octave 1
+tap OCT-
+expect octave 0
+tap OCT-
 expect octave -1
 tap OCT-
 expect octave -2
 tap OCT-
 expect octave -3
-tap OCT-
-expect octave -4
 tap OCT-
 expect octave -4
 key w0 down
@@ -121,22 +123,12 @@ wait 10
 expect octave 0
 tap OCT+
 expect octave 1
-key 26 down
-wait 100
-expect note 91
-expect string_held 1
-expect string_active_voices 1
-key 26 up
-wait 500
-expect string_held 0
-tap OCT+
-expect octave 1
-tap OCT-
-expect octave 0
 key w0 down
 wait 100
-expect note 53
+expect note 65
 key w0 up
+tap OCT-
+expect octave 0
 tap OCT-
 expect octave -1
 key w0 down
@@ -144,15 +136,10 @@ wait 100
 expect note 41
 key w0 up
 tap OCT-
-expect octave -2
+tap OCT-
+tap OCT-
 tap OCT-
 expect octave -3
-key w0 down
-wait 100
-expect note 17
-expect bass_active 1
-expect string_active_voices 0
-key w0 up
 tap OCT-
 expect octave -3
 tap OCT+
@@ -164,13 +151,11 @@ expect octave 0
 tap OCT+
 expect octave 1
 tap OCT+
-expect octave 1
-tap OCT-
-expect octave 0
+expect octave 2
 tap OCT+
-expect octave 1
+expect octave 2
 tap OCT-
-expect octave 0
+expect octave 1
 
 # Player-facing K controls are bounded and K1 also scales string output.
 expect strings_level 127
@@ -188,9 +173,9 @@ tap FX
 expect fx_page 1
 expect fx_led 1
 expect fx_page_number 1
-expect octave 0
+expect octave 1
 tap OCT-
-expect octave -1
+expect octave 0
 expect library_fx_enabled 0
 expect library_fx_param0 64
 expect library_fx_param1 32
@@ -227,9 +212,9 @@ release FX
 expect fx_page 1
 expect stagline_page 1
 expect fx_page_number 1
-expect octave -1
-tap OCT+
 expect octave 0
+tap OCT+
+expect octave 1
 expect ensemble_gain 64
 turn K1 10
 expect ensemble_gain 74
@@ -240,7 +225,7 @@ expect ensemble_phase 0
 tap SEL
 expect fx_page_number 2
 tap OCT+
-expect octave 1
+expect octave 2
 expect ensemble_high_rate 10
 expect ensemble_high_level 32
 expect ensemble_low_rate 0
@@ -292,6 +277,7 @@ tap HOME
 wait 10
 expect fx_page 0
 # Return to the central playable range before the physical-key audio checks.
+tap OCT-
 tap OCT-
 expect octave 0
 

@@ -11,8 +11,8 @@ rich ensemble effect.
 - Polyphonic string ensemble with three oscillator banks.
 - Bass/Perc voice from F0 through C3, layered with strings from C2 through
   G6.
-- Normal player octave access from −3 through +1, covering the physical
-  F0–G6 span and booting at octave −2.
+- Five-octave-plus player access, with OCT−/OCT+ spanning the requested
+  physical-key range.
 - Stereo Elkorus-inspired ensemble processing.
 - Onboard keybed and MIDI input.
 - Adjustable output level for headphones, USB audio, and external equipment.
