@@ -1109,6 +1109,9 @@ void app_init(void)
     starter_howlin_frame = 0u;
     starter_howlin_next_ms = 0u;
     starter_octave = THE_ELK_OCTAVE_DEFAULT;
+#ifdef FM1B_DBGSTATS
+    plat_stats_enable(1);
+#endif
 }
 
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)

@@ -50,6 +50,11 @@ pinned `fm1-base` checkout with:
 python3 tools/fm1_remote.py stats
 ```
 
+The product enables the counters in `app_init()` with Foundation's
+`#ifdef FM1B_DBGSTATS` / `plat_stats_enable(1)` contract. Without that runtime
+enable, the diagnostic code can be present in the image but no periodic
+records will be saved.
+
 Save the raw output with the workflow URL, package SHA-256, DEV ID, hardware
 identity, test duration, and any observed audio or UI fault. This is the
 measurement gate for The Elk's current audio path; it does not change the
