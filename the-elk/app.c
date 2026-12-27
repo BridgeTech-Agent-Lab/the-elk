@@ -447,6 +447,14 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
             }
         }
     }
+    if (starter_dev) {
+        if (event->on)
+            fm_string_engine_note_on(&string_engine, event->note,
+                                     event->velocity);
+        else
+            fm_string_engine_note_off(&string_engine, event->note);
+        return;
+    }
     if (event->note >= THE_ELK_BASS_NOTE_MIN
         && event->note <= THE_ELK_BASS_NOTE_MAX) {
         if (event->on)
@@ -1248,6 +1256,7 @@ void app_frame(void)
         else
             starter_update_octave(events.pressed);
     } else if (starter_glo) {
+        starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
             starter_glo = 0u;
     } else if (starter_fx) {
