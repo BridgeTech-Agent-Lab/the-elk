@@ -9,6 +9,14 @@ press EDIT
 reboot
 wait 30
 expect dev_ui 1
+# DEV diagnostics deliberately accept the complete MIDI note range.
+midi USB 90 17 7F
+wait 100
+expect last_midi_note 23
+expect note 23
+midi USB 80 17 00
+wait 100
+expect last_midi_note 23
 release EDIT
 tap HOME
 wait 10

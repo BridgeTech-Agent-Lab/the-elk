@@ -22,6 +22,7 @@
 #include "ui/the_elk_splash_assets.h"
 
 static int product_note = -1;
+static int starter_last_midi_note = -1;
 static FmDisplayState starter_display;
 static FmGestureRouter starter_gestures;
 static FmLedFrame starter_leds;
@@ -412,6 +413,8 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
     if (!event || (event->on && !event->transition.became_held)
         || (!event->on && !event->transition.became_released))
         return;
+    if (event->source == FM_NOTE_SOURCE_MIDI && event->on)
+        starter_last_midi_note = (int)event->note;
     product_note = event->on ? (int)event->note : -1;
     if (event->note < THE_ELK_BASS_SPLIT) {
         if (event->on)
@@ -610,6 +613,7 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
     signature = fm_display_signature_mix(signature, main_output.db);
     signature = fm_display_signature_mix(signature, starter_octave);
+    signature = fm_display_signature_mix(signature, starter_last_midi_note);
     signature = fm_display_signature_mix(signature, starter_ensemble_gain);
     signature = fm_display_signature_mix(signature, starter_ensemble_phase);
     signature = fm_display_signature_mix(signature, starter_fx_page);
@@ -669,9 +673,11 @@ static void starter_draw(void)
                        FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 96, PRODUCT_PACKAGE_ID,
                        FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 136, "STARTER DIAGNOSTICS",
+        fm_render_text(&elk_render_ops, 8, 136, "LAST MIDI NOTE",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 160, "MIRROR ENABLED",
+        starter_int_text(starter_last_midi_note, value);
+        fm_render_text(&elk_render_ops, 8, 156, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 190, "DEV MIDI RANGE 0..127",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
     } else if (starter_glo) {
@@ -946,6 +952,7 @@ static void starter_update_lights(void)
 void app_init(void)
 {
     product_note = -1;
+    starter_last_midi_note = -1;
     starter_display = (FmDisplayState){0};
     starter_gestures = (FmGestureRouter){0};
     starter_leds = (FmLedFrame){0};
@@ -1012,6 +1019,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     uint32_t string_master = (master_q12 * starter_controls[0] + 63u) / 127u;
 
+    fm_input_pump_set_midi_policy(
+        &starter_input,
+        (FmMidiNoteRange){THE_ELK_NOTE_MIN, THE_ELK_NOTE_MAX},
+        FM_MIDI_CHANNEL_OMNI, FM_MIDI_INPUT_ALL, starter_dev);
     starter_drain_midi();
     fm_string_engine_set_tone(&string_engine, starter_controls[2]);
     fm_string_engine_render(&string_engine, lr, n, string_master);
@@ -1235,6 +1246,10 @@ int app_expect(const char *what, int *got)
     if (what[0] == 'n' && what[1] == 'o' && what[2] == 't'
         && what[3] == 'e' && what[4] == 0) {
         *got = product_note;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "last_midi_note")) {
+        *got = starter_last_midi_note;
         return 1;
     }
     if (!__builtin_strcmp(what, "dev_ui")) {

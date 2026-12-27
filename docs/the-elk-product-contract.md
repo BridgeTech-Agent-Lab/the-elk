@@ -38,6 +38,8 @@ product from any of those manufacturers.
 - The supported note range is MIDI 36–84 inclusive (C2–C6 under the
   C4=60 naming convention), providing four octaves while excluding the
   highest register that is not musically useful for this instrument.
+- DEV mode deliberately bypasses the product range and accepts MIDI 0–127;
+  its screen displays the last received MIDI note for hardware diagnostics.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
   the centered blend to Shimmer emphasis while preserving total bank level.
 - The HOME page uses K1 for Strings level, K2 for Solo/Bass level, and K3 for
