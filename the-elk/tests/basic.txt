@@ -192,6 +192,10 @@ expect strings_level 107
 expect solo_level 58
 expect tone 74
 expect decay 42
+# Voice-count assertions below test note ownership, not release tails. Return
+# DECAY to zero after verifying the new default and control response.
+turn K4 -42
+expect decay 0
 expect fx_page 0
 tap FX
 expect fx_page 1
