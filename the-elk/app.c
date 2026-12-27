@@ -835,11 +835,11 @@ static void starter_draw(void)
                            : "K1 RATE / K2 DEPTH / K3 MIX / K4 MODE",
                        FM_RENDER_DIM);
     } else if (starter_stagline && starter_stagline_page == 0u) {
-        fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
-                       FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
+        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 42, "ELKORUS ENSEMBLE",
+        fm_render_text(&elk_render_ops, 8, 10, "ALWAYS ON EFFECT",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 42, "STAGLINE ENSEMBLE",
                        FM_RENDER_HEADING);
         fm_render_text(&elk_render_ops, 8, 96, "GAIN", FM_RENDER_LABEL);
         starter_int_text(starter_ensemble_gain, value);
@@ -858,9 +858,7 @@ static void starter_draw(void)
         fm_render_rect(&elk_render_ops, 68, 148,
                        starter_ensemble_phase ? 40 : 0, 3,
                        FM_RENDER_BAR_VALUE);
-        fm_render_text(&elk_render_ops, 8, 196,
-                       "FULL-WET STEREO EFFECT", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222, "K1 GAIN / K2 PHASE",
+        fm_render_text(&elk_render_ops, 6, 214, "K1 GAIN / K2 PHASE",
                        FM_RENDER_DIM);
     } else if (starter_stagline && starter_stagline_page == 1u) {
         char high_hz[8];
