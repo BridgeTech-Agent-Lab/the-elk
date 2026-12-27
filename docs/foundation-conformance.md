@@ -5,7 +5,7 @@ This product was generated from the Foundation native-product starter.
 ## Foundation snapshot
 
 - Source: `https://github.com/BridgeTech-Agent-Lab/foundation`
-- Commit: `b40e11b90cb13dc600ab1cd3eeccecc869b52ea2`
+- Commit: `5c0703c00f9deb83144caaf5a18081c7418d1d58`
 
 ## Adopted Foundation services
 
@@ -30,6 +30,8 @@ The Elk currently adopts the generated Foundation starter services:
   product-local renderer;
 - shared Foundation calibration renderer for the Rad Bone internal trimpot;
 - shared Foundation MAIN OUTPUT renderer for the second GLO page;
+- shared Foundation SEQ family renderer for the one-page Fingerbot status
+  screen;
 - shared Foundation normal-FX renderer for Rad Bone and Stereo Tremolo. The
   product adapts the Foundation Library metadata at this boundary so the
   shared renderer owns the normal Library-FX layout;
