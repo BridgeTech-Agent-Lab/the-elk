@@ -1468,10 +1468,6 @@ static void starter_draw(void)
     }
 
     fm_render_begin(&elk_render_ops);
-    if (!starter_stagline) {
-        fm_render_rect(&elk_render_ops, 6, 6, 228, 228, FM_RENDER_RULE);
-        fm_render_rect(&elk_render_ops, 8, 8, 224, 224, FM_RENDER_DIM);
-    }
     if (starter_stagline) {
         starter_int_text(starter_stagline_page + 1u, stagline_page);
         fm_standard_render_page_indicator(&elk_render_ops,
