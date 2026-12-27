@@ -60,7 +60,6 @@ static uint32_t starter_howlin_next_ms;
 static uint8_t starter_howlin_audio_active;
 static uint8_t starter_howlin_audio_clip;
 static uint32_t starter_howlin_audio_position;
-static uint32_t starter_howlin_random_state;
 static uint8_t starter_arp_enabled;
 static uint8_t starter_arp_velocity;
 static int starter_arp_output_note;
@@ -479,12 +478,13 @@ static void starter_draw_howlin(void)
 
 static void starter_howlin_audio_start(void)
 {
-    starter_howlin_random_state = starter_howlin_random_state * 1664525u
-        + 1013904223u;
+#ifdef PLAT_HOST
+    starter_howlin_audio_clip = 0u;
+#else
     starter_howlin_audio_clip =
-        (starter_howlin_random_state
-         % THE_ELK_HOWLIN_AUDIO_RANDOM_DENOMINATOR)
+        (plat_ms() % THE_ELK_HOWLIN_AUDIO_RANDOM_DENOMINATOR)
         < THE_ELK_HOWLIN_AUDIO_ALTERNATE_CHANCE;
+#endif
     starter_howlin_audio_active = 1u;
     starter_howlin_audio_position = 0u;
 }
@@ -1817,11 +1817,6 @@ void app_init(void)
     starter_howlin_audio_active = 0u;
     starter_howlin_audio_clip = 0u;
     starter_howlin_audio_position = 0u;
-#ifdef PLAT_HOST
-    starter_howlin_random_state = 1u;
-#else
-    starter_howlin_random_state = plat_ms() ^ 0x9E3779B9u;
-#endif
     starter_arp_enabled = 0u;
     starter_arp_velocity = 127u;
     starter_arp_output_note = -1;
