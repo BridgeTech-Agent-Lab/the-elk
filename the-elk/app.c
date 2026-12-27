@@ -68,7 +68,8 @@ static uint8_t starter_seq;
 static int starter_fingerbot_root;
 static uint8_t starter_fingerbot_velocity;
 static uint8_t starter_fingerbot_chord;
-static uint8_t starter_fingerbot_notes[8];
+static uint8_t starter_fingerbot_spread;
+static uint8_t starter_fingerbot_notes[22];
 static uint8_t starter_fingerbot_note_count;
 static uint8_t starter_controls[4] = {127u, 48u, 64u, 32u};
 static uint8_t starter_ensemble_gain = 64u;
@@ -91,7 +92,9 @@ static FmEncoderAcceleration starter_encoder_acceleration[NE];
 
 enum {
     THE_ELK_FINGERBOT_CHORD_COUNT = 32u,
-    THE_ELK_FINGERBOT_MAX_NOTES = 8u
+    THE_ELK_FINGERBOT_MAX_NOTES = 22u,
+    THE_ELK_FINGERBOT_SPREAD_MIN = 1u,
+    THE_ELK_FINGERBOT_SPREAD_MAX = 16u
 };
 
 typedef struct {
@@ -137,6 +140,20 @@ static const StarterFingerbotChord starter_fingerbot_chords[
 };
 
 static void starter_fingerbot_set_enabled(uint8_t enabled);
+
+static uint8_t starter_fingerbot_target_count(
+    const StarterFingerbotChord *chord)
+{
+    uint32_t spread;
+
+    if (!chord)
+        return 0u;
+    spread = starter_fingerbot_spread > THE_ELK_FINGERBOT_SPREAD_MIN
+        ? (uint32_t)(starter_fingerbot_spread
+                     - THE_ELK_FINGERBOT_SPREAD_MIN) : 0u;
+    return (uint8_t)(chord->note_count
+        + (spread * 2u * chord->note_count) / 15u);
+}
 
 static void elk_render_begin(void *context)
 {
@@ -647,31 +664,42 @@ static void starter_fingerbot_start(int note, uint8_t velocity)
 {
     const StarterFingerbotChord *chord =
         &starter_fingerbot_chords[starter_fingerbot_chord];
+    uint8_t target_count = starter_fingerbot_target_count(chord);
 
     starter_fingerbot_clear_chord();
     starter_fingerbot_root = note;
     starter_fingerbot_velocity = velocity;
     starter_fingerbot_notes[0] = (uint8_t)note;
     starter_fingerbot_note_count = 1u;
-    for (uint32_t index = 1u;
-         index < chord->note_count
+    for (uint32_t octave = 0u;
+         octave < 3u && starter_fingerbot_note_count < target_count;
+         ++octave) {
+        for (uint32_t index = 0u;
+             index < chord->note_count
+             && starter_fingerbot_note_count < target_count
              && starter_fingerbot_note_count < THE_ELK_FINGERBOT_MAX_NOTES;
-         ++index) {
-        int chord_note = starter_fingerbot_string_note(
-            note + chord->intervals[index]);
-        if (chord_note < FM_MIDI_NOTE_MIN
-            || chord_note > FM_MIDI_NOTE_MAX
-            || chord_note == note)
-            continue;
-        for (uint32_t prior = 0u; prior < starter_fingerbot_note_count;
-             ++prior) {
-            if (starter_fingerbot_notes[prior] == (uint8_t)chord_note)
-                chord_note = -1;
+             ++index) {
+            int chord_note;
+
+            if (!octave && !index)
+                continue;
+            chord_note = starter_fingerbot_string_note(
+                note + (int)chord->intervals[index]
+                + (int)(octave * 12u));
+            if (chord_note < FM_MIDI_NOTE_MIN
+                || chord_note > FM_MIDI_NOTE_MAX
+                || chord_note == note)
+                continue;
+            for (uint32_t prior = 0u;
+                 prior < starter_fingerbot_note_count; ++prior) {
+                if (starter_fingerbot_notes[prior] == (uint8_t)chord_note)
+                    chord_note = -1;
+            }
+            if (chord_note < FM_MIDI_NOTE_MIN)
+                continue;
+            starter_fingerbot_notes[starter_fingerbot_note_count++] =
+                (uint8_t)chord_note;
         }
-        if (chord_note < FM_MIDI_NOTE_MIN)
-            continue;
-        starter_fingerbot_notes[starter_fingerbot_note_count++] =
-            (uint8_t)chord_note;
     }
     if (starter_arp_enabled) {
         fm_arp_start(&starter_arpeggiator);
@@ -903,6 +931,18 @@ static void starter_drain_encoders(void)
             starter_fingerbot_set_enabled(delta > 0 ? 1u : 0u);
         } else if (starter_seq && role == EN_K1 && delta) {
             starter_fingerbot_adjust_chord(delta);
+        } else if (starter_seq && role == EN_K2 && delta) {
+            int32_t value = (int32_t)starter_fingerbot_spread + delta;
+            if (value < THE_ELK_FINGERBOT_SPREAD_MIN)
+                value = THE_ELK_FINGERBOT_SPREAD_MIN;
+            if (value > THE_ELK_FINGERBOT_SPREAD_MAX)
+                value = THE_ELK_FINGERBOT_SPREAD_MAX;
+            if ((uint8_t)value != starter_fingerbot_spread) {
+                starter_fingerbot_spread = (uint8_t)value;
+                if (starter_fingerbot_root >= FM_MIDI_NOTE_MIN)
+                    starter_fingerbot_start(starter_fingerbot_root,
+                                            starter_fingerbot_velocity);
+            }
         } else if (starter_fx && !fm_calibration_active(
                        &starter_library_fx_calibration)
                    && role == EN_SELECT && delta) {
@@ -1101,7 +1141,7 @@ static void starter_draw_seq(void)
         &starter_fingerbot_chords[starter_fingerbot_chord];
     char note_count[12];
 
-    starter_int_text(chord->note_count, note_count);
+    starter_int_text(starter_fingerbot_target_count(chord), note_count);
     const FmStandardFamilyRenderModel model = {
         starter_fingerbot ? "CHORD MAKER: ON" : "CHORD MAKER: OFF",
         "ACTIVE",
@@ -1150,6 +1190,7 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_fingerbot);
     signature = fm_display_signature_mix(signature, starter_seq);
     signature = fm_display_signature_mix(signature, starter_fingerbot_chord);
+    signature = fm_display_signature_mix(signature, starter_fingerbot_spread);
     signature = fm_display_signature_mix(signature,
                                          (uint32_t)(starter_fingerbot_root + 1));
     signature = fm_display_signature_mix(signature,
@@ -1757,6 +1798,7 @@ void app_init(void)
     starter_arp_last_ms = plat_ms();
     starter_fingerbot = 0u;
     starter_fingerbot_chord = 0u;
+    starter_fingerbot_spread = THE_ELK_FINGERBOT_SPREAD_MIN;
     starter_fingerbot_root = -1;
     starter_fingerbot_velocity = 127u;
     for (uint32_t index = 0u; index < THE_ELK_FINGERBOT_MAX_NOTES;
@@ -2180,7 +2222,12 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "fingerbot_spread")) {
-        *got = 1;
+        *got = starter_fingerbot_spread;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_target_count")) {
+        *got = starter_fingerbot_target_count(
+            &starter_fingerbot_chords[starter_fingerbot_chord]);
         return 1;
     }
     if (!__builtin_strcmp(what, "fingerbot_led_keys")) {

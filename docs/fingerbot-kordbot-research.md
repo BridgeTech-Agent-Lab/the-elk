@@ -137,11 +137,12 @@ Therefore, at Spread 16 the nominal counts are:
 - six-tone chords: 18 notes; and
 - seven-tone chords (`Maj13`, `m13`): 21 notes.
 
-`NOTES` should report the actual count after octave expansion, range
-clamping, and duplicate removal. The 21-note seven-tone endpoint is the
-planned Fingerbot stress case; the existing 49-voice string target leaves
-headroom, but hardware audio validation is still required before treating
-Spread 16 as final.
+`NOTES` should display the target count for the selected chord and Spread.
+The actual runtime count can be lower after octave expansion, range clamping,
+and duplicate removal. The 21-note seven-tone endpoint is the planned
+Fingerbot stress case; the existing 49-voice string target leaves headroom,
+but hardware audio validation is still required before treating Spread 16 as
+final.
 
 ## Fingerbot design
 

@@ -333,6 +333,15 @@ expect fingerbot_note2 67
 expect string_active_voices >2
 expect fingerbot_led_key_count 3
 expect fingerbot_led_keys 18560
+turn K2 15
+expect fingerbot_spread 16
+expect fingerbot_target_count 9
+# At C4, the third octave folds into duplicate C2–G6 notes.
+expect fingerbot_chord_count 6
+turn K2 -15
+expect fingerbot_spread 1
+expect fingerbot_target_count 3
+expect fingerbot_chord_count 3
 midi USB 80 3C 00
 wait 100
 expect fingerbot_root -1
