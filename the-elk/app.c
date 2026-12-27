@@ -56,6 +56,11 @@ static uint8_t starter_arp_enabled;
 static uint8_t starter_arp_velocity;
 static int starter_arp_output_note;
 static uint32_t starter_arp_last_ms;
+static uint8_t starter_fingerbot;
+static int starter_fingerbot_root;
+static uint8_t starter_fingerbot_velocity;
+static uint8_t starter_fingerbot_notes[3];
+static uint8_t starter_fingerbot_note_count;
 static int8_t starter_octave;
 static uint8_t starter_controls[4] = {127u, 48u, 64u, 32u};
 static uint8_t starter_ensemble_gain = 64u;
@@ -466,33 +471,175 @@ static void starter_voice_note_off(int note)
         fm_string_engine_note_off(&string_engine, (uint8_t)note);
 }
 
+static void starter_string_note_on(int note, uint8_t velocity)
+{
+    if (note >= THE_ELK_STRING_NOTE_MIN && note <= THE_ELK_STRING_NOTE_MAX)
+        fm_string_engine_note_on(&string_engine, (uint8_t)note, velocity);
+}
+
+static void starter_string_note_off(int note)
+{
+    if (note >= THE_ELK_STRING_NOTE_MIN && note <= THE_ELK_STRING_NOTE_MAX)
+        fm_string_engine_note_off(&string_engine, (uint8_t)note);
+}
+
+static int starter_fingerbot_string_note(int note)
+{
+    for (uint32_t attempt = 0u; attempt < 8u; ++attempt) {
+        if (note < THE_ELK_STRING_NOTE_MIN)
+            note += 12;
+        else if (note > THE_ELK_STRING_NOTE_MAX)
+            note -= 12;
+        else
+            return note;
+    }
+    return -1;
+}
+
+static int starter_fingerbot_string_member(int note)
+{
+    for (uint32_t index = 1u;
+         index < starter_fingerbot_note_count; ++index) {
+        if (starter_fingerbot_notes[index] == (uint8_t)note)
+            return 1;
+    }
+    return 0;
+}
+
 static void starter_arp_note(void *context, int note)
 {
     (void)context;
-    if (starter_arp_output_note >= FM_MIDI_NOTE_MIN)
-        starter_voice_note_off(starter_arp_output_note);
-    starter_voice_note_on(note, starter_arp_velocity);
+    if (starter_arp_output_note >= FM_MIDI_NOTE_MIN) {
+        if (starter_fingerbot
+            && starter_fingerbot_string_member(starter_arp_output_note))
+            starter_string_note_off(starter_arp_output_note);
+        else
+            starter_voice_note_off(starter_arp_output_note);
+    }
+    if (starter_fingerbot && starter_fingerbot_string_member(note))
+        starter_string_note_on(note, starter_arp_velocity);
+    else
+        starter_voice_note_on(note, starter_arp_velocity);
     starter_arp_output_note = note;
 }
 
 static void starter_arp_silence(void *context)
 {
     (void)context;
-    if (starter_arp_output_note >= FM_MIDI_NOTE_MIN)
-        starter_voice_note_off(starter_arp_output_note);
+    if (starter_arp_output_note >= FM_MIDI_NOTE_MIN) {
+        if (starter_fingerbot
+            && starter_fingerbot_string_member(starter_arp_output_note))
+            starter_string_note_off(starter_arp_output_note);
+        else
+            starter_voice_note_off(starter_arp_output_note);
+    }
     starter_arp_output_note = -1;
+}
+
+static void starter_fingerbot_clear_chord(void)
+{
+    if (starter_arp_enabled) {
+        fm_arp_panic(&starter_arpeggiator);
+    } else {
+        if (starter_fingerbot_root >= FM_MIDI_NOTE_MIN)
+            starter_voice_note_off(starter_fingerbot_root);
+        for (uint32_t index = 1u;
+             index < starter_fingerbot_note_count; ++index)
+            starter_string_note_off(starter_fingerbot_notes[index]);
+    }
+    starter_fingerbot_root = -1;
+    starter_fingerbot_note_count = 0u;
+    starter_fingerbot_notes[0] = 0u;
+    starter_fingerbot_notes[1] = 0u;
+    starter_fingerbot_notes[2] = 0u;
+}
+
+static void starter_fingerbot_start(int note, uint8_t velocity)
+{
+    static const int8_t major_intervals[2] = {4, 7};
+
+    starter_fingerbot_clear_chord();
+    starter_fingerbot_root = note;
+    starter_fingerbot_velocity = velocity;
+    starter_fingerbot_notes[0] = (uint8_t)note;
+    starter_fingerbot_note_count = 1u;
+    for (uint32_t index = 0u; index < 2u; ++index) {
+        int chord_note = starter_fingerbot_string_note(
+            note + major_intervals[index]);
+        if (chord_note < FM_MIDI_NOTE_MIN
+            || chord_note > FM_MIDI_NOTE_MAX
+            || chord_note == note)
+            continue;
+        for (uint32_t prior = 0u; prior < starter_fingerbot_note_count;
+             ++prior) {
+            if (starter_fingerbot_notes[prior] == (uint8_t)chord_note)
+                chord_note = -1;
+        }
+        if (chord_note < FM_MIDI_NOTE_MIN)
+            continue;
+        starter_fingerbot_notes[starter_fingerbot_note_count++] =
+            (uint8_t)chord_note;
+    }
+    if (starter_arp_enabled) {
+        fm_arp_start(&starter_arpeggiator);
+        for (uint32_t index = 0u;
+             index < starter_fingerbot_note_count; ++index)
+            fm_arp_note_on(&starter_arpeggiator,
+                           starter_fingerbot_notes[index]);
+    } else {
+        starter_voice_note_on(note, velocity);
+        for (uint32_t index = 1u;
+             index < starter_fingerbot_note_count; ++index)
+            starter_string_note_on(starter_fingerbot_notes[index], velocity);
+    }
+}
+
+static void starter_fingerbot_set_enabled(uint8_t enabled)
+{
+    if (enabled) {
+        starter_fingerbot = 1u;
+        starter_fingerbot_root = -1;
+        starter_fingerbot_velocity = 127u;
+        starter_fingerbot_note_count = 0u;
+        fm_string_engine_panic(&string_engine);
+        fm_mono_voice_panic(&bass_voice);
+        fm_arp_panic(&starter_arpeggiator);
+        if (starter_arp_enabled)
+            fm_arp_start(&starter_arpeggiator);
+    } else {
+        starter_fingerbot_clear_chord();
+        starter_fingerbot = 0u;
+        if (starter_arp_enabled)
+            fm_arp_start(&starter_arpeggiator);
+    }
 }
 
 static void starter_arp_set_enabled(uint8_t enabled)
 {
+    int root = starter_fingerbot_root;
+    uint8_t velocity = starter_fingerbot_velocity;
+
+    if (enabled == starter_arp_enabled)
+        return;
     if (enabled) {
-        fm_arp_panic(&starter_arpeggiator);
+        if (starter_fingerbot && root >= FM_MIDI_NOTE_MIN)
+            starter_fingerbot_clear_chord();
         starter_arp_enabled = 1u;
         starter_arp_velocity = 127u;
-        fm_arp_start(&starter_arpeggiator);
+        if (starter_fingerbot && root >= FM_MIDI_NOTE_MIN)
+            starter_fingerbot_start(root, velocity);
+        else {
+            fm_arp_panic(&starter_arpeggiator);
+            fm_arp_start(&starter_arpeggiator);
+        }
     } else {
-        fm_arp_panic(&starter_arpeggiator);
+        if (starter_fingerbot && root >= FM_MIDI_NOTE_MIN)
+            starter_fingerbot_clear_chord();
+        else
+            fm_arp_panic(&starter_arpeggiator);
         starter_arp_enabled = 0u;
+        if (starter_fingerbot && root >= FM_MIDI_NOTE_MIN)
+            starter_fingerbot_start(root, velocity);
     }
 }
 
@@ -514,6 +661,16 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
             }
         }
     }
+    if (starter_fingerbot) {
+        if (event->on) {
+            starter_fingerbot_start(event->note, event->velocity);
+        } else if (starter_fingerbot_root == (int)event->note) {
+            starter_fingerbot_clear_chord();
+            if (starter_arp_enabled)
+                fm_arp_start(&starter_arpeggiator);
+        }
+        return;
+    }
     if (starter_arp_enabled) {
         if (event->on) {
             starter_arp_velocity = event->velocity;
@@ -534,6 +691,9 @@ static void starter_input_panic(void *context)
     (void)context;
     fm_arp_panic(&starter_arpeggiator);
     starter_arp_enabled = 0u;
+    starter_fingerbot = 0u;
+    starter_fingerbot_root = -1;
+    starter_fingerbot_note_count = 0u;
     fm_string_engine_panic(&string_engine);
     fm_mono_voice_panic(&bass_voice);
     fm_elkorus_init(&ensemble);
@@ -1156,8 +1316,13 @@ static void starter_draw(void)
             }
         }
         fm_render_text(&elk_render_ops, 8, 222,
-                       starter_arp_enabled ? "ARP ON / FX RAD BONE"
-                                           : "FX RAD BONE / HOLD FX STAGLINE",
+                       starter_fingerbot
+                           ? (starter_arp_enabled
+                               ? "FINGERBOT MAJOR / ARP ON"
+                               : "FINGERBOT MAJOR / ARP OFF")
+                           : (starter_arp_enabled
+                               ? "ARP ON / FX RAD BONE"
+                               : "FX RAD BONE / HOLD FX STAGLINE"),
                        FM_RENDER_DIM);
     }
     fm_render_end(&elk_render_ops);
@@ -1189,6 +1354,9 @@ static void starter_update_lights(void)
     if (starter_arp_enabled && !starter_howlin_active && !starter_credits
         && !starter_dev)
         bright_buttons |= 1u << B_ARP;
+    if (starter_fingerbot && !starter_howlin_active && !starter_credits
+        && !starter_dev)
+        bright_buttons |= 1u << B_SEQ;
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
                    0u, 0u, 1);
     fm_led_range_indicate(&starter_leds, starter_octave,
@@ -1275,6 +1443,13 @@ void app_init(void)
     starter_arp_velocity = 127u;
     starter_arp_output_note = -1;
     starter_arp_last_ms = plat_ms();
+    starter_fingerbot = 0u;
+    starter_fingerbot_root = -1;
+    starter_fingerbot_velocity = 127u;
+    starter_fingerbot_notes[0] = 0u;
+    starter_fingerbot_notes[1] = 0u;
+    starter_fingerbot_notes[2] = 0u;
+    starter_fingerbot_note_count = 0u;
     starter_octave = THE_ELK_OCTAVE_DEFAULT;
 #ifdef FM1B_DBGSTATS
     plat_stats_enable(1);
@@ -1441,9 +1616,12 @@ void app_frame(void)
     FmGestureEvents events = fm_gesture_update(
         &starter_gestures, plat_buttons(), 90u);
     starter_drain_encoders();
-    if (!starter_howlin_active && !starter_credits && !starter_dev
-        && (events.short_press & (1u << B_ARP)))
-        starter_arp_set_enabled(!starter_arp_enabled);
+    if (!starter_howlin_active && !starter_credits && !starter_dev) {
+        if (events.short_press & (1u << B_ARP))
+            starter_arp_set_enabled(!starter_arp_enabled);
+        if (events.short_press & (1u << B_SEQ))
+            starter_fingerbot_set_enabled(!starter_fingerbot);
+    }
     if (starter_howlin_active) {
         if (events.short_press & (1u << B_HOME))
             starter_howlin_stop();
@@ -1578,6 +1756,37 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "arp_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_ARP)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_active")) {
+        *got = starter_fingerbot;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_root")) {
+        *got = starter_fingerbot_root;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_chord_count")) {
+        *got = starter_fingerbot_note_count;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_note0")) {
+        *got = starter_fingerbot_note_count > 0u
+            ? starter_fingerbot_notes[0] : -1;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_note1")) {
+        *got = starter_fingerbot_note_count > 1u
+            ? starter_fingerbot_notes[1] : -1;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_note2")) {
+        *got = starter_fingerbot_note_count > 2u
+            ? starter_fingerbot_notes[2] : -1;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "seq_led")) {
+        *got = (starter_leds.bright_buttons & (1u << B_SEQ)) != 0u;
         return 1;
     }
     if (!__builtin_strcmp(what, "glo_page")) {

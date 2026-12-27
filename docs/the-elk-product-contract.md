@@ -222,7 +222,9 @@ expectations. The Foundation ARP now owns held-note repetition when the ARP
 button is enabled, using the same product voice split as direct playing. Rad
 Bone and Stereo Tremolo are integrated as the two
 bypassable Foundation Library slots, and the adapter now processes Library
-effects in full audio blocks rather than once per sample. Formal post-fix
+effects in full audio blocks rather than once per sample. Fingerbot MVP is
+available from SEQ as a monophonic fixed-Major triad and can feed the
+Foundation ARP. Formal post-fix
 target measurement, resource validation, presets, and release preparation
 remain open.
 
@@ -233,9 +235,18 @@ between the pages and HOME exits.
 
 ## Kordbot companion direction
 
-The Elk is a strong candidate for an Isla Instruments Kordbot controller, but
-this is a future design direction rather than a current interface contract.
-The proposed model is:
+The Elk is a strong candidate for an Isla Instruments Kordbot controller. The
+first Fingerbot MVP is now implemented as a deliberately small, testable step:
+
+- SEQ toggles Fingerbot and illuminates while it is active;
+- Fingerbot accepts one root at a time, replacing the previous root cleanly;
+- the fixed Major chord is root, major third, and perfect fifth;
+- the root remains subject to the normal Bass/Perc and string split, while the
+  generated third and fifth are voiced in the string range; and
+- when ARP is enabled, all three chord notes feed the existing Foundation ARP.
+
+The MVP intentionally does not add chord selection, spread, or a button grid.
+The full Fingerbot direction remains:
 
 - PRESETS and K4 address a matrix/Etch-a-Sketch-style selector for 32 chord
   types, including major, mMaj7, and three-tone-plus-ninth families;
@@ -244,6 +255,6 @@ The proposed model is:
 - after chord selection, one keybed press triggers the selected chord at the
   chosen SPREAD and optionally starts the chord arpeggiator.
 
-Before implementation, validate Kordbot MIDI behavior, chord vocabulary,
-selection ergonomics, note ownership, and whether this should replace the
-current Foundation ARP or coexist as a separate Fingerbot mode.
+Before expanding the MVP, validate Kordbot MIDI behavior, chord vocabulary,
+selection ergonomics, note ownership, and the final relationship between
+Fingerbot mode and the existing Foundation ARP.
