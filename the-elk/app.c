@@ -49,7 +49,7 @@ static uint8_t starter_howlin_phase;
 static uint8_t starter_howlin_frame;
 static uint32_t starter_howlin_next_ms;
 static int8_t starter_octave;
-static uint8_t starter_controls[4] = {127u, 64u, 64u, 0u};
+static uint8_t starter_controls[4] = {127u, 32u, 64u, 0u};
 static uint8_t starter_ensemble_gain = 64u;
 static uint8_t starter_ensemble_phase;
 static uint8_t starter_ensemble_high_rate = 10u;
@@ -143,7 +143,9 @@ static const FmCreditsDescriptor elk_credits = {
 enum {
     THE_ELK_OCTAVE_MIN = -4,
     THE_ELK_OCTAVE_MAX = 4,
-    THE_ELK_BASS_SPLIT = 36,
+    THE_ELK_NOTE_MIN = 24,
+    THE_ELK_NOTE_MAX = 84,
+    THE_ELK_BASS_SPLIT = 48,
     THE_ELK_HOWLIN_FORWARD = 0,
     THE_ELK_HOWLIN_PEAK_HOLD = 1,
     THE_ELK_HOWLIN_REVERSE = 2,
@@ -160,10 +162,8 @@ static int starter_key_to_note(void *context, uint8_t key)
 
     (void)context;
     note = 53 + (int)key + 12 * (int)starter_octave;
-    if (note < 0)
-        note = 0;
-    if (note > 127)
-        note = 127;
+    if (note < THE_ELK_NOTE_MIN || note > THE_ELK_NOTE_MAX)
+        return -1;
     return note;
 }
 
@@ -961,7 +961,7 @@ void app_init(void)
     for (uint32_t role = 0; role < NE; ++role)
         starter_encoder_acceleration[role] = (FmEncoderAcceleration){0};
     starter_controls[0] = 127u;
-    starter_controls[1] = 64u;
+    starter_controls[1] = 32u;
     starter_controls[2] = 64u;
     starter_controls[3] = 0u;
     starter_ensemble_gain = 64u;
@@ -986,6 +986,10 @@ void app_init(void)
         };
         fm_input_pump_init(&starter_input, &starter_notes, NKEYS,
                            starter_key_to_note, 0, callbacks, 0);
+        fm_input_pump_set_midi_policy(
+            &starter_input,
+            (FmMidiNoteRange){THE_ELK_NOTE_MIN, THE_ELK_NOTE_MAX},
+            FM_MIDI_CHANNEL_OMNI, FM_MIDI_INPUT_ALL, 0);
     }
     starter_boot_sampled = 0u;
     starter_dev = 0u;

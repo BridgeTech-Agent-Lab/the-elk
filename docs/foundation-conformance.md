@@ -44,7 +44,7 @@ product, and is routed before Stagline and MAIN.
 
 ## Product-owned extensions
 
-The active product-owned string voice, fixed C2 split, MAIN trim, and Stagline
+The active product-owned string voice, fixed C3 split, MAIN trim, and Stagline
 Ensemble are documented in
 [`the-elk-product-contract.md`](the-elk-product-contract.md). The current
 development candidate activates the 49-voice milestone, the complete first

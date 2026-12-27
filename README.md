@@ -9,7 +9,7 @@ rich ensemble effect.
 ## Features
 
 - Polyphonic string ensemble with three oscillator banks.
-- Bass/Perc voice below C2.
+- Bass/Perc voice below C3.
 - Stereo Elkorus-inspired ensemble processing.
 - Onboard keybed and MIDI input.
 - Adjustable output level for headphones, USB audio, and external equipment.

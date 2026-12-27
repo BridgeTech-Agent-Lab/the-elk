@@ -31,10 +31,13 @@ product from any of those manufacturers.
 - The first bank pass uses Core at 1/2 level, Warm at 1/4 level with a
   -1/256 detune, and Shimmer at 1/4 level with a +1/256 detune. These are
   internal voice roles until the player-facing registrations are designed.
-- Monophonic Bass/Perc section assigned below the current fixed C2 split.
-- The first Bass/Perc pass uses a fixed C2 split (MIDI 36), lowest-note
+- Monophonic Bass/Perc section assigned below the current fixed C3 split.
+- The first Bass/Perc pass uses a fixed C3 split (MIDI 48), lowest-note
   priority, retrigger on priority changes, and K2 level control. Notes below
   the split add Bass/Perc without removing the corresponding string voice.
+- The supported note range is MIDI 24–84 inclusive (C1–C6 under the
+  C4=60 naming convention), providing five octaves while excluding the
+  highest register that is not musically useful for this instrument.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
   the centered blend to Shimmer emphasis while preserving total bank level.
 - The HOME page uses K1 for Strings level, K2 for Solo/Bass level, and K3 for
@@ -149,7 +152,7 @@ The player-facing interface should be immediate and Streichfett-inspired:
 - long FX opens the product-owned five-page Stagline editor with independent
   high/low LFO frequency and level controls and Delay Line 1, 2, and 3 level,
   pan, and EQ selection;
-- fixed C2 Bass/Perc behavior with K2 level control; deeper Bass/Perc controls
+- fixed C3 Bass/Perc behavior with K2 level control; deeper Bass/Perc controls
   remain future work;
 - stereo balance and master output behavior that remain safe and obvious;
 - DEV access for build identity and diagnostics; deeper voice and effect
@@ -193,7 +196,7 @@ intentional voicing choice.
 
 ## Current development status
 
-The 49-voice string engine, fixed C2 Bass/Perc split, three-bank TONE control,
+The 49-voice string engine, fixed C3 Bass/Perc split, three-bank TONE control,
 Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, GLO MAIN trim page,
 and five-page Stagline interface have passed native and hardware/audio checks.
 The full-wet recordings are clean after interpolation hardening and wet-path
