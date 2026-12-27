@@ -36,13 +36,18 @@ are routed through the existing bass/string voice split and repeated at the
 current Foundation ARP defaults. Fingerbot chord selection and spread remain
 future work.
 
+Use short GLO to open the Foundation MIDI family. Page 1 is MIDI MANAGEMENT:
+SELECT adjusts tempo, K1 selects MIDI channel (OMNI or 1–16), K2 selects the
+ARP clock source, K3 selects the clock rate, and K4 selects the ARP pattern.
+Press GLO again for page 2, MAIN OUTPUT. Use HOME to exit.
+
 Use short FX to open the Foundation Library effects. FX cycles Rad Bone in
 slot 1 and Stereo Tremolo in slot 2; each page presents the controls supplied
 by its Foundation Library descriptor. Turn the SELECT encoder positive to
 activate the selected slot or negative to bypass it. Hold FX to open the five-page
 Stagline ensemble editor, which provides gain, phase, high and low modulation,
-and controls for the three stereo delay lines. Use GLO to adjust the MAIN
-output trim.
+and controls for the three stereo delay lines. Use the second GLO page to
+adjust the MAIN output trim.
 
 Hold EDIT on the HOME page to open Credits. Press HOME to leave Credits or
 any other utility page.

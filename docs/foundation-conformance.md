@@ -20,6 +20,7 @@ The Elk currently adopts the generated Foundation starter services:
 - shared `framework/input.h` and `framework/note.h` note ownership and routing;
 - shared `framework/arp.h` held-note arpeggiation, internal timing, and MIDI
   realtime handling;
+- Foundation GLO family ordering with MIDI MANAGEMENT before MAIN OUTPUT;
 - shared `framework/output.h` MAIN attenuation, applied after voice rendering
   with the −24 dB safe boot default.
 - pinned Foundation Library integration through the product-owned reusable FX

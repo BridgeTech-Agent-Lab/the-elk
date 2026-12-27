@@ -40,6 +40,8 @@ static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
 static uint8_t starter_glo;
+static uint8_t starter_glo_page;
+static uint8_t starter_midi_channel_slot;
 static uint8_t starter_fx;
 static uint8_t starter_fx_page;
 static uint8_t starter_library_fx_calibration;
@@ -165,7 +167,8 @@ enum {
     THE_ELK_HOWLIN_FORWARD_MS = 67,
     THE_ELK_HOWLIN_PEAK_HOLD_MS = 2000,
     THE_ELK_HOWLIN_REVERSE_MS = 33,
-    THE_ELK_HOWLIN_START_HOLD_MS = 5000
+    THE_ELK_HOWLIN_START_HOLD_MS = 5000,
+    THE_ELK_GLO_PAGE_COUNT = 2
 };
 
 static int starter_key_to_note(void *context, uint8_t key)
@@ -566,9 +569,12 @@ static void starter_apply_midi_policy(void)
     const FmMidiNoteRange range = starter_dev
         ? (FmMidiNoteRange){FM_MIDI_NOTE_MIN, FM_MIDI_NOTE_MAX}
         : (FmMidiNoteRange){THE_ELK_NOTE_MIN, THE_ELK_NOTE_MAX};
+    const uint8_t channel = starter_midi_channel_slot
+        ? (uint8_t)(starter_midi_channel_slot - 1u)
+        : FM_MIDI_CHANNEL_OMNI;
 
     fm_input_pump_set_midi_policy(
-        &starter_input, range, FM_MIDI_CHANNEL_OMNI,
+        &starter_input, range, channel,
         FM_MIDI_INPUT_ALL, starter_dev);
 }
 
@@ -579,7 +585,43 @@ static void starter_drain_encoders(void)
     for (int role = EN_SELECT; role <= EN_K4; ++role) {
         int32_t delta = fm_encoder_accelerated_delta(
             &starter_encoder_acceleration[role], plat_enc(role));
-        if (role == EN_K1 && starter_glo && delta) {
+        if (starter_glo && starter_glo_page == 0u && delta) {
+            if (role == EN_SELECT) {
+                int32_t value = (int32_t)starter_arpeggiator.tempo + delta;
+                if (value < FM_ARP_TEMPO_MIN)
+                    value = FM_ARP_TEMPO_MIN;
+                if (value > FM_ARP_TEMPO_MAX)
+                    value = FM_ARP_TEMPO_MAX;
+                fm_arp_set_tempo(&starter_arpeggiator, (uint16_t)value);
+            } else if (role == EN_K1) {
+                int32_t value = (int32_t)starter_midi_channel_slot + delta;
+                if (value < 0)
+                    value = 0;
+                if (value > 16)
+                    value = 16;
+                starter_midi_channel_slot = (uint8_t)value;
+            } else if (role == EN_K2) {
+                fm_arp_set_clock_source(
+                    &starter_arpeggiator,
+                    starter_arpeggiator.clock_source == FM_ARP_CLOCK_INTERNAL
+                        ? FM_ARP_CLOCK_MIDI : FM_ARP_CLOCK_INTERNAL);
+            } else if (role == EN_K3) {
+                int32_t value = (int32_t)starter_arpeggiator.clock_rate
+                    + delta;
+                if (value < FM_ARP_RATE_MIN)
+                    value = FM_ARP_RATE_MIN;
+                if (value > FM_ARP_RATE_MAX)
+                    value = FM_ARP_RATE_MAX;
+                fm_arp_set_rate(&starter_arpeggiator, (uint8_t)value);
+            } else if (role == EN_K4) {
+                int32_t value = (int32_t)starter_arpeggiator.type + delta;
+                if (value < FM_ARP_TYPE_UP)
+                    value = FM_ARP_TYPE_UP;
+                if (value > FM_ARP_TYPE_RANDOM)
+                    value = FM_ARP_TYPE_RANDOM;
+                fm_arp_set_type(&starter_arpeggiator, (uint8_t)value);
+            }
+        } else if (role == EN_K1 && starter_glo && delta) {
             int32_t value = (int32_t)main_output.db + delta;
             fm_main_output_set_db(&main_output, value);
         } else if (starter_fx && !starter_library_fx_calibration
@@ -709,6 +751,8 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_credits);
     signature = fm_display_signature_mix(signature, starter_glo);
+    signature = fm_display_signature_mix(signature, starter_glo_page);
+    signature = fm_display_signature_mix(signature, starter_midi_channel_slot);
     signature = fm_display_signature_mix(signature, starter_fx);
     signature = fm_display_signature_mix(signature,
                                          starter_library_fx_calibration);
@@ -727,6 +771,14 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_howlin_phase);
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
     signature = fm_display_signature_mix(signature, starter_arp_enabled);
+    signature = fm_display_signature_mix(signature,
+                                         starter_arpeggiator.tempo);
+    signature = fm_display_signature_mix(signature,
+                                         starter_arpeggiator.clock_source);
+    signature = fm_display_signature_mix(signature,
+                                         starter_arpeggiator.clock_rate);
+    signature = fm_display_signature_mix(signature,
+                                         starter_arpeggiator.type);
     signature = fm_display_signature_mix(signature, main_output.db);
     signature = fm_display_signature_mix(signature, product_note);
     signature = fm_display_signature_mix(signature, starter_octave);
@@ -778,6 +830,43 @@ static void starter_draw(void)
         return;
     }
 
+    if (starter_glo && starter_glo_page == 0u) {
+        static const char *const rate_names[] = {
+            "1/4", "1/8", "1/16", "1/32",
+            "1/4T", "1/8T", "1/16T", "1/32T"
+        };
+        static const char *const type_names[] = {
+            "UP", "DOWN", "P-P", "RANDOM"
+        };
+        char tempo[8];
+        char channel[8];
+        char page_number[4];
+        char page_count[4];
+        const char *channel_value = "OMNI";
+        FmMidiRenderModel model;
+
+        starter_int_text(starter_arpeggiator.tempo, tempo);
+        if (starter_midi_channel_slot) {
+            starter_int_text(starter_midi_channel_slot, channel);
+            channel_value = channel;
+        }
+        starter_int_text(1, page_number);
+        starter_int_text(THE_ELK_GLO_PAGE_COUNT, page_count);
+        model = (FmMidiRenderModel){
+            FM_RENDER_MIDI_MANAGEMENT,
+            tempo,
+            channel_value,
+            starter_arpeggiator.clock_source == FM_ARP_CLOCK_MIDI
+                ? "MIDI" : "INTERNAL",
+            rate_names[starter_arpeggiator.clock_rate],
+            type_names[starter_arpeggiator.type],
+            "ALL", "--", "--", "IDLE", "--", 0u,
+            page_number, page_count
+        };
+        fm_standard_render_midi(&elk_render_ops, &model);
+        return;
+    }
+
     fm_render_begin(&elk_render_ops);
     fm_render_rect(&elk_render_ops, 6, 6, 228, 228, FM_RENDER_RULE);
     fm_render_rect(&elk_render_ops, 8, 8, 224, 224, FM_RENDER_DIM);
@@ -813,6 +902,11 @@ static void starter_draw(void)
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
     } else if (starter_glo) {
+        char page_number[4];
+
+        starter_int_text(starter_glo_page + 1u, page_number);
+        fm_standard_render_page_indicator(&elk_render_ops,
+                                          page_number, "2");
         fm_render_text(&elk_render_ops, 8, 10, "MAIN OUTPUT",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 8, 48, "MAIN dB", FM_RENDER_LABEL);
@@ -823,7 +917,8 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 8, 128, "-24..0", FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 178, "K1 MAIN OUTPUT TRIM",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
+        fm_render_text(&elk_render_ops, 8, 222,
+                       "GLO: NEXT PAGE / HOME EXIT", FM_RENDER_DIM);
     } else if (starter_fx && starter_library_fx_calibration) {
         char calibration[12];
 
@@ -1164,6 +1259,8 @@ void app_init(void)
     starter_dev = 0u;
     starter_credits = 0u;
     starter_glo = 0u;
+    starter_glo_page = 0u;
+    starter_midi_channel_slot = 0u;
     starter_fx = 0u;
     starter_fx_page = 0u;
     starter_library_fx_calibration = 0u;
@@ -1362,6 +1459,9 @@ void app_frame(void)
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
             starter_glo = 0u;
+        else if (events.short_press & (1u << B_GLO))
+            starter_glo_page = (starter_glo_page + 1u)
+                % THE_ELK_GLO_PAGE_COUNT;
     } else if (starter_fx) {
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
@@ -1400,6 +1500,7 @@ void app_frame(void)
             starter_stagline_page = 0u;
     } else if (events.short_press & (1u << B_GLO)) {
         starter_glo = 1u;
+        starter_glo_page = 0u;
     } else if (events.long_press & (1u << B_FX)) {
         starter_stagline = 1u;
         starter_stagline_page = 0u;
@@ -1481,6 +1582,34 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "glo_page")) {
         *got = starter_glo;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "glo_page_number")) {
+        *got = starter_glo ? starter_glo_page + 1u : 0;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "glo_page_count")) {
+        *got = starter_glo ? THE_ELK_GLO_PAGE_COUNT : 0;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "midi_tempo")) {
+        *got = starter_arpeggiator.tempo;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "midi_channel")) {
+        *got = starter_midi_channel_slot;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "midi_clock_source")) {
+        *got = starter_arpeggiator.clock_source;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "midi_clock_rate")) {
+        *got = starter_arpeggiator.clock_rate;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "arp_type")) {
+        *got = starter_arpeggiator.type;
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_page")) {

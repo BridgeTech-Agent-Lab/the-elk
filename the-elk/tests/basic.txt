@@ -102,11 +102,41 @@ wait 10
 expect howlin_active 0
 expect howlin_home_led 0
 
-# GLO exposes the safe MAIN output trim without changing its -24 dB boot default.
+# GLO is a Foundation family: MIDI MANAGEMENT first, then MAIN OUTPUT.
 expect glo_page 0
-expect main_db -24
+expect glo_page_number 0
+expect glo_page_count 0
 tap GLO
 expect glo_page 1
+expect glo_page_number 1
+expect glo_page_count 2
+expect midi_tempo 120
+expect midi_channel 0
+expect midi_clock_source 0
+expect midi_clock_rate 1
+expect arp_type 0
+turn SELECT 10
+expect midi_tempo 130
+turn K1 1
+expect midi_channel 1
+turn K2 1
+expect midi_clock_source 1
+turn K3 1
+expect midi_clock_rate 2
+turn K4 1
+expect arp_type 1
+turn SELECT -10
+turn K1 -1
+turn K2 1
+turn K3 -1
+turn K4 -1
+expect midi_tempo 120
+expect midi_channel 0
+expect midi_clock_source 0
+expect midi_clock_rate 1
+expect arp_type 0
+tap GLO
+expect glo_page_number 2
 expect main_db -24
 tap OCT-
 expect octave -1
@@ -117,7 +147,9 @@ expect main_db -18
 tap HOME
 wait 10
 expect glo_page 0
+expect glo_page_number 0
 expect main_db -18
+tap GLO
 tap GLO
 turn K1 -6
 expect main_db -24

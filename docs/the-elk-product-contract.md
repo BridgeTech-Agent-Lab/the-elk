@@ -226,6 +226,11 @@ effects in full audio blocks rather than once per sample. Formal post-fix
 target measurement, resource validation, presets, and release preparation
 remain open.
 
+GLO is a two-page Foundation family: MIDI MANAGEMENT is page 1 and MAIN
+OUTPUT is page 2. MIDI MANAGEMENT exposes the Foundation ARP controls for
+tempo, MIDI channel, clock source, clock rate, and pattern type; GLO cycles
+between the pages and HOME exits.
+
 ## Kordbot companion direction
 
 The Elk is a strong candidate for an Isla Instruments Kordbot controller, but
