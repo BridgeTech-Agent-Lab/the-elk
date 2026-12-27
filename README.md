@@ -36,7 +36,8 @@ provides RATE, FEEDBACK, SHIFT, and MODE. Turn the SELECT encoder positive
 to activate it or negative to bypass it. Hold FX to open the five-page
 Stagline ensemble editor, which provides gain, phase, high and low modulation,
 and controls for the three stereo delay lines. Use GLO to adjust the MAIN
-output trim.
+output trim. Press SEL from GLO to open the live note-status page, which shows
+the current MIDI note, octave, and the Bass/Perc and string ranges.
 
 Hold EDIT on the HOME page to open Credits. Press HOME to leave Credits or
 any other utility page.

@@ -52,7 +52,9 @@ product from any of those manufacturers.
   modulated delay lines with two de-phased LFOs. The player pages currently
   label it `ELKORUS ENSEMBLE`.
 - GLO exposes MAIN output trim from -24 dB through 0 dB. The product boots at
-  -24 dB and K1 adjusts the trim while the GLO page is active.
+  -24 dB and K1 adjusts the trim on GLO page 1. SEL opens GLO page 2, which
+  displays the current note name and MIDI number, current octave, and the
+  Bass/Perc and string voice ranges. OCT−/OCT+ remain active on both pages.
 - Explicit Bass/Perc note-priority and retrigger behavior.
 - Stereo output through the signature ensemble effect.
 - Stereo input routing follows the Elkorus model: delay line 1 receives left,

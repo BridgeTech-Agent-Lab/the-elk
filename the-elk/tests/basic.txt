@@ -84,15 +84,34 @@ expect howlin_home_led 0
 
 # GLO exposes the safe MAIN output trim without changing its -24 dB boot default.
 expect glo_page 0
+expect glo_page_number 0
 expect main_db -24
 tap GLO
 expect glo_page 1
+expect glo_page_number 1
 expect main_db -24
 turn K1 6
 expect main_db -18
+tap SEL
+expect glo_page 1
+expect glo_page_number 2
+expect octave 0
+tap OCT+
+expect octave 1
+tap OCT-
+expect octave 0
+midi USB 90 3C 7F
+wait 100
+expect note 60
+midi USB 80 3C 00
+wait 100
+expect note -1
+tap SEL
+expect glo_page_number 1
 tap HOME
 wait 10
 expect glo_page 0
+expect glo_page_number 0
 expect main_db -18
 tap GLO
 turn K1 -6
