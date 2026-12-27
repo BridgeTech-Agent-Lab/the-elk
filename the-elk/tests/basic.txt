@@ -292,10 +292,9 @@ expect arp_active 0
 expect arp_held 0
 expect arp_led 0
 
-# Fingerbot MVP: SEQ opens the page, while SELECT enables the monophonic
-# one-finger Major triad. The root remains the player's note; the third and
-# fifth are generated in the string range. ARP can consume the three generated
-# notes without a chord grid yet.
+# Fingerbot: SEQ opens the page, while SELECT enables the monophonic
+# one-finger chord maker. K1 cycles the 32 chord definitions in both
+# directions, wrapping back to Major at either end.
 expect fingerbot_active 0
 tap SEQ
 expect fingerbot_active 0
@@ -304,6 +303,15 @@ expect seq_page 1
 expect seq_page_number 1
 expect seq_page_count 1
 expect fingerbot_spread 1
+expect fingerbot_chord 0
+turn K1 -1
+expect fingerbot_chord 31
+turn K1 1
+expect fingerbot_chord 0
+turn K1 7
+expect fingerbot_chord 7
+turn K1 -7
+expect fingerbot_chord 0
 turn SELECT 1
 expect fingerbot_active 1
 tap HOME
@@ -329,6 +337,25 @@ midi USB 80 3C 00
 wait 100
 expect fingerbot_root -1
 expect fingerbot_led_key_count 0
+midi USB 90 3C 7F
+turn K1 7
+wait 100
+expect fingerbot_chord 7
+expect fingerbot_root 60
+expect fingerbot_chord_count 7
+expect fingerbot_note0 60
+expect fingerbot_note1 64
+expect fingerbot_note2 67
+expect fingerbot_note3 71
+expect fingerbot_note4 74
+expect fingerbot_note5 77
+expect fingerbot_note6 81
+turn K1 -7
+expect fingerbot_chord 0
+expect fingerbot_chord_count 3
+midi USB 80 3C 00
+wait 100
+expect fingerbot_root -1
 midi USB 90 3C 7F
 midi USB 90 40 7F
 wait 100

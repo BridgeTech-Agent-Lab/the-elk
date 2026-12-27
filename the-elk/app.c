@@ -67,7 +67,8 @@ static uint8_t starter_fingerbot;
 static uint8_t starter_seq;
 static int starter_fingerbot_root;
 static uint8_t starter_fingerbot_velocity;
-static uint8_t starter_fingerbot_notes[3];
+static uint8_t starter_fingerbot_chord;
+static uint8_t starter_fingerbot_notes[8];
 static uint8_t starter_fingerbot_note_count;
 static uint8_t starter_controls[4] = {127u, 48u, 64u, 32u};
 static uint8_t starter_ensemble_gain = 64u;
@@ -87,6 +88,53 @@ static uint8_t starter_ensemble_line3_level = 86u;
 static uint8_t starter_ensemble_line3_pan = 121u;
 static uint8_t starter_ensemble_line3_eq;
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
+
+enum {
+    THE_ELK_FINGERBOT_CHORD_COUNT = 32u,
+    THE_ELK_FINGERBOT_MAX_NOTES = 8u
+};
+
+typedef struct {
+    const char *label;
+    uint8_t note_count;
+    int8_t intervals[7];
+} StarterFingerbotChord;
+
+static const StarterFingerbotChord starter_fingerbot_chords[
+    THE_ELK_FINGERBOT_CHORD_COUNT] = {
+    {"Maj", 3u, {0, 4, 7}},
+    {"6", 4u, {0, 4, 7, 9}},
+    {"7", 4u, {0, 4, 7, 10}},
+    {"Maj7", 4u, {0, 4, 7, 11}},
+    {"9", 5u, {0, 4, 7, 10, 14}},
+    {"Maj9", 5u, {0, 4, 7, 11, 14}},
+    {"Maj11", 6u, {0, 4, 7, 11, 14, 17}},
+    {"Maj13", 7u, {0, 4, 7, 11, 14, 17, 21}},
+    {"m", 3u, {0, 3, 7}},
+    {"m6", 4u, {0, 3, 7, 9}},
+    {"m7", 4u, {0, 3, 7, 10}},
+    {"mMaj7", 4u, {0, 3, 7, 11}},
+    {"m7b5", 4u, {0, 3, 6, 10}},
+    {"m9", 5u, {0, 3, 7, 10, 14}},
+    {"m11", 6u, {0, 3, 7, 10, 14, 17}},
+    {"m13", 7u, {0, 3, 7, 10, 14, 17, 21}},
+    {"dim", 3u, {0, 3, 6}},
+    {"dim7", 4u, {0, 3, 6, 9}},
+    {"7b5", 4u, {0, 4, 6, 10}},
+    {"7b9", 5u, {0, 4, 7, 10, 13}},
+    {"sus2", 3u, {0, 2, 7}},
+    {"sus4", 3u, {0, 5, 7}},
+    {"7sus2", 4u, {0, 2, 7, 10}},
+    {"7sus4", 4u, {0, 5, 7, 10}},
+    {"aug", 3u, {0, 4, 8}},
+    {"aug7", 4u, {0, 4, 8, 11}},
+    {"7#5", 4u, {0, 4, 8, 10}},
+    {"7#9", 5u, {0, 4, 7, 10, 15}},
+    {"3tone", 3u, {0, 4, 10}},
+    {"3tone+9", 4u, {0, 4, 10, 14}},
+    {"6/9", 5u, {0, 4, 7, 9, 14}},
+    {"9sus4", 5u, {0, 5, 7, 10, 14}}
+};
 
 static void starter_fingerbot_set_enabled(uint8_t enabled);
 
@@ -590,23 +638,27 @@ static void starter_fingerbot_clear_chord(void)
     starter_fingerbot_root = -1;
     starter_fingerbot_note_count = 0u;
     starter_arp_output_note = -1;
-    starter_fingerbot_notes[0] = 0u;
-    starter_fingerbot_notes[1] = 0u;
-    starter_fingerbot_notes[2] = 0u;
+    for (uint32_t index = 0u; index < THE_ELK_FINGERBOT_MAX_NOTES;
+         ++index)
+        starter_fingerbot_notes[index] = 0u;
 }
 
 static void starter_fingerbot_start(int note, uint8_t velocity)
 {
-    static const int8_t major_intervals[2] = {4, 7};
+    const StarterFingerbotChord *chord =
+        &starter_fingerbot_chords[starter_fingerbot_chord];
 
     starter_fingerbot_clear_chord();
     starter_fingerbot_root = note;
     starter_fingerbot_velocity = velocity;
     starter_fingerbot_notes[0] = (uint8_t)note;
     starter_fingerbot_note_count = 1u;
-    for (uint32_t index = 0u; index < 2u; ++index) {
+    for (uint32_t index = 1u;
+         index < chord->note_count
+             && starter_fingerbot_note_count < THE_ELK_FINGERBOT_MAX_NOTES;
+         ++index) {
         int chord_note = starter_fingerbot_string_note(
-            note + major_intervals[index]);
+            note + chord->intervals[index]);
         if (chord_note < FM_MIDI_NOTE_MIN
             || chord_note > FM_MIDI_NOTE_MAX
             || chord_note == note)
@@ -633,6 +685,24 @@ static void starter_fingerbot_start(int note, uint8_t velocity)
              index < starter_fingerbot_note_count; ++index)
             starter_string_note_on(starter_fingerbot_notes[index], velocity);
     }
+}
+
+static void starter_fingerbot_adjust_chord(int32_t delta)
+{
+    int32_t next;
+
+    if (!delta)
+        return;
+    next = (int32_t)starter_fingerbot_chord + delta;
+    next %= (int32_t)THE_ELK_FINGERBOT_CHORD_COUNT;
+    if (next < 0)
+        next += THE_ELK_FINGERBOT_CHORD_COUNT;
+    if ((uint8_t)next == starter_fingerbot_chord)
+        return;
+    starter_fingerbot_chord = (uint8_t)next;
+    if (starter_fingerbot_root >= FM_MIDI_NOTE_MIN)
+        starter_fingerbot_start(starter_fingerbot_root,
+                                starter_fingerbot_velocity);
 }
 
 static void starter_fingerbot_set_enabled(uint8_t enabled)
@@ -831,6 +901,8 @@ static void starter_drain_encoders(void)
             fm_main_output_set_db(&main_output, value);
         } else if (starter_seq && role == EN_SELECT && delta) {
             starter_fingerbot_set_enabled(delta > 0 ? 1u : 0u);
+        } else if (starter_seq && role == EN_K1 && delta) {
+            starter_fingerbot_adjust_chord(delta);
         } else if (starter_fx && !fm_calibration_active(
                        &starter_library_fx_calibration)
                    && role == EN_SELECT && delta) {
@@ -1025,11 +1097,16 @@ static const FmFxDescriptor *starter_fx_render_descriptor(
 
 static void starter_draw_seq(void)
 {
+    const StarterFingerbotChord *chord =
+        &starter_fingerbot_chords[starter_fingerbot_chord];
+    char note_count[12];
+
+    starter_int_text(chord->note_count, note_count);
     const FmStandardFamilyRenderModel model = {
         starter_fingerbot ? "CHORD MAKER: ON" : "CHORD MAKER: OFF",
         "ACTIVE",
         {"CHORD", "SPREAD", "NOTES", 0},
-        {"MAJ", "1/16", "3", 0},
+        {chord->label, "1/16", note_count, 0},
         starter_arp_enabled ? "FINGERBOT ARP: ON" : "FINGERBOT ARP: OFF",
         "HOME: EXIT FINGERBOT",
         0,
@@ -1072,6 +1149,7 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
     signature = fm_display_signature_mix(signature, starter_fingerbot);
     signature = fm_display_signature_mix(signature, starter_seq);
+    signature = fm_display_signature_mix(signature, starter_fingerbot_chord);
     signature = fm_display_signature_mix(signature,
                                          (uint32_t)(starter_fingerbot_root + 1));
     signature = fm_display_signature_mix(signature,
@@ -1515,15 +1593,23 @@ static void starter_draw(void)
                 }
             }
         }
-        fm_render_text(&elk_render_ops, 8, 222,
-                       starter_fingerbot
-                           ? (starter_arp_enabled
-                               ? "FINGERBOT MAJOR / ARP ON"
-                               : "FINGERBOT MAJOR / ARP OFF")
-                           : (starter_arp_enabled
+        if (starter_fingerbot) {
+            const StarterFingerbotChord *chord =
+                &starter_fingerbot_chords[starter_fingerbot_chord];
+            fm_render_text(&elk_render_ops, 8, 222, "FINGERBOT",
+                           FM_RENDER_DIM);
+            fm_render_text(&elk_render_ops, 80, 222, chord->label,
+                           FM_RENDER_DIM);
+            fm_render_text(&elk_render_ops, 136, 222,
+                           starter_arp_enabled ? "/ ARP ON" : "/ ARP OFF",
+                           FM_RENDER_DIM);
+        } else {
+            fm_render_text(&elk_render_ops, 8, 222,
+                           starter_arp_enabled
                                ? "ARP ON / FX RAD BONE"
-                               : "FX RAD BONE / HOLD FX STAGLINE"),
-                       FM_RENDER_DIM);
+                               : "FX RAD BONE / HOLD FX STAGLINE",
+                           FM_RENDER_DIM);
+        }
     }
     fm_render_end(&elk_render_ops);
 }
@@ -1670,11 +1756,12 @@ void app_init(void)
     starter_arp_output_note = -1;
     starter_arp_last_ms = plat_ms();
     starter_fingerbot = 0u;
+    starter_fingerbot_chord = 0u;
     starter_fingerbot_root = -1;
     starter_fingerbot_velocity = 127u;
-    starter_fingerbot_notes[0] = 0u;
-    starter_fingerbot_notes[1] = 0u;
-    starter_fingerbot_notes[2] = 0u;
+    for (uint32_t index = 0u; index < THE_ELK_FINGERBOT_MAX_NOTES;
+         ++index)
+        starter_fingerbot_notes[index] = 0u;
     starter_fingerbot_note_count = 0u;
 #ifdef FM1B_DBGSTATS
     plat_stats_enable(1);
@@ -2029,6 +2116,10 @@ int app_expect(const char *what, int *got)
         *got = starter_fingerbot;
         return 1;
     }
+    if (!__builtin_strcmp(what, "fingerbot_chord")) {
+        *got = starter_fingerbot_chord;
+        return 1;
+    }
     if (!__builtin_strcmp(what, "fingerbot_root")) {
         *got = starter_fingerbot_root;
         return 1;
@@ -2050,6 +2141,26 @@ int app_expect(const char *what, int *got)
     if (!__builtin_strcmp(what, "fingerbot_note2")) {
         *got = starter_fingerbot_note_count > 2u
             ? starter_fingerbot_notes[2] : -1;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_note3")) {
+        *got = starter_fingerbot_note_count > 3u
+            ? starter_fingerbot_notes[3] : -1;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_note4")) {
+        *got = starter_fingerbot_note_count > 4u
+            ? starter_fingerbot_notes[4] : -1;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_note5")) {
+        *got = starter_fingerbot_note_count > 5u
+            ? starter_fingerbot_notes[5] : -1;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "fingerbot_note6")) {
+        *got = starter_fingerbot_note_count > 6u
+            ? starter_fingerbot_notes[6] : -1;
         return 1;
     }
     if (!__builtin_strcmp(what, "seq_led")) {

@@ -138,4 +138,4 @@ The current Fingerbot split behavior is:
 
 This preserves the pressed bass root while allowing Fingerbot chords to sound properly through the string section.
 
-I could not find a public changelog specifically matching your BETA 4.05.06 build, so the official beta manual is the behavioral reference and your hardware remains the final authority. No code changes were made yet.
+I could not find a public changelog specifically matching your BETA 4.05.06 build, so the official beta manual is the behavioral reference and your hardware remains the final authority. The current The Elk implementation uses the 32-entry vocabulary above with K1 selection; Spread expansion and the physical 6×6 matrix remain future work.

@@ -222,8 +222,8 @@ expectations. The Foundation ARP now owns held-note repetition when the ARP
 button is enabled, using the same product voice split as direct playing. Rad
 Bone and Stereo Tremolo are integrated as the two
 bypassable Foundation Library slots, and the adapter now processes Library
-effects in full audio blocks rather than once per sample. Fingerbot MVP is
-available from SEQ as a monophonic fixed-Major triad and can feed the
+effects in full audio blocks rather than once per sample. Fingerbot is
+available from SEQ as a monophonic 32-chord selector and can feed the
 Foundation ARP. Formal post-fix
 target measurement, resource validation, presets, and release preparation
 remain open.
@@ -242,21 +242,26 @@ MIDI MANAGEMENT. HOME exits the active family.
 ## Kordbot companion direction
 
 The Elk is a strong candidate for an Isla Instruments Kordbot controller. The
-first Fingerbot MVP is now implemented as a deliberately small, testable step:
+current Fingerbot step is implemented as a deliberately small, testable chord
+selector:
 
 - SEQ opens the Fingerbot page without changing its state; SELECT turns
   Fingerbot on or off from HOME or the Fingerbot page and illuminates SEQ while
   the feature is active;
-- while active, SEQ displays a Foundation-rendered status page with CHORD:
-  MAJ, SPREAD: 1/16, NOTES: 3, and live Fingerbot ARP ON/OFF state;
+- while active, SEQ displays a Foundation-rendered status page with the
+  selected CHORD, SPREAD: 1/16, the selected chord's nominal NOTES count, and
+  live Fingerbot ARP ON/OFF state;
 - Fingerbot accepts one root at a time, replacing the previous root cleanly;
-- the fixed Major chord is root, major third, and perfect fifth;
-- the root remains subject to the normal Bass/Perc and string split, while the
-  generated third and fifth are voiced in the string range; and
-- when ARP is enabled, all three chord notes feed the existing Foundation ARP.
+- K1 cycles the 32 documented chord definitions; rotating counter-clockwise
+  from the first entry wraps to the final entry;
+- the root remains subject to the normal Bass/Perc and string split, while
+  generated chord tones are voiced in the string range; and
+- when ARP is enabled, all notes in the selected chord feed the existing
+  Foundation ARP.
 
-The MVP displays the planned 1–16 spread domain but does not yet add spread
-editing, chord selection, or a button grid.
+The current step displays the planned 1–16 spread domain but does not yet add
+spread editing or the physical button grid. The selected chord is changed by
+the existing K1/CHORD control.
 The full Fingerbot direction remains:
 
 - PRESETS and K4 address a matrix/Etch-a-Sketch-style selector for 32 chord
