@@ -349,7 +349,8 @@ expect fingerbot_note2 67
 expect fingerbot_note3 71
 expect fingerbot_note4 74
 expect fingerbot_note5 77
-expect fingerbot_note6 81
+# MIDI 81 is above the G6 string ceiling and folds down one octave.
+expect fingerbot_note6 69
 turn K1 -7
 expect fingerbot_chord 0
 expect fingerbot_chord_count 3
