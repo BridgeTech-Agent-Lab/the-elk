@@ -1012,17 +1012,17 @@ static const FmFxDescriptor *starter_fx_render_descriptor(
 static void starter_draw_seq(void)
 {
     const FmStandardFamilyRenderModel model = {
-        "FINGERBOT",
+        starter_fingerbot ? "CHORD MAKER: ON" : "CHORD MAKER: OFF",
         "ACTIVE",
-        {"CHORD", "SPREAD", "NOTES", "ARP"},
-        {"MAJ", "1/16", "3", starter_arp_enabled ? "ON" : "OFF"},
-        "ONE-FINGER MAJOR CHORD",
+        {"CHORD", "SPREAD", "NOTES", 0},
+        {"MAJ", "1/16", "3", 0},
+        starter_arp_enabled ? "FINGERBOT ARP: ON" : "FINGERBOT ARP: OFF",
         "HOME: EXIT FINGERBOT",
         0,
         0
     };
 
-    fm_standard_render_seq(&elk_render_ops, &model);
+    fm_standard_render_fingerbot(&elk_render_ops, &model);
 }
 
 static void starter_draw(void)

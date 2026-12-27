@@ -520,6 +520,40 @@ static inline void fm_standard_render_seq(
     fm_standard_render_family(ops, "SEQ", model);
 }
 
+static inline void fm_standard_render_fingerbot(
+    const FmStandardRenderOps *ops,
+    const FmStandardFamilyRenderModel *model)
+{
+    if (!ops || !model)
+        return;
+    fm_render_begin(ops);
+    fm_standard_render_page_indicator(ops, model->page_number,
+                                      model->page_count);
+    fm_render_text(ops, 8, 10, "FINGERBOT", FM_RENDER_TITLE);
+    fm_render_text(ops, 176, 10, "HOME EXIT", FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 48,
+                   model->heading ? model->heading : "CHORD MAKER: OFF",
+                   FM_RENDER_HEADING);
+    for (uint32_t control = 0u; control < 3u; ++control) {
+        int32_t x = 8 + (int32_t)control * 60;
+        fm_render_text(ops, x, 84,
+                       model->control_names[control]
+                           ? model->control_names[control] : "--",
+                       FM_RENDER_LABEL);
+        fm_render_text(ops, x, 102,
+                       model->control_values[control]
+                           ? model->control_values[control] : "--",
+                       FM_RENDER_VALUE);
+    }
+    fm_render_text(ops, 8, 164,
+                   model->instruction ? model->instruction
+                                      : "FINGERBOT ARP: OFF",
+                   FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 222, model->footer ? model->footer :
+                   "HOME: EXIT FINGERBOT", FM_RENDER_LABEL);
+    fm_render_end(ops);
+}
+
 static inline void fm_standard_render_dev(
     const FmStandardRenderOps *ops, const FmDevRenderModel *model)
 {

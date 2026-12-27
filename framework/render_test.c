@@ -142,7 +142,7 @@ int main(void)
     fm_standard_render_env(&ops, &family);
     fm_standard_render_save(&ops, &family);
     fm_standard_render_rec(&ops, &family);
-    fm_standard_render_seq(&ops, &family);
+    fm_standard_render_fingerbot(&ops, &family);
     CHECK(log.begins == 15u && log.ends == 15u);
     CHECK(log.texts > 20u && log.rects >= 2u);
     return 0;
