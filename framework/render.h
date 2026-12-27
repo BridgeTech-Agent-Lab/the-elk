@@ -376,13 +376,10 @@ static inline void fm_standard_render_fx(
     if (model->effect)
         fm_render_text(ops, 8, 42, model->effect->name, FM_RENDER_HEADING);
     fm_render_text(ops, 8, 72, "FX", FM_RENDER_LABEL);
-    fm_render_text(ops, 28, 72,
-                   model->selected_label ? model->selected_label : "",
-                   FM_RENDER_VALUE);
     fm_render_text(ops, 52, 72,
                    model->enabled ? model->enabled : "",
                    FM_RENDER_SMALL_VALUE);
-    fm_render_text(ops, 82, 72, "SELECT ON/OFF", FM_RENDER_LABEL);
+    fm_render_text(ops, 164, 72, "SELECT ON/OFF", FM_RENDER_LABEL);
     fm_render_text(ops, 8, 96, "PRESS FX TO CYCLE", FM_RENDER_LABEL);
     for (uint32_t parameter = 0; parameter < FM_FX_PARAMETER_COUNT;
          ++parameter) {
