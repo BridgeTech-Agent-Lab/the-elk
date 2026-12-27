@@ -143,6 +143,8 @@ static const FmCreditsDescriptor elk_credits = {
 enum {
     THE_ELK_OCTAVE_MIN = -1,
     THE_ELK_OCTAVE_MAX = 1,
+    THE_ELK_DEV_OCTAVE_MIN = -4,
+    THE_ELK_DEV_OCTAVE_MAX = 4,
     THE_ELK_NOTE_MIN = 36,
     THE_ELK_NOTE_MAX = 84,
     THE_ELK_BASS_SPLIT = 48,
@@ -162,6 +164,9 @@ static int starter_key_to_note(void *context, uint8_t key)
 
     (void)context;
     note = 53 + (int)key + 12 * (int)starter_octave;
+    if (starter_dev)
+        return note >= FM_MIDI_NOTE_MIN && note <= FM_MIDI_NOTE_MAX
+            ? note : -1;
     if (note < THE_ELK_NOTE_MIN || note > THE_ELK_NOTE_MAX)
         return -1;
     return note;
@@ -611,11 +616,16 @@ static void starter_drain_encoders(void)
 
 static void starter_update_octave(uint32_t pressed)
 {
+    const int minimum = starter_dev ? THE_ELK_DEV_OCTAVE_MIN
+                                    : THE_ELK_OCTAVE_MIN;
+    const int maximum = starter_dev ? THE_ELK_DEV_OCTAVE_MAX
+                                    : THE_ELK_OCTAVE_MAX;
+
     if ((pressed & (1u << B_OCTDN))
-        && starter_octave > THE_ELK_OCTAVE_MIN)
+        && starter_octave > minimum)
         --starter_octave;
     if ((pressed & (1u << B_OCTUP))
-        && starter_octave < THE_ELK_OCTAVE_MAX)
+        && starter_octave < maximum)
         ++starter_octave;
 }
 
@@ -973,6 +983,10 @@ static void starter_update_lights(void)
     const uint32_t all_buttons = (1u << NB) - 1u;
     const uint32_t all_keys = (1u << NKEYS) - 1u;
     uint32_t bright_buttons = 0u;
+    const int octave_min = starter_dev ? THE_ELK_DEV_OCTAVE_MIN
+                                       : THE_ELK_OCTAVE_MIN;
+    const int octave_max = starter_dev ? THE_ELK_DEV_OCTAVE_MAX
+                                       : THE_ELK_OCTAVE_MAX;
 
     if (starter_howlin_active)
         bright_buttons |= 1u << B_HOME;
@@ -990,7 +1004,7 @@ static void starter_update_lights(void)
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
                    0u, 0u, 1);
     fm_led_range_indicate(&starter_leds, starter_octave,
-                          THE_ELK_OCTAVE_MIN, THE_ELK_OCTAVE_MAX,
+                          octave_min, octave_max,
                           1u << B_OCTDN, 1u << B_OCTUP);
     plat_lights(starter_leds.bright_buttons, starter_leds.bright_keys,
                 starter_leds.dim_buttons, starter_leds.dim_keys,
