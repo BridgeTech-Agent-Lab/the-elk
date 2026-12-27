@@ -244,9 +244,11 @@ MIDI MANAGEMENT. HOME exits the active family.
 The Elk is a strong candidate for an Isla Instruments Kordbot controller. The
 first Fingerbot MVP is now implemented as a deliberately small, testable step:
 
-- SEQ toggles Fingerbot and illuminates while it is active;
+- SEQ opens the Fingerbot page without changing its state; SELECT turns
+  Fingerbot on or off from HOME or the Fingerbot page and illuminates SEQ while
+  the feature is active;
 - while active, SEQ displays a Foundation-rendered status page with CHORD:
-  MAJ, SPREAD: 1/16, NOTES: 3, and live ARP ON/OFF state;
+  MAJ, SPREAD: 1/16, NOTES: 3, and live Fingerbot ARP ON/OFF state;
 - Fingerbot accepts one root at a time, replacing the previous root cleanly;
 - the fixed Major chord is root, major third, and perfect fifth;
 - the root remains subject to the normal Bass/Perc and string split, while the

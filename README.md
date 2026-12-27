@@ -35,9 +35,11 @@ On the HOME page:
 
 Press ARP to toggle the Foundation arpeggiator. While it is on, held notes
 are routed through the existing bass/string voice split and repeated at the
-current Foundation ARP defaults. Press SEQ to toggle Fingerbot and open its
-status page. While it is on, the keybed and MIDI input are monophonic: one
-held root produces a Major
+current Foundation ARP defaults. Press SEQ to open the Fingerbot status page;
+turn SELECT clockwise or counter-clockwise on HOME or the Fingerbot page to
+turn Fingerbot on or off. Its state remains latched while navigating between
+HOME, GLO, and FX. While it is on, the keybed and MIDI input are monophonic:
+one held root produces a Major
 triad, with the third and fifth voiced in the string range. With ARP enabled,
 the triad notes feed the same Foundation arpeggiator. Chord selection, spread,
 and the full Kordbot-style button grid remain future work.

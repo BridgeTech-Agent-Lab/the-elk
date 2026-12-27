@@ -23,7 +23,8 @@ The arpeggiator operates on the expanded chord. Its note patterns select positio
 
 I recommend:
 
-- Short SEQ toggles Fingerbot mode.
+- Short SEQ opens the Fingerbot page without changing Fingerbot mode.
+- SELECT turns Fingerbot on or off from HOME or the Fingerbot page.
 - A 6×6 visual grid shows 32 chord shapes plus four empty cells.
 - K1/K2 navigate the grid.
 - SEL selects the highlighted chord.
