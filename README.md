@@ -15,8 +15,9 @@ rich ensemble effect.
 - Onboard keybed and MIDI input.
 - Adjustable output level for headphones, USB audio, and external equipment.
 
-DEV mode displays the last received MIDI note and intentionally accepts the
-full MIDI 0–127 range for diagnostics; normal playing remains limited to C2–C6.
+DEV mode follows Foundation's note diagnostic: it displays the current note
+number and name from the keybed or MIDI. It intentionally accepts the full
+MIDI 0–127 range for diagnostics; normal playing remains limited to C2–C6.
 
 ## Controls
 
