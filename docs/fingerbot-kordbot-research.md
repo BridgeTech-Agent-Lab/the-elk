@@ -88,9 +88,9 @@ product functions.
 | `Maj` | `6` | `7` | `Maj7` | `9` | `Maj9` |
 | `Maj11` | `Maj13` | `m` | `m6` | `m7` | `mMaj7` |
 | `m7♭5` | `m9` | `m11` | `m13` | `dim` | `dim7` |
-| `7♭5` | `7♭9` | `sus2` | `sus4` | `7sus2` | `7sus4` |
-| `aug` | `aug7` | `7#5` | `7#9` | `3tone` | `<empty>` |
-| `3tone+9` | `6/9` | `9sus4` | `<empty>` | `<empty>` | `<empty>` |
+| `7♭5` | `7♭9` | `sus2` | `sus4` | `7sus2` | `<empty>` |
+| `7sus4` | `aug` | `aug7` | `7#5` | `7#9` | `<empty>` |
+| `3tone` | `3tone+9` | `6/9` | `9sus4` | `<empty>` | `<empty>` |
 
 This is a visual/navigation proposal; the chord definitions remain the
 numbered vocabulary above. On the FM-1 display, flat labels may render with
