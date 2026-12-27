@@ -14,6 +14,10 @@ enum {
     FM_LIBRARY_FX_SLOT_RAD_BONE = 0u,
     FM_LIBRARY_FX_SLOT_TREMOLO = 1u,
     FM_LIBRARY_FX_SLOT_COUNT = 2u,
+    /* APP_BLOCK is 256 frames. Library effects receive planar blocks, while
+     * The Elk's product audio buffer is interleaved stereo. Keep the adapter
+     * scratch bounded to the target callback block and split larger callers. */
+    FM_LIBRARY_FX_BLOCK_SIZE = 256u,
 };
 
 typedef union {
@@ -32,6 +36,8 @@ typedef struct {
 typedef struct {
     FmLibraryFxSlot slots[FM_LIBRARY_FX_SLOT_COUNT];
     uint8_t selected;
+    int32_t scratch_left[FM_LIBRARY_FX_BLOCK_SIZE];
+    int32_t scratch_right[FM_LIBRARY_FX_BLOCK_SIZE];
 } FmLibraryFx;
 
 static inline FmLibraryFxSlot *fm_library_fx_current(FmLibraryFx *fx)
@@ -188,12 +194,23 @@ static inline void fm_library_fx_process(FmLibraryFx *fx, int32_t *lr,
         FmLibraryFxSlot *slot = &fx->slots[slot_index];
         if (!slot->enabled || !slot->descriptor || !slot->descriptor->process)
             continue;
-        for (uint32_t frame = 0u; frame < frames; ++frame) {
-            int32_t left = lr[2u * frame];
-            int32_t right = lr[2u * frame + 1u];
-            slot->descriptor->process(&slot->state, &left, &right, 1u);
-            lr[2u * frame] = left;
-            lr[2u * frame + 1u] = right;
+        for (uint32_t offset = 0u; offset < frames;) {
+            uint32_t count = frames - offset;
+            if (count > FM_LIBRARY_FX_BLOCK_SIZE)
+                count = FM_LIBRARY_FX_BLOCK_SIZE;
+            for (uint32_t frame = 0u; frame < count; ++frame) {
+                fx->scratch_left[frame] = lr[2u * (offset + frame)];
+                fx->scratch_right[frame] =
+                    lr[2u * (offset + frame) + 1u];
+            }
+            slot->descriptor->process(&slot->state, fx->scratch_left,
+                                      fx->scratch_right, count);
+            for (uint32_t frame = 0u; frame < count; ++frame) {
+                lr[2u * (offset + frame)] = fx->scratch_left[frame];
+                lr[2u * (offset + frame) + 1u] =
+                    fx->scratch_right[frame];
+            }
+            offset += count;
         }
     }
 }

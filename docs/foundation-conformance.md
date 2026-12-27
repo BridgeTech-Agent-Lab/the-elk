@@ -24,7 +24,10 @@ The Elk currently adopts the generated Foundation starter services:
   slot adapter; the Library owns effect DSP and metadata while The Elk owns
   slot state, routing, and presentation. Rad Bone is slot 1 and Stereo
   Tremolo is slot 2. New reusable effects must use this same lift-and-shift
-  boundary rather than duplicating DSP in the product.
+  boundary rather than duplicating DSP in the product. The adapter preserves
+  the Library's block-processing contract: it deinterleaves each 256-frame
+  callback block, invokes an enabled effect once for the block, and
+  reinterleaves the result. It must not call a Library effect once per sample.
 
 For audio-producing products, explicitly record whether `framework/output.h`
 is adopted. If adopted, apply MAIN attenuation after voice/FX processing and
