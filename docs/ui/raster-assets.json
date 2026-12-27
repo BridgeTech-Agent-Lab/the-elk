@@ -27,6 +27,60 @@
         [26, 18, 102],
         [28, 5, 81]
       ]
+    },
+    {
+      "name": "the-elk-credits-elk",
+      "source": "docs/ui/the-elk/elk-icon.png",
+      "output": "the-elk/ui/elk_credits_elk_assets.h",
+      "symbol": "elk_credits_elk",
+      "width": 28,
+      "height": 29,
+      "budget_bytes": 2048,
+      "palette": [
+        [190, 149, 111],
+        [174, 134, 96],
+        [157, 118, 82],
+        [138, 101, 68],
+        [121, 90, 61],
+        [101, 86, 70],
+        [90, 72, 55],
+        [80, 60, 43],
+        [59, 51, 43],
+        [31, 27, 22],
+        [4, 4, 4],
+        [1, 1, 1],
+        [0, 1, 2],
+        [1, 0, 0],
+        [0, 0, 1],
+        [0, 0, 0]
+      ]
+    },
+    {
+      "name": "the-elk-credits-ocean",
+      "source": "docs/ui/the-elk/ocean-icon.png",
+      "output": "the-elk/ui/elk_credits_ocean_assets.h",
+      "symbol": "elk_credits_ocean",
+      "width": 28,
+      "height": 23,
+      "budget_bytes": 2048,
+      "palette": [
+        [224, 239, 239],
+        [199, 220, 222],
+        [185, 208, 213],
+        [176, 200, 207],
+        [167, 191, 200],
+        [143, 169, 185],
+        [108, 144, 174],
+        [87, 116, 146],
+        [59, 109, 163],
+        [50, 90, 141],
+        [44, 71, 107],
+        [27, 37, 46],
+        [8, 12, 16],
+        [1, 2, 2],
+        [0, 0, 4],
+        [0, 0, 0]
+      ]
     }
   ]
 }

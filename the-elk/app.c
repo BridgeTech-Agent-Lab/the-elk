@@ -21,6 +21,8 @@
 #include "framework/render.h"
 #include "framework/string_voice.c"
 #include "framework/touch.h"
+#include "ui/elk_credits_elk_assets.h"
+#include "ui/elk_credits_ocean_assets.h"
 #include "ui/howlin_elk_audio.h"
 #include "ui/howlin_elk_assets.h"
 #include "ui/the_elk_splash_assets.h"
@@ -349,6 +351,87 @@ static void starter_draw_howlin_row(const uint8_t *row, uint32_t width,
             cv_rect(origin_x + (int32_t)start, origin_y,
                     (int32_t)(x - start), 1, colors[color_index]);
     }
+}
+
+static void starter_draw_credits_icon_row(int32_t origin_x, int32_t origin_y,
+                                          const uint8_t *row, uint32_t width,
+                                          const int *colors)
+{
+    for (uint32_t x = 0u; x < width; ++x) {
+        uint32_t color_index =
+            (row[x >> 1] >> ((x & 1u) * 4u)) & 0x0Fu;
+        cv_rect(origin_x + (int32_t)x, origin_y, 1, 1,
+                colors[color_index]);
+    }
+}
+
+static void starter_draw_credits_icon(int32_t origin_x, int32_t origin_y,
+                                      const uint8_t *data, uint32_t data_size,
+                                      uint32_t packed_size, uint32_t width,
+                                      const int *colors)
+{
+    static uint8_t window[4096];
+    static uint8_t row[32];
+    uint32_t input = 0u;
+    uint32_t output = 0u;
+    uint32_t window_position = 0u;
+    uint32_t row_bytes = 0u;
+    uint8_t control = 0u;
+    uint8_t control_bits = 0u;
+
+    while (output < packed_size && input < data_size) {
+        if (!control_bits) {
+            control = data[input++];
+            control_bits = 8u;
+        }
+        if (control & 1u) {
+            uint8_t value = data[input++];
+            window[window_position] = value;
+            row[row_bytes++] = value;
+            window_position = (window_position + 1u) & 4095u;
+            ++output;
+            if (row_bytes == (width + 1u) / 2u) {
+                starter_draw_credits_icon_row(origin_x, origin_y, row, width,
+                                              colors);
+                ++origin_y;
+                row_bytes = 0u;
+            }
+        } else {
+            uint32_t offset = ((uint32_t)data[input] << 4)
+                | ((uint32_t)data[input + 1u] >> 4);
+            uint32_t length = (data[input + 1u] & 0x0Fu) + 3u;
+            input += 2u;
+            for (uint32_t index = 0u;
+                 index < length && output < packed_size; ++index) {
+                uint8_t value = window[(window_position - offset) & 4095u];
+                window[window_position] = value;
+                row[row_bytes++] = value;
+                window_position = (window_position + 1u) & 4095u;
+                ++output;
+                if (row_bytes == (width + 1u) / 2u) {
+                    starter_draw_credits_icon_row(origin_x, origin_y, row,
+                                                  width, colors);
+                    ++origin_y;
+                    row_bytes = 0u;
+                }
+            }
+        }
+        control >>= 1;
+        --control_bits;
+    }
+}
+
+static void elk_credits_decoration(void *context)
+{
+    (void)context;
+    starter_draw_credits_icon(
+        168, 91, elk_credits_elk_data, elk_credits_elk_data_size,
+        elk_credits_elk_packed_size, elk_credits_elk_width,
+        elk_credits_elk_colors);
+    starter_draw_credits_icon(
+        196, 94, elk_credits_ocean_data, elk_credits_ocean_data_size,
+        elk_credits_ocean_packed_size, elk_credits_ocean_width,
+        elk_credits_ocean_colors);
 }
 
 static void starter_draw_howlin_background(void)
@@ -1288,7 +1371,8 @@ static void starter_draw(void)
 
     if (starter_credits) {
         const FmCreditsRenderModel model = {
-            &elk_credits, "HAZE ANDERSON / OPENAI CODEX ASSISTANCE", 0
+            &elk_credits, "HAZE ANDERSON / OPENAI CODEX ASSISTANCE",
+            elk_credits_decoration
         };
         fm_standard_render_credits(&elk_render_ops, &model);
         return;
