@@ -858,7 +858,7 @@ static void starter_draw(void)
         fm_render_rect(&elk_render_ops, 68, 148,
                        starter_ensemble_phase ? 40 : 0, 3,
                        FM_RENDER_BAR_VALUE);
-        fm_render_text(&elk_render_ops, 6, 214, "K1 GAIN / K2 PHASE",
+        fm_render_text(&elk_render_ops, 8, 214, "K1 GAIN / K2 PHASE",
                        FM_RENDER_DIM);
     } else if (starter_stagline && starter_stagline_page == 1u) {
         char high_hz[8];
@@ -867,7 +867,7 @@ static void starter_draw(void)
         starter_hz_text(starter_ensemble_low_rate, 0u, low_hz);
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
+        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "LFO MODULATION",
                        FM_RENDER_HEADING);
@@ -885,13 +885,13 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 68, 160, value, FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 196,
                        "TWO INDEPENDENT SINE LFOs", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222,
+        fm_render_text(&elk_render_ops, 10, 214,
                        "K1 HFREQ / K2 HLVL / K3 LFREQ / K4 LLVL",
                        FM_RENDER_DIM);
     } else if (starter_stagline && starter_stagline_page == 2u) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
+        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 1",
                        FM_RENDER_HEADING);
@@ -907,13 +907,13 @@ static void starter_draw(void)
                        FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 196,
                        "STEREO DELAY-LINE VOICING", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222,
+        fm_render_text(&elk_render_ops, 10, 214,
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
     } else if (starter_stagline && starter_stagline_page == 3u) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
+        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 2",
                        FM_RENDER_HEADING);
@@ -929,13 +929,13 @@ static void starter_draw(void)
                        FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 196,
                        "STEREO DELAY-LINE VOICING", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222,
+        fm_render_text(&elk_render_ops, 10, 214,
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
     } else if (starter_stagline) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
+        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 3",
                        FM_RENDER_HEADING);
@@ -951,7 +951,7 @@ static void starter_draw(void)
                        FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 196,
                        "STEREO DELAY-LINE VOICING", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222,
+        fm_render_text(&elk_render_ops, 10, 214,
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
     } else {
