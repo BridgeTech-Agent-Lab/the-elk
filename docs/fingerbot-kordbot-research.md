@@ -96,6 +96,53 @@ This is a visual/navigation proposal; the chord definitions remain the
 numbered vocabulary above. On the FM-1 display, flat labels may render with
 ASCII `b` (`m7b5`, `7b5`, `7b9`) if the selected font cannot display `♭`.
 
+## Proposed Fingerbot Spread mapping
+
+The KordBot manual describes Chord Spread as a ratio: zero plays the normal
+chord, higher values add notes from higher octaves, and 100% uses the
+available notes across up to three octaves. It also makes clear that the
+resulting count depends on the selected chord, so there is no single note
+count that applies to every chord. [KordBot Spread documentation](https://www.islainstruments.com/files/KordBot-Manual_beta.pdf#page=21)
+
+The Elk will use a simpler, deterministic 1–16 control:
+
+- `N` is the selected chord's base tone count, from 3 through 7.
+- `S` is the visible Spread value, from 1 through 16.
+- Spread 1 is the normal chord: `N` tones.
+- Spread 16 is three octave copies of the chord: `3N` tones before The Elk's
+  C2–G6 range clamp and duplicate removal.
+- The target count is:
+
+  ```text
+  target_notes(N, S) = N + floor(((S - 1) × 2N) / 15)
+  ```
+
+This gives a stable mapping while preserving the musical meaning of the
+KordBot control. It is a The Elk design choice, not a claim that it exactly
+reproduces KordBot's undisclosed internal step table.
+
+| Base tones `N` | Spread 1 → 16 target counts |
+|---:|---|
+| 3 | 3, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 7, 7, 8, 8, 9 |
+| 4 | 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 12 |
+| 5 | 5, 5, 6, 7, 7, 8, 9, 9, 10, 11, 11, 12, 13, 13, 14, 15 |
+| 6 | 6, 6, 7, 8, 9, 10, 10, 11, 12, 13, 14, 14, 15, 16, 17, 18 |
+| 7 | 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21 |
+
+Therefore, at Spread 16 the nominal counts are:
+
+- triads (`Maj`, `m`, `dim`, `sus2`, `sus4`, `aug`, `3tone`): 9 notes;
+- four-tone chords: 12 notes;
+- five-tone chords: 15 notes;
+- six-tone chords: 18 notes; and
+- seven-tone chords (`Maj13`, `m13`): 21 notes.
+
+`NOTES` should report the actual count after octave expansion, range
+clamping, and duplicate removal. The 21-note seven-tone endpoint is the
+planned Fingerbot stress case; the existing 49-voice string target leaves
+headroom, but hardware audio validation is still required before treating
+Spread 16 as final.
+
 ## Fingerbot design
 
 I recommend:
@@ -138,4 +185,4 @@ The current Fingerbot split behavior is:
 
 This preserves the pressed bass root while allowing Fingerbot chords to sound properly through the string section.
 
-I could not find a public changelog specifically matching your BETA 4.05.06 build, so the official beta manual is the behavioral reference and your hardware remains the final authority. The current The Elk implementation uses the 32-entry vocabulary above with K1 selection; Spread expansion and the physical 6×6 matrix remain future work.
+I could not find a public changelog specifically matching your BETA 4.05.06 build, so the official beta manual is the behavioral reference and your hardware remains the final authority. The current The Elk implementation uses the 32-entry vocabulary above with K1 selection; the Spread mapping above is documented for the next implementation step, and the physical 6×6 matrix remains future work.
