@@ -1595,8 +1595,8 @@ static void starter_draw(void)
                        FM_RENDER_DIM);
     } else {
         fm_render_text(&elk_render_ops, 8, 10, "STRING MACHINE",
-                       FM_RENDER_HEADING);
-        fm_render_text(&elk_render_ops, 8, 42, APP_NAME, FM_RENDER_TITLE);
+                       FM_RENDER_TITLE);
+        fm_render_text(&elk_render_ops, 8, 42, APP_NAME, FM_RENDER_HEADING);
         fm_render_text(&elk_render_ops, 8, 76, "K1 STRINGS", FM_RENDER_LABEL);
         starter_int_text(starter_controls[0], value);
         fm_render_text(&elk_render_ops, 160, 76, value, FM_RENDER_VALUE);
