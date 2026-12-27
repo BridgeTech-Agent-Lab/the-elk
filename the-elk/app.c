@@ -475,6 +475,17 @@ static void starter_drain_midi(void)
                                                 : FM_MIDI_SOURCE_UNKNOWN);
 }
 
+static void starter_apply_midi_policy(void)
+{
+    const FmMidiNoteRange range = starter_dev
+        ? (FmMidiNoteRange){FM_MIDI_NOTE_MIN, FM_MIDI_NOTE_MAX}
+        : (FmMidiNoteRange){THE_ELK_NOTE_MIN, THE_ELK_NOTE_MAX};
+
+    fm_input_pump_set_midi_policy(
+        &starter_input, range, FM_MIDI_CHANNEL_OMNI,
+        FM_MIDI_INPUT_ALL, starter_dev);
+}
+
 static void starter_drain_encoders(void)
 {
     for (int role = EN_SELECT; role <= EN_K4; ++role) {
@@ -1039,10 +1050,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     uint32_t string_master = (master_q12 * starter_controls[0] + 63u) / 127u;
 
-    fm_input_pump_set_midi_policy(
-        &starter_input,
-        (FmMidiNoteRange){THE_ELK_NOTE_MIN, THE_ELK_NOTE_MAX},
-        FM_MIDI_CHANNEL_OMNI, FM_MIDI_INPUT_ALL, starter_dev);
+    starter_apply_midi_policy();
     starter_drain_midi();
     fm_string_engine_set_tone(&string_engine, starter_controls[2]);
     fm_string_engine_render(&string_engine, lr, n, string_master);
@@ -1184,6 +1192,7 @@ void app_frame(void)
         if (plat_buttons() & (1u << B_EDIT))
             starter_dev = 1u;
     }
+    starter_apply_midi_policy();
     fm_touch_poll();
     fm_input_pump_touch(&starter_input, fm_touch_keys());
     FmGestureEvents events = fm_gesture_update(
