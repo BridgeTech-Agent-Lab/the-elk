@@ -6,6 +6,7 @@
 #include "version.h"
 #include "framework/arp.h"
 #include "framework/calibration.h"
+#include "framework/dev.h"
 #include "framework/display.h"
 #include "framework/encoder.h"
 #include "framework/gesture.h"
@@ -23,7 +24,7 @@
 #include "ui/howlin_elk_assets.h"
 #include "ui/the_elk_splash_assets.h"
 
-static int product_note = -1;
+static FmDevState starter_dev_state;
 static FmDisplayState starter_display;
 static FmGestureRouter starter_gestures;
 static FmLedFrame starter_leds;
@@ -64,7 +65,6 @@ static int starter_fingerbot_root;
 static uint8_t starter_fingerbot_velocity;
 static uint8_t starter_fingerbot_notes[3];
 static uint8_t starter_fingerbot_note_count;
-static int8_t starter_octave;
 static uint8_t starter_controls[4] = {127u, 48u, 64u, 32u};
 static uint8_t starter_ensemble_gain = 64u;
 static uint8_t starter_ensemble_phase;
@@ -184,7 +184,7 @@ static int starter_key_to_note(void *context, uint8_t key)
     int note;
 
     (void)context;
-    note = 53 + (int)key + 12 * (int)starter_octave;
+    note = 53 + (int)key + 12 * (int)starter_dev_state.octave;
     if (starter_dev)
         return note >= FM_MIDI_NOTE_MIN && note <= FM_MIDI_NOTE_MAX
             ? note : -1;
@@ -220,8 +220,7 @@ static void starter_note_name(int32_t note, char *out)
 
     while (*name)
         *out++ = *name++;
-    *out++ = (char)('0' + note / 12);
-    *out = 0;
+    starter_int_text(note / 12, out);
 }
 
 static void starter_hz_text(uint8_t rate, uint8_t high, char *out)
@@ -652,18 +651,8 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
     if (!event || (event->on && !event->transition.became_held)
         || (!event->on && !event->transition.became_released))
         return;
-    if (event->on) {
-        product_note = (int)event->note;
-    } else if (product_note == (int)event->note) {
-        product_note = -1;
-        for (int note = FM_MIDI_NOTE_MAX; note >= FM_MIDI_NOTE_MIN; --note) {
-            if (fm_note_tracker_note_active(&starter_notes,
-                                            (uint8_t)note)) {
-                product_note = note;
-                break;
-            }
-        }
-    }
+    fm_dev_note_event(&starter_dev_state, &starter_notes, event->source,
+                      event->on, event->note);
     if (starter_fingerbot) {
         if (event->on) {
             starter_fingerbot_start(event->note, event->velocity);
@@ -692,6 +681,7 @@ static void starter_input_note(void *context, const FmInputNoteEvent *event)
 static void starter_input_panic(void *context)
 {
     (void)context;
+    fm_dev_clear_note(&starter_dev_state);
     fm_arp_panic(&starter_arpeggiator);
     starter_arp_enabled = 0u;
     starter_fingerbot = 0u;
@@ -909,17 +899,23 @@ static void starter_drain_encoders(void)
 
 static void starter_update_octave(uint32_t pressed)
 {
-    const int minimum = starter_dev ? THE_ELK_DEV_OCTAVE_MIN
-                                    : THE_ELK_OCTAVE_MIN;
-    const int maximum = starter_dev ? THE_ELK_DEV_OCTAVE_MAX
-                                    : THE_ELK_OCTAVE_MAX;
+    const int minimum = THE_ELK_OCTAVE_MIN;
+    const int maximum = THE_ELK_OCTAVE_MAX;
+
+    if (starter_dev) {
+        if (pressed & (1u << B_OCTDN))
+            fm_dev_set_octave(&starter_dev_state, -1);
+        if (pressed & (1u << B_OCTUP))
+            fm_dev_set_octave(&starter_dev_state, 1);
+        return;
+    }
 
     if ((pressed & (1u << B_OCTDN))
-        && starter_octave > minimum)
-        --starter_octave;
+        && starter_dev_state.octave > minimum)
+        --starter_dev_state.octave;
     if ((pressed & (1u << B_OCTUP))
-        && starter_octave < maximum)
-        ++starter_octave;
+        && starter_dev_state.octave < maximum)
+        ++starter_dev_state.octave;
 }
 
 static void starter_draw(void)
@@ -962,8 +958,10 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature,
                                          starter_arpeggiator.type);
     signature = fm_display_signature_mix(signature, main_output.db);
-    signature = fm_display_signature_mix(signature, product_note);
-    signature = fm_display_signature_mix(signature, starter_octave);
+    signature = fm_display_signature_mix(signature, starter_dev_state.note);
+    signature = fm_display_signature_mix(signature,
+                                         starter_dev_state.octave);
+    signature = fm_display_signature_mix(signature, starter_dev_state.page);
     signature = fm_display_signature_mix(signature, starter_ensemble_gain);
     signature = fm_display_signature_mix(signature, starter_ensemble_phase);
     signature = fm_display_signature_mix(signature, starter_fx_page);
@@ -1049,41 +1047,48 @@ static void starter_draw(void)
         return;
     }
 
+    if (starter_dev) {
+        char note_value[12];
+        char note_name[8];
+        char octave[12];
+        char held[12];
+        char page[8];
+        char pages[8];
+        const char *note = "--";
+        const char *source = "--";
+
+        starter_int_text((int32_t)starter_dev_state.page + 1, page);
+        starter_int_text(FM_DEV_PAGE_COUNT, pages);
+        starter_int_text(starter_dev_state.octave, octave);
+        starter_int_text((int32_t)starter_notes.held_count, held);
+        if (starter_dev_state.note >= FM_MIDI_NOTE_MIN) {
+            starter_int_text(starter_dev_state.note, note_value);
+            starter_note_name(starter_dev_state.note, note_name);
+            note = note_value;
+        } else {
+            note_name[0] = '-';
+            note_name[1] = '-';
+            note_name[2] = 0;
+        }
+        if (starter_dev_state.note_source == FM_NOTE_SOURCE_KEYBED)
+            source = "KEYBED";
+        else if (starter_dev_state.note_source == FM_NOTE_SOURCE_MIDI)
+            source = "MIDI";
+        FmDevRenderModel model = {
+            starter_dev_state.page, starter_dev_state.capabilities,
+            PRODUCT_VERSION_LABEL, PRODUCT_BUILD_ID, PRODUCT_PACKAGE_ID,
+            note, note_name, source,
+            starter_dev_state.gate ? "ACTIVE" : "IDLE", held, octave,
+            page, pages
+        };
+        fm_standard_render_dev(&elk_render_ops, &model);
+        return;
+    }
+
     fm_render_begin(&elk_render_ops);
     fm_render_rect(&elk_render_ops, 6, 6, 228, 228, FM_RENDER_RULE);
     fm_render_rect(&elk_render_ops, 8, 8, 224, 224, FM_RENDER_DIM);
-    if (starter_dev) {
-        fm_render_text(&elk_render_ops, 8, 10, "DEV", FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 8, 48, PRODUCT_VERSION_LABEL,
-                       FM_RENDER_SMALL_VALUE);
-        fm_render_text(&elk_render_ops, 8, 72, PRODUCT_BUILD_ID,
-                       FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 96, PRODUCT_PACKAGE_ID,
-                       FM_RENDER_VALUE);
-        char note_name[4];
-
-        fm_render_text(&elk_render_ops, 8, 136, "NOTE",
-                       FM_RENDER_LABEL);
-        if (product_note >= 0) {
-            starter_int_text(product_note, value);
-            starter_note_name(product_note, note_name);
-            fm_render_text(&elk_render_ops, 48, 156, value,
-                           FM_RENDER_VALUE);
-            fm_render_text(&elk_render_ops, 78, 156, note_name,
-                           FM_RENDER_VALUE);
-        } else {
-            fm_render_text(&elk_render_ops, 48, 156, "--",
-                           FM_RENDER_DIM);
-        }
-        fm_render_text(&elk_render_ops, 8, 190, "OCTAVE",
-                       FM_RENDER_LABEL);
-        starter_int_text(starter_octave, value);
-        fm_render_text(&elk_render_ops, 64, 190, value,
-                       FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 104, 190, "MIDI 0..127",
-                       FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
-    } else if (starter_glo) {
+    if (starter_glo) {
         char page_number[4];
 
         starter_int_text(starter_glo_page + 1u, page_number);
@@ -1376,7 +1381,8 @@ static void starter_update_lights(void)
     else if (starter_credits)
         bright_buttons |= (1u << B_EDIT) | (1u << B_HOME);
     else if (starter_dev)
-        bright_buttons |= 1u << B_EDIT;
+        bright_buttons |= (1u << B_EDIT) | (1u << B_HOME)
+            | (1u << B_SEL);
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME);
     else if (starter_fx || starter_stagline)
@@ -1392,7 +1398,7 @@ static void starter_update_lights(void)
         bright_buttons |= 1u << B_SEQ;
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
                    0u, 0u, 1);
-    fm_led_range_indicate(&starter_leds, starter_octave,
+    fm_led_range_indicate(&starter_leds, starter_dev_state.octave,
                           octave_min, octave_max,
                           1u << B_OCTDN, 1u << B_OCTUP);
     plat_lights(starter_leds.bright_buttons, starter_leds.bright_keys,
@@ -1403,7 +1409,10 @@ static void starter_update_lights(void)
 
 void app_init(void)
 {
-    product_note = -1;
+    fm_dev_init(&starter_dev_state, FM_DEV_PAGE_COUNT,
+                FM_DEV_CAP_MIDI | FM_DEV_CAP_KEYBED | FM_DEV_CAP_OCTAVE,
+                THE_ELK_DEV_OCTAVE_MIN, THE_ELK_DEV_OCTAVE_MAX,
+                THE_ELK_OCTAVE_DEFAULT);
     starter_display = (FmDisplayState){0};
     starter_gestures = (FmGestureRouter){0};
     starter_leds = (FmLedFrame){0};
@@ -1482,7 +1491,6 @@ void app_init(void)
     starter_fingerbot_notes[1] = 0u;
     starter_fingerbot_notes[2] = 0u;
     starter_fingerbot_note_count = 0u;
-    starter_octave = THE_ELK_OCTAVE_DEFAULT;
 #ifdef FM1B_DBGSTATS
     plat_stats_enable(1);
 #endif
@@ -1663,6 +1671,8 @@ void app_frame(void)
     } else if (starter_dev) {
         if (events.short_press & (1u << B_HOME))
             starter_dev = 0u;
+        else if (events.short_press & (1u << B_SEL))
+            fm_dev_next_page(&starter_dev_state);
         else
             starter_update_octave(events.pressed);
     } else if (starter_glo) {
@@ -1737,11 +1747,15 @@ int app_expect(const char *what, int *got)
     }
     if (what[0] == 'n' && what[1] == 'o' && what[2] == 't'
         && what[3] == 'e' && what[4] == 0) {
-        *got = product_note;
+        *got = starter_dev_state.note;
         return 1;
     }
     if (!__builtin_strcmp(what, "dev_ui")) {
         *got = starter_dev;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "dev_page")) {
+        *got = starter_dev_state.page;
         return 1;
     }
     if (!__builtin_strcmp(what, "credits_page")) {
@@ -1899,7 +1913,7 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "octave")) {
-        *got = starter_octave;
+        *got = starter_dev_state.octave;
         return 1;
     }
     if (!__builtin_strcmp(what, "strings_level")) {

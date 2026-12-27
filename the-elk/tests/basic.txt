@@ -9,6 +9,13 @@ press EDIT
 reboot
 wait 30
 expect dev_ui 1
+expect dev_page 0
+tap SEL
+wait 10
+expect dev_page 1
+tap SEL
+wait 10
+expect dev_page 0
 expect octave -2
 tap OCT+
 expect octave -1

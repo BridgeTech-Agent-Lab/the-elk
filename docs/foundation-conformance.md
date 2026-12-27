@@ -5,14 +5,15 @@ This product was generated from the Foundation native-product starter.
 ## Foundation snapshot
 
 - Source: `https://github.com/BridgeTech-Agent-Lab/foundation`
-- Commit: `f26c70972c23e23af5012a48b2524f11910edb70`
+- Commit: `b40e11b90cb13dc600ab1cd3eeccecc869b52ea2`
 
 ## Adopted Foundation services
 
 The Elk currently adopts the generated Foundation starter services:
 
 - standard touch lifecycle and key handling;
-- Foundation display, redraw, gesture, Credits, DEV, and splash scaffolding;
+- Foundation display, redraw, gesture, Credits, standard DEV, and splash
+  scaffolding;
 - generated FM-1 identity and build ID display;
 - screen-mirror support for development and candidate builds;
 - target-safe arithmetic and resource-budget checks;
@@ -22,6 +23,11 @@ The Elk currently adopts the generated Foundation starter services:
   realtime handling;
 - Foundation GLO family ordering with MIDI MANAGEMENT before MAIN OUTPUT;
 - shared `framework/calibration.h` descriptor, bounds, and page-state helpers;
+- shared `framework/dev.h` DEV state, capability flags, current-note tracking,
+  full diagnostic octave policy, and cross-source release behavior;
+- shared `fm_standard_render_dev()` identity/current-input renderer. The Elk
+  declares MIDI, keybed, and octave capabilities; its DEV page is not a
+  product-local renderer;
 - shared Foundation calibration renderer for the Rad Bone internal trimpot;
 - shared `framework/output.h` MAIN attenuation, applied after voice rendering
   with the −24 dB safe boot default.
