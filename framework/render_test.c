@@ -20,6 +20,7 @@ typedef struct {
     uint8_t saw_dev_note;
     uint8_t saw_dev_no_octave;
     uint8_t saw_dev_no_midi;
+    uint8_t saw_fingerbot_toggle;
 } RenderLog;
 
 static void begin(void *context) { ++((RenderLog *)context)->begins; }
@@ -50,6 +51,8 @@ static void text(void *context, int32_t x, int32_t y, const char *value,
         ((RenderLog *)context)->saw_dev_no_octave = 1u;
     if (value && strcmp(value, "NO MIDI INPUT IN DEV") == 0)
         ((RenderLog *)context)->saw_dev_no_midi = 1u;
+    if (value && strcmp(value, "SELECT: TOGGLE FINGERBOT") == 0)
+        ((RenderLog *)context)->saw_fingerbot_toggle = 1u;
     ++log->texts;
 }
 static void rect(void *context, int32_t x, int32_t y, int32_t width,
@@ -145,5 +148,6 @@ int main(void)
     fm_standard_render_fingerbot(&ops, &family);
     CHECK(log.begins == 15u && log.ends == 15u);
     CHECK(log.texts > 20u && log.rects >= 2u);
+    CHECK(log.saw_fingerbot_toggle);
     return 0;
 }

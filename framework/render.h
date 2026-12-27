@@ -545,7 +545,9 @@ static inline void fm_standard_render_fingerbot(
                            ? model->control_values[control] : "--",
                        FM_RENDER_VALUE);
     }
-    fm_render_text(ops, 8, 164,
+    fm_render_text(ops, 8, 164, "SELECT: TOGGLE FINGERBOT",
+                   FM_RENDER_LABEL);
+    fm_render_text(ops, 8, 190,
                    model->instruction ? model->instruction
                                       : "FINGERBOT ARP: OFF",
                    FM_RENDER_LABEL);
