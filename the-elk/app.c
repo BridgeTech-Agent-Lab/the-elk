@@ -426,7 +426,8 @@ static void starter_howlin_start(void)
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
     starter_howlin_next_ms = plat_ms() + THE_ELK_HOWLIN_FORWARD_MS;
-    starter_howlin_audio_start();
+    starter_howlin_audio_active = 0u;
+    starter_howlin_audio_position = 0u;
 }
 
 static void starter_howlin_stop(void)
@@ -446,6 +447,8 @@ static void starter_howlin_tick(uint32_t now_ms)
         case THE_ELK_HOWLIN_FORWARD:
             if (starter_howlin_frame + 1u < howlin_elk_frame_count) {
                 ++starter_howlin_frame;
+                if (starter_howlin_frame == 7u)
+                    starter_howlin_audio_start();
                 starter_howlin_next_ms += THE_ELK_HOWLIN_FORWARD_MS;
             } else {
                 starter_howlin_phase = THE_ELK_HOWLIN_PEAK_HOLD;
@@ -472,7 +475,6 @@ static void starter_howlin_tick(uint32_t now_ms)
             starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
             starter_howlin_frame = 0u;
             starter_howlin_next_ms = now_ms + THE_ELK_HOWLIN_FORWARD_MS;
-            starter_howlin_audio_start();
             break;
         }
     }
