@@ -4,11 +4,11 @@ This is the working product contract for The Elk. The original bootstrap
 candidate contained safe silence only. The current development candidate adds
 the fixed-point string voice, Bass/Perc layer, MAIN trim, player-facing page,
 and Elkorus-inspired Ensemble described below. The first player-facing
-calibration pass is complete. Rad Bone is now integrated as the first reusable
+calibration pass is complete. Rad Bone is integrated as the first reusable
 Foundation Library effect in The Elk, while Stagline remains a product-owned
-feature family. Hardware/audio validation of that new route remains open.
-Presets, final resource/release validation, and release preparation remain
-open.
+feature family. The proven route is hardware-tested; Stereo Tremolo is now
+being added as the second reusable Library slot. Presets, final
+resource/release validation, and release preparation remain open.
 
 ## Product identity
 
@@ -121,6 +121,8 @@ Stagline — The Elk product feature family
         ↓
 Rad Bone — Foundation Library FX slot 1
         ↓
+Stereo Tremolo — Foundation Library FX slot 2
+        ↓
 MAIN
         ↓
 FM-1 output
@@ -128,21 +130,24 @@ FM-1 output
 
 The current implementation:
 
-1. Pins Foundation Library in the native workflow and adapts the Rad Bone
-   descriptor without copying its DSP into The Elk.
-2. Processes the string voices and Bass/Perc, then Stagline, then Rad Bone,
-   with MAIN attenuation applied last.
+1. Pins Foundation Library in the native workflow and adapts each reusable
+   effect descriptor through the shared Library slot adapter without copying
+   its DSP into The Elk. Adding another Library effect extends this adapter;
+   it does not create a product-specific DSP path.
+2. Processes the string voices and Bass/Perc, then Stagline, then the enabled
+   Library slots in order (Rad Bone, then Stereo Tremolo), with MAIN
+   attenuation applied last.
 3. Opens the Foundation Library FX family with a short FX press. Rad Bone is
-   the first slot; its page exposes RATE, FEEDBACK, SHIFT, and MODE. The
-   SELECT encoder activates it when turned positive and bypasses it when
-   turned negative.
+   slot 1 and Stereo Tremolo is slot 2. FX cycles the Library slots; each
+   selected page exposes the four parameters supplied by its Library
+   descriptor, and SELECT activates or bypasses that slot.
 4. Opens the product-owned five-page Stagline editor with a long FX press.
    SEL cycles its pages, HOME exits, and FX remains illuminated while it is
    active.
 5. Covers adapter defaults, parameter mapping, bypass behavior, calibration,
-   and bounded processing in native tests. On the Rad Bone page, SEL enters
-   the calibration page, K1 adjusts the internal phase-mix trimpot, FX returns
-   to the normal page, and HOME exits the family.
+   ordered slot processing, and bounded processing in native tests. On either
+   Library page, SEL enters that effect's calibration page, K1 adjusts its
+   internal trimpot, FX returns to the normal page, and HOME exits the family.
 
 The new route still requires focused hardware/audio validation, resource
 measurement, and confirmation that Rad Bone's mono-source behavior is musical
@@ -154,8 +159,9 @@ The player-facing interface should be immediate and Streichfett-inspired:
 
 - HOME page with Strings level, Solo/Bass level, Tone, and a simple MIDI
   keybed display;
-- short FX opens the Foundation Library FX family, initially Rad Bone with
-  RATE, FEEDBACK, SHIFT, and MODE;
+- short FX opens the Foundation Library FX family; FX cycles Rad Bone and
+  Stereo Tremolo, with each page using the Foundation Library descriptor's
+  controls;
 - long FX opens the product-owned five-page Stagline editor with independent
   high/low LFO frequency and level controls and Delay Line 1, 2, and 3 level,
   pan, and EQ selection;
@@ -208,12 +214,9 @@ Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, GLO MAIN trim page,
 and five-page Stagline interface have passed native and hardware/audio checks.
 The full-wet recordings are clean after interpolation hardening and wet-path
 headroom normalization. The calibrated defaults are in the runtime and native
-expectations. The latest reported candidate resource values were flash
-362116 bytes, RAM 76732 bytes, pool 125596 bytes, RAM text 3408 bytes, and an
-app slot of 581564 bytes; a new measurement is required after any substantial
-audio integration. The next gates are Rad Bone hardware/audio validation,
-calibration access, presets, final resource/release validation, release
-documentation, and a release decision.
+expectations. Stereo Tremolo is now integrated as the bypassed-by-default
+second Library slot; its native and hardware validation remains open. A new
+resource measurement is required after this audio integration.
 
 ## Kordbot companion direction
 

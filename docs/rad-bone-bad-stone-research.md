@@ -94,11 +94,11 @@ the fifth effect in Laboratory. Laboratory maps the four public parameters to
 the effect controls and exposes the internal `phase_mix` calibration value on
 its FX CAL page. The tests must cover sweep range, manual freeze, feedback
 stability, output headroom, phase-notch motion, and behavior with
-string-machine chords. The Elk integration now uses this module before
-Stagline. The integrated route still requires product-level hardware/audio
-validation after the current calibration pass; the product owns the slot
-state and UI while Foundation Library owns the effect implementation and
-metadata.
+string-machine chords. The Elk integration now uses this module after
+Stagline and before MAIN. The product owns the slot state and UI while
+Foundation Library owns the effect implementation and metadata. Additional
+reusable effects follow the same adapter and slot contract; they are not
+copied into product DSP.
 
 ## Sources
 

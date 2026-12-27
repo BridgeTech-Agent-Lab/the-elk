@@ -222,6 +222,35 @@ tap SEL
 expect fx_cal_page 1
 tap FX
 expect fx_cal_page 0
+tap FX
+expect fx_page_number 2
+expect library_fx_enabled 0
+expect library_fx_param0 32
+expect library_fx_param1 64
+expect library_fx_param2 127
+expect library_fx_param3 0
+turn K1 1
+turn K2 1
+turn K3 -1
+turn K4 1
+expect library_fx_param0 33
+expect library_fx_param1 65
+expect library_fx_param2 126
+expect library_fx_param3 1
+turn SELECT 1
+expect library_fx_enabled 1
+turn SELECT -1
+expect library_fx_enabled 0
+tap SEL
+expect fx_cal_page 1
+expect fx_cal_page_number 1
+expect fx_cal_param0 127
+turn K1 -1
+expect fx_cal_param0 126
+tap FX
+expect fx_cal_page 0
+tap FX
+expect fx_page_number 1
 turn SELECT 1
 expect library_fx_enabled 1
 turn SELECT -1

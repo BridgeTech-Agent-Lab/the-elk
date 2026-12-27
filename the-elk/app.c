@@ -519,6 +519,8 @@ static void starter_apply_midi_policy(void)
 
 static void starter_drain_encoders(void)
 {
+    FmLibraryFxSlot *library_slot = fm_library_fx_current(&library_fx);
+
     for (int role = EN_SELECT; role <= EN_K4; ++role) {
         int32_t delta = fm_encoder_accelerated_delta(
             &starter_encoder_acceleration[role], plat_enc(role));
@@ -526,24 +528,22 @@ static void starter_drain_encoders(void)
             int32_t value = (int32_t)main_output.db + delta;
             fm_main_output_set_db(&main_output, value);
         } else if (starter_fx && !starter_library_fx_calibration
-                   && starter_fx_page == 0u
                    && role == EN_SELECT && delta) {
-            library_fx.enabled = delta > 0 ? 1u : 0u;
-            if (!library_fx.enabled)
+            library_slot->enabled = delta > 0 ? 1u : 0u;
+            if (!library_slot->enabled)
                 fm_library_fx_reset(&library_fx);
         } else if (starter_fx && starter_library_fx_calibration
                    && role == EN_K1 && delta) {
             fm_library_fx_set_calibration(
                 &library_fx, starter_library_fx_calibration_page,
-                (int32_t)library_fx.calibration[
+                (int32_t)library_slot->calibration[
                     starter_library_fx_calibration_page] + delta);
-        } else if (starter_fx && !starter_library_fx_calibration
-                   && starter_fx_page == 0u && delta
+        } else if (starter_fx && !starter_library_fx_calibration && delta
                    && role >= EN_K1 && role <= EN_K4) {
             uint32_t parameter = (uint32_t)(role - EN_K1);
             fm_library_fx_set_parameter(
                 &library_fx, (uint8_t)parameter,
-                (int32_t)library_fx.parameters[parameter] + delta);
+                (int32_t)library_slot->parameters[parameter] + delta);
         } else if (starter_stagline && starter_stagline_page == 0u
                    && role == EN_K1 && delta) {
             int32_t value = (int32_t)starter_ensemble_gain + delta;
@@ -646,6 +646,8 @@ static void starter_update_octave(uint32_t pressed)
 
 static void starter_draw(void)
 {
+    const FmLibraryFxSlot *library_slot =
+        fm_library_fx_current_const(&library_fx);
     char value[12];
     char phase[16];
     uint32_t signature = 2166136261u;
@@ -659,13 +661,13 @@ static void starter_draw(void)
                                          starter_library_fx_calibration_page);
     signature = fm_display_signature_mix(signature, starter_stagline);
     signature = fm_display_signature_mix(signature, starter_stagline_page);
-    signature = fm_display_signature_mix(signature, library_fx.enabled);
+    signature = fm_display_signature_mix(signature, library_slot->enabled);
     for (uint32_t parameter = 0u; parameter < 4u; ++parameter)
         signature = fm_display_signature_mix(signature,
-                                             library_fx.parameters[parameter]);
+                                             library_slot->parameters[parameter]);
     for (uint32_t parameter = 0u; parameter < 4u; ++parameter)
         signature = fm_display_signature_mix(signature,
-                                             library_fx.calibration[parameter]);
+                                             library_slot->calibration[parameter]);
     signature = fm_display_signature_mix(signature, starter_howlin_active);
     signature = fm_display_signature_mix(signature, starter_howlin_phase);
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
@@ -773,12 +775,14 @@ static void starter_draw(void)
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 42, "RAD BONE",
+        fm_render_text(&elk_render_ops, 8, 42, library_slot->descriptor->name,
                        FM_RENDER_HEADING);
-        fm_render_text(&elk_render_ops, 8, 78, "PHASE MIX TRIMPOT",
+        fm_render_text(&elk_render_ops, 8, 78,
+                       starter_fx_page == FM_LIBRARY_FX_SLOT_RAD_BONE
+                           ? "PHASE MIX TRIMPOT" : "MIX TRIMPOT",
                        FM_RENDER_LABEL);
         starter_int_text(
-            library_fx.calibration[starter_library_fx_calibration_page],
+            library_slot->calibration[starter_library_fx_calibration_page],
             calibration);
         fm_render_text(&elk_render_ops, 8, 104, calibration,
                        FM_RENDER_VALUE);
@@ -791,31 +795,44 @@ static void starter_draw(void)
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 42, "RAD BONE",
+        fm_render_text(&elk_render_ops, 8, 42, library_slot->descriptor->name,
                        FM_RENDER_HEADING);
-        fm_render_text(&elk_render_ops, 8, 78, "RATE", FM_RENDER_LABEL);
-        starter_int_text(library_fx.parameters[0], value);
-        fm_render_text(&elk_render_ops, 8, 98, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 68, 78, "FEEDBACK",
+        fm_render_text(&elk_render_ops, 8, 78,
+                       library_slot->descriptor->parameters[0].name,
                        FM_RENDER_LABEL);
-        starter_int_text(library_fx.parameters[1], value);
+        starter_int_text(library_slot->parameters[0], value);
+        fm_render_text(&elk_render_ops, 8, 98, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 68, 78,
+                       library_slot->descriptor->parameters[1].name,
+                       FM_RENDER_LABEL);
+        starter_int_text(library_slot->parameters[1], value);
         fm_render_text(&elk_render_ops, 68, 98, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 128, 78, "SHIFT", FM_RENDER_LABEL);
-        starter_int_text(library_fx.parameters[2], value);
+        fm_render_text(&elk_render_ops, 128, 78,
+                       library_slot->descriptor->parameters[2].name,
+                       FM_RENDER_LABEL);
+        starter_int_text(library_slot->parameters[2], value);
         fm_render_text(&elk_render_ops, 128, 98, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 188, 78, "MODE", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 188, 78,
+                       library_slot->descriptor->parameters[3].name,
+                       FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 188, 98,
-                       library_fx.parameters[3] ? "MANUAL" : "AUTO",
+                       starter_fx_page == FM_LIBRARY_FX_SLOT_RAD_BONE
+                           ? (library_slot->parameters[3] ? "MANUAL" : "AUTO")
+                           : (library_slot->parameters[3] ? "STEREO" : "MONO"),
                        FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 144, "SLOT 1",
+        fm_render_text(&elk_render_ops, 8, 144,
+                       starter_fx_page == FM_LIBRARY_FX_SLOT_RAD_BONE
+                           ? "SLOT 1" : "SLOT 2",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 164,
-                       library_fx.enabled ? "ACTIVE" : "BYPASS",
+                       library_slot->enabled ? "ACTIVE" : "BYPASS",
                        FM_RENDER_VALUE);
         fm_render_text(&elk_render_ops, 8, 196,
                        "SELECT: ACTIVE / BYPASS", FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222,
-                       "K1 RATE / K2 FB / K3 SHIFT / K4 MODE",
+                       starter_fx_page == FM_LIBRARY_FX_SLOT_RAD_BONE
+                           ? "K1 RATE / K2 FB / K3 SHIFT / K4 MODE"
+                           : "K1 RATE / K2 DEPTH / K3 MIX / K4 MODE",
                        FM_RENDER_DIM);
     } else if (starter_stagline && starter_stagline_page == 0u) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
@@ -1267,13 +1284,22 @@ void app_frame(void)
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
             starter_fx = 0u;
-        else if (events.short_press & (1u << B_FX))
-            starter_library_fx_calibration = 0u;
+        else if (events.short_press & (1u << B_FX)) {
+            if (starter_library_fx_calibration) {
+                starter_library_fx_calibration = 0u;
+            } else {
+                starter_fx_page = (starter_fx_page + 1u)
+                    % FM_LIBRARY_FX_SLOT_COUNT;
+                fm_library_fx_select(&library_fx, starter_fx_page);
+            }
+        }
         else if (starter_library_fx_calibration
                  && (events.short_press & (1u << B_SEL))) {
-            uint32_t count = library_fx.descriptor
-                && library_fx.descriptor->calibration
-                ? library_fx.descriptor->calibration->parameter_count : 1u;
+            const FmLibraryFxSlot *library_slot =
+                fm_library_fx_current_const(&library_fx);
+            uint32_t count = library_slot->descriptor
+                && library_slot->descriptor->calibration
+                ? library_slot->descriptor->calibration->parameter_count : 1u;
             if (count)
                 starter_library_fx_calibration_page =
                     (starter_library_fx_calibration_page + 1u) % count;
@@ -1298,6 +1324,7 @@ void app_frame(void)
     } else if (events.short_press & (1u << B_FX)) {
         starter_fx = 1u;
         starter_fx_page = 0u;
+        fm_library_fx_select(&library_fx, starter_fx_page);
     } else if (events.long_press & (1u << B_LFO)) {
         starter_howlin_start();
     } else if (events.pressed & (1u << B_LFO)) {
@@ -1364,7 +1391,7 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "library_fx_enabled")) {
-        *got = library_fx.enabled;
+        *got = fm_library_fx_current_const(&library_fx)->enabled;
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_cal_page")) {
@@ -1377,23 +1404,23 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_cal_param0")) {
-        *got = library_fx.calibration[0];
+        *got = fm_library_fx_current_const(&library_fx)->calibration[0];
         return 1;
     }
     if (!__builtin_strcmp(what, "library_fx_param0")) {
-        *got = library_fx.parameters[0];
+        *got = fm_library_fx_current_const(&library_fx)->parameters[0];
         return 1;
     }
     if (!__builtin_strcmp(what, "library_fx_param1")) {
-        *got = library_fx.parameters[1];
+        *got = fm_library_fx_current_const(&library_fx)->parameters[1];
         return 1;
     }
     if (!__builtin_strcmp(what, "library_fx_param2")) {
-        *got = library_fx.parameters[2];
+        *got = fm_library_fx_current_const(&library_fx)->parameters[2];
         return 1;
     }
     if (!__builtin_strcmp(what, "library_fx_param3")) {
-        *got = library_fx.parameters[3];
+        *got = fm_library_fx_current_const(&library_fx)->parameters[3];
         return 1;
     }
     if (!__builtin_strcmp(what, "stagline_page")) {

@@ -29,9 +29,10 @@ On the HOME page:
 - K3 controls Tone.
 - OCT− and OCT+ shift the playing range.
 
-Use short FX to open the Foundation Library Rad Bone effect. Its first page
-provides RATE, FEEDBACK, SHIFT, and MODE. Turn the SELECT encoder positive
-to activate it or negative to bypass it. Hold FX to open the five-page
+Use short FX to open the Foundation Library effects. FX cycles Rad Bone in
+slot 1 and Stereo Tremolo in slot 2; each page presents the controls supplied
+by its Foundation Library descriptor. Turn the SELECT encoder positive to
+activate the selected slot or negative to bypass it. Hold FX to open the five-page
 Stagline ensemble editor, which provides gain, phase, high and low modulation,
 and controls for the three stereo delay lines. Use GLO to adjust the MAIN
 output trim.

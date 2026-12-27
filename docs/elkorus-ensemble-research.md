@@ -107,15 +107,16 @@ it as the baseline rather than retuning all three lines at once.
 ## Next effect candidate: Rad Bone
 
 `Rad Bone` is a clean-room, Bad Stone-inspired phaser. Its reusable Foundation
-Library implementation is now integrated into The Elk as the first Library FX
-slot, before the product-owned Stagline feature family. Hardware/audio
-validation in that final route remains open.
+Library implementation is now integrated into The Elk as Library FX slot 1,
+after the product-owned Stagline feature family. Stereo Tremolo is the second
+Library slot. The current route is hardware-tested; the new Tremolo slot
+still needs focused validation.
 
 The remaining development order is:
 
 1. complete the Laboratory calibration, including stereo behavior, output
    headroom, and full-wet operation;
-2. validate the integrated The Elk route before Stagline; and
+2. validate the integrated The Elk route after Stagline; and
 3. freeze the public controls and internal calibration/trimpot behavior.
 
 The model should pursue behavioral character—regeneration, sweep shape,

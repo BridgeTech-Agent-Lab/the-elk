@@ -5,70 +5,147 @@
 #include <stdint.h>
 
 #include "foundation_library/rad_bone.h"
+#include "foundation_library/tremolo.h"
 
-/* The product owns the slot state and the UI; Foundation Library owns the
- * effect model and its parameter metadata. This adapter keeps that boundary
- * explicit while the first product slot is Rad Bone. */
+/* The product owns slot state and presentation. Foundation Library owns the
+ * effect models and their metadata. Every reusable effect enters The Elk
+ * through this same adapter; product DSP remains separate. */
+enum {
+    FM_LIBRARY_FX_SLOT_RAD_BONE = 0u,
+    FM_LIBRARY_FX_SLOT_TREMOLO = 1u,
+    FM_LIBRARY_FX_SLOT_COUNT = 2u,
+};
+
+typedef union {
+    FoundationLibraryRadBone rad_bone;
+    FoundationLibraryTremolo tremolo;
+} FmLibraryFxState;
+
 typedef struct {
     const FoundationLibraryEffect *descriptor;
-    FoundationLibraryRadBone rad_bone;
+    FmLibraryFxState state;
     uint8_t parameters[4];
     uint8_t calibration[4];
     uint8_t enabled;
+} FmLibraryFxSlot;
+
+typedef struct {
+    FmLibraryFxSlot slots[FM_LIBRARY_FX_SLOT_COUNT];
+    uint8_t selected;
 } FmLibraryFx;
+
+static inline FmLibraryFxSlot *fm_library_fx_current(FmLibraryFx *fx)
+{
+    if (!fx)
+        return 0;
+    return &fx->slots[fx->selected < FM_LIBRARY_FX_SLOT_COUNT
+        ? fx->selected : 0u];
+}
+
+static inline const FmLibraryFxSlot *fm_library_fx_current_const(
+    const FmLibraryFx *fx)
+{
+    if (!fx)
+        return 0;
+    return &fx->slots[fx->selected < FM_LIBRARY_FX_SLOT_COUNT
+        ? fx->selected : 0u];
+}
+
+static inline void fm_library_fx_init_slot(
+    FmLibraryFxSlot *slot, const FoundationLibraryEffect *descriptor,
+    uint32_t sample_rate)
+{
+    if (!slot || !descriptor)
+        return;
+    *slot = (FmLibraryFxSlot){0};
+    slot->descriptor = descriptor;
+    descriptor->init(&slot->state, sample_rate);
+    for (uint32_t index = 0u;
+         index < descriptor->parameter_count && index < 4u; ++index)
+        slot->parameters[index] =
+            (uint8_t)descriptor->parameters[index].initial;
+    if (descriptor->calibration) {
+        for (uint32_t index = 0u;
+             index < descriptor->calibration->parameter_count
+                 && index < 4u; ++index)
+            slot->calibration[index] = (uint8_t)descriptor->calibration
+                ->parameters[index].initial;
+    }
+    slot->enabled = 0u;
+}
 
 static inline void fm_library_fx_init(FmLibraryFx *fx, uint32_t sample_rate)
 {
     if (!fx)
         return;
     *fx = (FmLibraryFx){0};
-    fx->descriptor = &foundation_library_rad_bone_effect;
-    fx->descriptor->init(&fx->rad_bone, sample_rate);
-    for (uint32_t index = 0u;
-         index < fx->descriptor->parameter_count && index < 4u; ++index)
-        fx->parameters[index] =
-            (uint8_t)fx->descriptor->parameters[index].initial;
+    fm_library_fx_init_slot(&fx->slots[FM_LIBRARY_FX_SLOT_RAD_BONE],
+                            &foundation_library_rad_bone_effect,
+                            sample_rate);
     /* The Elk's calibrated player default starts Rad Bone at its slowest
-     * visible RATE; the Library descriptor default remains shared. */
-    fx->parameters[FOUNDATION_LIBRARY_RAD_BONE_PARAM_RATE] = 0u;
-    fx->rad_bone.rate = 0u;
-    if (fx->descriptor->calibration) {
-        for (uint32_t index = 0u;
-             index < fx->descriptor->calibration->parameter_count
-                 && index < 4u; ++index)
-            fx->calibration[index] = (uint8_t)fx->descriptor->calibration
-                ->parameters[index].initial;
-    }
-    fx->enabled = 0u;
+     * visible RATE; the shared Library descriptor default remains unchanged. */
+    fx->slots[FM_LIBRARY_FX_SLOT_RAD_BONE].parameters[
+        FOUNDATION_LIBRARY_RAD_BONE_PARAM_RATE] = 0u;
+    fx->slots[FM_LIBRARY_FX_SLOT_RAD_BONE].state.rad_bone.rate = 0u;
+    fm_library_fx_init_slot(&fx->slots[FM_LIBRARY_FX_SLOT_TREMOLO],
+                            &foundation_library_tremolo_effect,
+                            sample_rate);
+    fx->selected = FM_LIBRARY_FX_SLOT_RAD_BONE;
+}
+
+static inline void fm_library_fx_select(FmLibraryFx *fx, uint8_t slot)
+{
+    if (fx && slot < FM_LIBRARY_FX_SLOT_COUNT)
+        fx->selected = slot;
 }
 
 static inline void fm_library_fx_set_parameter(FmLibraryFx *fx,
                                                 uint8_t index,
                                                 int32_t value)
 {
+    FmLibraryFxSlot *slot = fm_library_fx_current(fx);
     const FoundationLibraryParameter *parameter;
 
-    if (!fx || !fx->descriptor || index >= fx->descriptor->parameter_count
-        || index >= 4u)
+    if (!slot || !slot->descriptor
+        || index >= slot->descriptor->parameter_count || index >= 4u)
         return;
-    parameter = &fx->descriptor->parameters[index];
+    parameter = &slot->descriptor->parameters[index];
     value = foundation_library_clamp_parameter(parameter, value);
-    fx->parameters[index] = (uint8_t)value;
-    switch (index) {
-    case FOUNDATION_LIBRARY_RAD_BONE_PARAM_RATE:
-        fx->rad_bone.rate = (uint8_t)value;
-        break;
-    case FOUNDATION_LIBRARY_RAD_BONE_PARAM_FEEDBACK:
-        fx->rad_bone.feedback = (uint8_t)value;
-        break;
-    case FOUNDATION_LIBRARY_RAD_BONE_PARAM_SHIFT:
-        fx->rad_bone.shift = (uint8_t)value;
-        break;
-    case FOUNDATION_LIBRARY_RAD_BONE_PARAM_MODE:
-        fx->rad_bone.mode = (uint8_t)value;
-        break;
-    default:
-        break;
+    slot->parameters[index] = (uint8_t)value;
+    if (slot->descriptor == &foundation_library_rad_bone_effect) {
+        switch (index) {
+        case FOUNDATION_LIBRARY_RAD_BONE_PARAM_RATE:
+            slot->state.rad_bone.rate = (uint8_t)value;
+            break;
+        case FOUNDATION_LIBRARY_RAD_BONE_PARAM_FEEDBACK:
+            slot->state.rad_bone.feedback = (uint8_t)value;
+            break;
+        case FOUNDATION_LIBRARY_RAD_BONE_PARAM_SHIFT:
+            slot->state.rad_bone.shift = (uint8_t)value;
+            break;
+        case FOUNDATION_LIBRARY_RAD_BONE_PARAM_MODE:
+            slot->state.rad_bone.mode = (uint8_t)value;
+            break;
+        default:
+            break;
+        }
+    } else if (slot->descriptor == &foundation_library_tremolo_effect) {
+        switch (index) {
+        case FOUNDATION_LIBRARY_TREMOLO_PARAM_RATE:
+            slot->state.tremolo.rate = (uint8_t)value;
+            break;
+        case FOUNDATION_LIBRARY_TREMOLO_PARAM_DEPTH:
+            slot->state.tremolo.depth = (uint8_t)value;
+            break;
+        case FOUNDATION_LIBRARY_TREMOLO_PARAM_MIX:
+            slot->state.tremolo.mix = (uint8_t)value;
+            break;
+        case FOUNDATION_LIBRARY_TREMOLO_PARAM_MODE:
+            slot->state.tremolo.mode = (uint8_t)value;
+            break;
+        default:
+            break;
+        }
     }
 }
 
@@ -76,36 +153,48 @@ static inline void fm_library_fx_set_calibration(FmLibraryFx *fx,
                                                   uint8_t index,
                                                   int32_t value)
 {
+    FmLibraryFxSlot *slot = fm_library_fx_current(fx);
     const FoundationLibraryCalibrationParameter *parameter;
 
-    if (!fx || !fx->descriptor || !fx->descriptor->calibration
-        || index >= fx->descriptor->calibration->parameter_count || index >= 4u)
+    if (!slot || !slot->descriptor || !slot->descriptor->calibration
+        || index >= slot->descriptor->calibration->parameter_count
+        || index >= 4u)
         return;
-    parameter = &fx->descriptor->calibration->parameters[index];
+    parameter = &slot->descriptor->calibration->parameters[index];
     value = foundation_library_clamp_calibration_parameter(parameter, value);
-    fx->calibration[index] = (uint8_t)value;
-    if (index == 0u)
-        fx->rad_bone.phase_mix = (uint8_t)value;
+    slot->calibration[index] = (uint8_t)value;
+    if (slot->descriptor == &foundation_library_rad_bone_effect && index == 0u)
+        slot->state.rad_bone.phase_mix = (uint8_t)value;
+    else if (slot->descriptor == &foundation_library_tremolo_effect
+             && index == 0u)
+        slot->state.tremolo.mix = (uint8_t)value;
 }
 
 static inline void fm_library_fx_reset(FmLibraryFx *fx)
 {
-    if (!fx || !fx->descriptor || !fx->descriptor->reset)
-        return;
-    fx->descriptor->reset(&fx->rad_bone);
+    FmLibraryFxSlot *slot = fm_library_fx_current(fx);
+
+    if (slot && slot->descriptor && slot->descriptor->reset)
+        slot->descriptor->reset(&slot->state);
 }
 
 static inline void fm_library_fx_process(FmLibraryFx *fx, int32_t *lr,
                                           uint32_t frames)
 {
-    if (!fx || !fx->enabled || !fx->descriptor || !lr)
+    if (!fx || !lr)
         return;
-    for (uint32_t frame = 0u; frame < frames; ++frame) {
-        int32_t left = lr[2u * frame];
-        int32_t right = lr[2u * frame + 1u];
-        fx->descriptor->process(&fx->rad_bone, &left, &right, 1u);
-        lr[2u * frame] = left;
-        lr[2u * frame + 1u] = right;
+    for (uint32_t slot_index = 0u;
+         slot_index < FM_LIBRARY_FX_SLOT_COUNT; ++slot_index) {
+        FmLibraryFxSlot *slot = &fx->slots[slot_index];
+        if (!slot->enabled || !slot->descriptor || !slot->descriptor->process)
+            continue;
+        for (uint32_t frame = 0u; frame < frames; ++frame) {
+            int32_t left = lr[2u * frame];
+            int32_t right = lr[2u * frame + 1u];
+            slot->descriptor->process(&slot->state, &left, &right, 1u);
+            lr[2u * frame] = left;
+            lr[2u * frame + 1u] = right;
+        }
     }
 }
 
