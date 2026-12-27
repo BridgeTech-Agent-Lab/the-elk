@@ -46,8 +46,9 @@ the original LFO range as approximately 0.2–32 Hz; the modern reissue extends
 the slow end to approximately 0.05 Hz.
 
 The original circuit family is mono. For The Elk, the most faithful first
-integration is therefore a mono Rad Bone stage before the stereo Stagline
-ensemble. A later stereo Library implementation can be evaluated separately.
+integration is therefore a mono Rad Bone stage after the stereo Stagline
+ensemble and before MAIN. A later stereo Library implementation can be
+evaluated separately.
 
 ## Small Stone comparison
 

@@ -117,9 +117,9 @@ audio and UI ownership models:
 ```text
 String voices + Bass/Perc
         ↓
-Rad Bone — Foundation Library FX slot 1
-        ↓
 Stagline — The Elk product feature family
+        ↓
+Rad Bone — Foundation Library FX slot 1
         ↓
 MAIN
         ↓
@@ -130,7 +130,7 @@ The current implementation:
 
 1. Pins Foundation Library in the native workflow and adapts the Rad Bone
    descriptor without copying its DSP into The Elk.
-2. Processes the string voices and Bass/Perc, then Rad Bone, then Stagline,
+2. Processes the string voices and Bass/Perc, then Stagline, then Rad Bone,
    with MAIN attenuation applied last.
 3. Opens the Foundation Library FX family with a short FX press. Rad Bone is
    the first slot; its page exposes RATE, FEEDBACK, SHIFT, and MODE. The

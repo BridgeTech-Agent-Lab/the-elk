@@ -1109,7 +1109,6 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         fm_mono_voice_set_release(&bass_voice, starter_controls[3]);
         fm_mono_voice_render(&bass_voice, lr, n, bass_master);
     }
-    fm_library_fx_process(&library_fx, lr, n);
     fm_elkorus_set_line(&ensemble, 0u, starter_ensemble_line1_level,
                         starter_ensemble_line1_pan,
                         starter_ensemble_line1_eq);
@@ -1125,6 +1124,7 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
                        starter_ensemble_high_level,
                        starter_ensemble_low_rate,
                        starter_ensemble_low_level);
+    fm_library_fx_process(&library_fx, lr, n);
     for (uint32_t index = 0; index < 2u * n; ++index) {
         lr[index] = fm_main_output_apply(&main_output, lr[index]);
         if (lr[index] > 8388607 || lr[index] < -8388608)

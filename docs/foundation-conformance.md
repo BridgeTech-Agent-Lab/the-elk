@@ -40,7 +40,7 @@ permission to delete the shared framework snapshot. The product does use
 generated raster assets for its splash screen and other product-owned artwork.
 The Elk owns its compact string voice, Bass/Perc layer, and Stagline Ensemble
 locally. Rad Bone is the first reusable Library effect integrated into the
-product, and is routed before Stagline and MAIN.
+product, and is routed after Stagline and before MAIN.
 
 ## Product-owned extensions
 
