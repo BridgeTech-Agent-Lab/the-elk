@@ -29,6 +29,10 @@ The Elk currently adopts the generated Foundation starter services:
   declares MIDI, keybed, and octave capabilities; its DEV page is not a
   product-local renderer;
 - shared Foundation calibration renderer for the Rad Bone internal trimpot;
+- shared Foundation MAIN OUTPUT renderer for the second GLO page;
+- shared Foundation normal-FX renderer for Rad Bone and Stereo Tremolo. The
+  product adapts the Foundation Library metadata at this boundary so the
+  shared renderer owns the normal Library-FX layout;
 - shared `framework/output.h` MAIN attenuation, applied after voice rendering
   with the −24 dB safe boot default.
 - pinned Foundation Library integration through the product-owned reusable FX
@@ -76,13 +80,21 @@ runtime DSP or replace the separate host and hardware tests.
 
 ## Intentionally omitted Foundation services
 
-The Elk currently omits Foundation's generic LFO bank, generic FX shell,
+The Elk currently omits Foundation's generic LFO bank, generic FX shell state,
 persistence, and USB-audio routing. These omissions are product decisions, not
 permission to delete the shared framework snapshot. The product does use
 generated raster assets for its splash screen and other product-owned artwork.
 The Elk owns its compact string voice, Bass/Perc layer, and Stagline Ensemble
 locally. Rad Bone and Stereo Tremolo are reusable Library effects integrated
-into the product, routed after Stagline and before MAIN in slot order.
+into the product, routed after Stagline and before MAIN in slot order. Their
+normal player-facing pages use the shared Foundation FX renderer through the
+product's Library metadata adapter.
+
+Stagline remains a product-owned synth feature. Its five-page editor is
+reached through the product's long-FX route, but it is not presented as a
+Foundation Library effect. Its custom pages use the Foundation page indicator,
+title, HOME EXIT placement, typography, and spacing conventions while
+retaining Stagline-specific controls.
 
 ## Product-owned extensions
 

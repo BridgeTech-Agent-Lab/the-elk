@@ -918,12 +918,68 @@ static void starter_update_octave(uint32_t pressed)
         ++starter_dev_state.octave;
 }
 
+static uint8_t starter_fx_parameter_bar(
+    const FoundationLibraryParameter *parameter, int32_t value)
+{
+    int32_t span;
+    int32_t bar;
+
+    if (!parameter)
+        return 0u;
+    span = parameter->maximum - parameter->minimum;
+    if (span <= 0)
+        return 0u;
+    bar = (value - parameter->minimum) * 40 / span;
+    if (bar < 0)
+        bar = 0;
+    if (bar > 40)
+        bar = 40;
+    return (uint8_t)bar;
+}
+
+/* The Library descriptor is deliberately not coupled to Foundation's generic
+ * product FX descriptor. Adapt its metadata at the rendering boundary so the
+ * shared Foundation renderer remains the single normal-FX layout. */
+static FmFxDescriptor starter_render_fx_descriptor;
+static FmControlDescriptor starter_render_fx_parameters[
+    FM_FX_PARAMETER_COUNT];
+
+static const FmFxDescriptor *starter_fx_render_descriptor(
+    const FmLibraryFxSlot *slot)
+{
+    if (!slot || !slot->descriptor)
+        return 0;
+    for (uint32_t parameter = 0u;
+         parameter < FM_FX_PARAMETER_COUNT; ++parameter) {
+        const FoundationLibraryParameter *source = parameter <
+            slot->descriptor->parameter_count
+            ? &slot->descriptor->parameters[parameter] : 0;
+        starter_render_fx_parameters[parameter] = (FmControlDescriptor){
+            (uint16_t)parameter,
+            source ? source->name : "--",
+            source ? source->unit : "",
+            source ? source->minimum : 0,
+            source ? source->maximum : 0,
+            source ? source->initial : 0,
+            FM_CONTROL_EDITABLE
+        };
+    }
+    starter_render_fx_descriptor = (FmFxDescriptor){
+        0u,
+        slot->descriptor->name,
+        slot->descriptor->parameter_count,
+        starter_render_fx_parameters
+    };
+    return &starter_render_fx_descriptor;
+}
+
 static void starter_draw(void)
 {
     const FmLibraryFxSlot *library_slot =
         fm_library_fx_current_const(&library_fx);
     char value[12];
     char phase[16];
+    char stagline_page[4];
     uint32_t signature = 2166136261u;
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_credits);
@@ -1085,28 +1141,31 @@ static void starter_draw(void)
         return;
     }
 
-    fm_render_begin(&elk_render_ops);
-    fm_render_rect(&elk_render_ops, 6, 6, 228, 228, FM_RENDER_RULE);
-    fm_render_rect(&elk_render_ops, 8, 8, 224, 224, FM_RENDER_DIM);
     if (starter_glo) {
         char page_number[4];
+        char main_db[12];
+        char master[12];
+        const FmMainOutputRenderModel model = {
+            main_db,
+            "-24 dB",
+            master,
+            "-24..0",
+            "K1",
+            "LOW",
+            page_number,
+            "2"
+        };
 
         starter_int_text(starter_glo_page + 1u, page_number);
-        fm_standard_render_page_indicator(&elk_render_ops,
-                                          page_number, "2");
-        fm_render_text(&elk_render_ops, 8, 10, "MAIN OUTPUT",
-                       FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 8, 48, "MAIN dB", FM_RENDER_LABEL);
-        starter_int_text(main_output.db, value);
-        fm_render_text(&elk_render_ops, 8, 68, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 42, 68, "dB", FM_RENDER_UNIT);
-        fm_render_text(&elk_render_ops, 8, 108, "RANGE", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 128, "-24..0", FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 178, "K1 MAIN OUTPUT TRIM",
-                       FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222,
-                       "GLO: NEXT PAGE / HOME EXIT", FM_RENDER_DIM);
-    } else if (starter_fx && fm_calibration_active(
+        starter_int_text(main_output.db, main_db);
+        starter_int_text((int32_t)(plat_master() * 100u / 4096u), master);
+        if (starter_glo_page == 1u) {
+            fm_standard_render_main_output(&elk_render_ops, &model);
+            return;
+        }
+    }
+
+    if (starter_fx && fm_calibration_active(
                    &starter_library_fx_calibration)) {
         const FmCalibrationDescriptor *descriptor =
             starter_library_fx_descriptor();
@@ -1139,55 +1198,81 @@ static void starter_draw(void)
             };
             fm_standard_render_calibration(&elk_render_ops, &model);
         }
-    } else if (starter_fx) {
-        fm_render_text(&elk_render_ops, 8, 10, "FOUNDATION FX",
-                       FM_RENDER_TITLE);
+        return;
+    }
+
+    if (starter_fx) {
+        char formatted[FM_FX_PARAMETER_COUNT][16];
+        char page_number[4];
+        const char *parameter_values[FM_FX_PARAMETER_COUNT];
+        uint8_t parameter_bars[FM_FX_PARAMETER_COUNT];
+        const FmFxDescriptor *descriptor = starter_fx_render_descriptor(
+            library_slot);
+
+        starter_int_text(starter_fx_page + 1u, page_number);
+        for (uint32_t parameter = 0u;
+             parameter < FM_FX_PARAMETER_COUNT; ++parameter) {
+            const FoundationLibraryParameter *source = parameter <
+                library_slot->descriptor->parameter_count
+                ? &library_slot->descriptor->parameters[parameter] : 0;
+            if (!source) {
+                parameter_values[parameter] = "--";
+                parameter_bars[parameter] = 0u;
+            } else if (parameter == 3u) {
+                parameter_values[parameter] = starter_fx_page ==
+                    FM_LIBRARY_FX_SLOT_RAD_BONE
+                    ? (library_slot->parameters[parameter]
+                        ? "MANUAL" : "AUTO")
+                    : (library_slot->parameters[parameter]
+                        ? "STEREO" : "MONO");
+                parameter_bars[parameter] = library_slot->parameters[
+                    parameter] ? 40u : 0u;
+            } else {
+                starter_int_text(library_slot->parameters[parameter],
+                                 formatted[parameter]);
+                parameter_values[parameter] = formatted[parameter];
+                parameter_bars[parameter] = starter_fx_parameter_bar(
+                    source, library_slot->parameters[parameter]);
+            }
+        }
+        {
+            const FmFxRenderModel model = {
+                descriptor,
+                starter_fx_page,
+                starter_fx_page == FM_LIBRARY_FX_SLOT_RAD_BONE
+                    ? "SLOT 1" : "SLOT 2",
+                library_slot->enabled ? "ACTIVE" : "BYPASS",
+                {
+                    parameter_values[0], parameter_values[1],
+                    parameter_values[2], parameter_values[3]
+                },
+                {
+                    parameter_bars[0], parameter_bars[1],
+                    parameter_bars[2], parameter_bars[3]
+                },
+                page_number,
+                "2"
+            };
+            fm_standard_render_fx(&elk_render_ops, &model);
+        }
+        return;
+    }
+
+    fm_render_begin(&elk_render_ops);
+    if (!starter_stagline) {
+        fm_render_rect(&elk_render_ops, 6, 6, 228, 228, FM_RENDER_RULE);
+        fm_render_rect(&elk_render_ops, 8, 8, 224, 224, FM_RENDER_DIM);
+    }
+    if (starter_stagline) {
+        starter_int_text(starter_stagline_page + 1u, stagline_page);
+        fm_standard_render_page_indicator(&elk_render_ops,
+                                          stagline_page, "5");
+    }
+    if (starter_stagline && starter_stagline_page == 0u) {
         fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 42, library_slot->descriptor->name,
-                       FM_RENDER_HEADING);
-        fm_render_text(&elk_render_ops, 8, 78,
-                       library_slot->descriptor->parameters[0].name,
-                       FM_RENDER_LABEL);
-        starter_int_text(library_slot->parameters[0], value);
-        fm_render_text(&elk_render_ops, 8, 98, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 68, 78,
-                       library_slot->descriptor->parameters[1].name,
-                       FM_RENDER_LABEL);
-        starter_int_text(library_slot->parameters[1], value);
-        fm_render_text(&elk_render_ops, 68, 98, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 128, 78,
-                       library_slot->descriptor->parameters[2].name,
-                       FM_RENDER_LABEL);
-        starter_int_text(library_slot->parameters[2], value);
-        fm_render_text(&elk_render_ops, 128, 98, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 188, 78,
-                       library_slot->descriptor->parameters[3].name,
-                       FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 188, 98,
-                       starter_fx_page == FM_LIBRARY_FX_SLOT_RAD_BONE
-                           ? (library_slot->parameters[3] ? "MANUAL" : "AUTO")
-                           : (library_slot->parameters[3] ? "STEREO" : "MONO"),
-                       FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 144,
-                       starter_fx_page == FM_LIBRARY_FX_SLOT_RAD_BONE
-                           ? "SLOT 1" : "SLOT 2",
-                       FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 164,
-                       library_slot->enabled ? "ACTIVE" : "BYPASS",
-                       FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 196,
-                       "SELECT: ACTIVE / BYPASS", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222,
-                       starter_fx_page == FM_LIBRARY_FX_SLOT_RAD_BONE
-                           ? "K1 RATE / K2 FB / K3 SHIFT / K4 MODE"
-                           : "K1 RATE / K2 DEPTH / K3 MIX / K4 MODE",
-                       FM_RENDER_DIM);
-    } else if (starter_stagline && starter_stagline_page == 0u) {
-        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
-                       FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 10, "ALWAYS ON EFFECT",
-                       FM_RENDER_LABEL);
+                       FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 8, 42, "STAGLINE ENSEMBLE",
                        FM_RENDER_HEADING);
         fm_render_text(&elk_render_ops, 8, 96, "GAIN", FM_RENDER_LABEL);
@@ -1216,7 +1301,7 @@ static void starter_draw(void)
         starter_hz_text(starter_ensemble_low_rate, 0u, low_hz);
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
+        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "LFO MODULATION",
                        FM_RENDER_HEADING);
@@ -1240,7 +1325,7 @@ static void starter_draw(void)
     } else if (starter_stagline && starter_stagline_page == 2u) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
+        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 1",
                        FM_RENDER_HEADING);
@@ -1262,7 +1347,7 @@ static void starter_draw(void)
     } else if (starter_stagline && starter_stagline_page == 3u) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
+        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 2",
                        FM_RENDER_HEADING);
@@ -1284,7 +1369,7 @@ static void starter_draw(void)
     } else if (starter_stagline) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 176, 10, "HOME EXIT",
+        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 3",
                        FM_RENDER_HEADING);
