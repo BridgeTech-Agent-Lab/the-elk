@@ -52,8 +52,8 @@ product from any of those manufacturers.
   input GAIN and the 120/180-degree phase relationship, independent high/low
   LFO frequency and level, and level, pan, and EQ selection for all three
   delay lines. Stagline is full-wet in this model and uses three short
-  modulated delay lines with two de-phased LFOs. The player pages currently
-  label it `ELKORUS ENSEMBLE`.
+  modulated delay lines with two de-phased LFOs. The player pages label it
+  `STAGLINE ENSEMBLE`.
 - GLO exposes MAIN output trim from -24 dB through 0 dB. The product boots at
   -24 dB and K1 adjusts the trim while the GLO page is active.
 - Explicit Bass/Perc note-priority and retrigger behavior.
@@ -199,8 +199,10 @@ candidate was `27-balanced-dl2-center.wav`:
 The preceding candidate was 7.19 dB louder on the right channel. Centering
 Delay Line 2 reduced the measured imbalance to 0.80 dB while retaining a
 clearly stereo output. Neither candidate clipped, and the 27-second capture
-remained balanced across its full duration. These settings are now the
-compiled Stagline defaults and are the reference point for future changes.
+remained balanced across its full duration. The current compiled defaults are
+now level 64 for Delay Line 1, level 97 for Delay Line 2, and level 86 for
+Delay Line 3; the accepted pans and EQ1 selections remain unchanged. These
+settings are the current reference point for future changes.
 
 The calibration result is an electrical balance reference, not a requirement
 that every future sound be narrow or centered. A later preset may deliberately

@@ -82,7 +82,7 @@ product-specific effect and is not required to use the generic Foundation
 Library FX CAL page.
 
 The current FM-1 implementation is called Stagline in the product engineering
-notes and is labelled `ELKORUS ENSEMBLE` in the player interface. Its five
+notes and is labelled `STAGLINE ENSEMBLE` in the player interface. Its five
 player-facing pages and calibrated defaults are implemented and hardware
 tested. The name describes our clean-room behavioral model; it does not claim
 to be an official Synthoma product or implementation.
@@ -91,13 +91,14 @@ to be an official Synthoma product or implementation.
 
 The accepted first-pass calibration candidate was
 `27-balanced-dl2-center.wav`, recorded at MAIN -24 dB, Ensemble GAIN 64,
-120-degree phase, and EQ1 on all three lines. Its defaults are:
+120-degree phase, and EQ1 on all three lines. The current compiled defaults,
+after the later level calibration, are:
 
 | Line | Level | Pan | EQ |
 | --- | ---: | ---: | --- |
-| DL1 | 98 | 7 | EQ1 |
-| DL2 | 127 | 64 | EQ1 |
-| DL3 | 112 | 121 | EQ1 |
+| DL1 | 64 | 7 | EQ1 |
+| DL2 | 97 | 64 | EQ1 |
+| DL3 | 86 | 121 | EQ1 |
 
 The preceding candidate measured 7.19 dB right-heavy. Centering DL2 reduced
 the imbalance to 0.80 dB, with no clipping and useful stereo separation. The

@@ -49,21 +49,21 @@ static uint8_t starter_howlin_phase;
 static uint8_t starter_howlin_frame;
 static uint32_t starter_howlin_next_ms;
 static int8_t starter_octave;
-static uint8_t starter_controls[4] = {127u, 32u, 64u, 0u};
+static uint8_t starter_controls[4] = {127u, 48u, 64u, 32u};
 static uint8_t starter_ensemble_gain = 64u;
 static uint8_t starter_ensemble_phase;
 static uint8_t starter_ensemble_high_rate = 10u;
 static uint8_t starter_ensemble_high_level = 32u;
 static uint8_t starter_ensemble_low_rate;
 static uint8_t starter_ensemble_low_level = 64u;
-/* Calibrated default from 27-balanced-dl2-center.wav. */
-static uint8_t starter_ensemble_line1_level = 98u;
+/* Current calibrated Stagline defaults. */
+static uint8_t starter_ensemble_line1_level = 64u;
 static uint8_t starter_ensemble_line1_pan = 7u;
 static uint8_t starter_ensemble_line1_eq;
-static uint8_t starter_ensemble_line2_level = 127u;
+static uint8_t starter_ensemble_line2_level = 97u;
 static uint8_t starter_ensemble_line2_pan = 64u;
 static uint8_t starter_ensemble_line2_eq;
-static uint8_t starter_ensemble_line3_level = 112u;
+static uint8_t starter_ensemble_line3_level = 86u;
 static uint8_t starter_ensemble_line3_pan = 121u;
 static uint8_t starter_ensemble_line3_eq;
 static FmEncoderAcceleration starter_encoder_acceleration[NE];
@@ -1062,22 +1062,22 @@ void app_init(void)
     for (uint32_t role = 0; role < NE; ++role)
         starter_encoder_acceleration[role] = (FmEncoderAcceleration){0};
     starter_controls[0] = 127u;
-    starter_controls[1] = 32u;
+    starter_controls[1] = 48u;
     starter_controls[2] = 64u;
-    starter_controls[3] = 0u;
+    starter_controls[3] = 32u;
     starter_ensemble_gain = 64u;
     starter_ensemble_phase = 0u;
     starter_ensemble_high_rate = 10u;
     starter_ensemble_high_level = 32u;
     starter_ensemble_low_rate = 0u;
     starter_ensemble_low_level = 64u;
-    starter_ensemble_line1_level = 98u;
+    starter_ensemble_line1_level = 64u;
     starter_ensemble_line1_pan = 7u;
     starter_ensemble_line1_eq = 0u;
-    starter_ensemble_line2_level = 127u;
+    starter_ensemble_line2_level = 97u;
     starter_ensemble_line2_pan = 64u;
     starter_ensemble_line2_eq = 0u;
-    starter_ensemble_line3_level = 112u;
+    starter_ensemble_line3_level = 86u;
     starter_ensemble_line3_pan = 121u;
     starter_ensemble_line3_eq = 0u;
     {
