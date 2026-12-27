@@ -14,6 +14,18 @@ tap OCT+
 expect octave 1
 tap OCT-
 expect octave 0
+tap OCT-
+expect octave -1
+tap OCT+
+expect octave 0
+tap OCT+
+expect octave 1
+tap OCT-
+expect octave 0
+tap OCT-
+expect octave -1
+tap OCT+
+expect octave 0
 key w0 down
 wait 100
 expect note 53

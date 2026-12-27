@@ -645,6 +645,7 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_howlin_phase);
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
     signature = fm_display_signature_mix(signature, main_output.db);
+    signature = fm_display_signature_mix(signature, product_note);
     signature = fm_display_signature_mix(signature, starter_octave);
     signature = fm_display_signature_mix(signature, starter_ensemble_gain);
     signature = fm_display_signature_mix(signature, starter_ensemble_phase);
@@ -720,7 +721,12 @@ static void starter_draw(void)
             fm_render_text(&elk_render_ops, 48, 156, "--",
                            FM_RENDER_DIM);
         }
-        fm_render_text(&elk_render_ops, 8, 190, "DEV MIDI RANGE 0..127",
+        fm_render_text(&elk_render_ops, 8, 190, "OCTAVE",
+                       FM_RENDER_LABEL);
+        starter_int_text(starter_octave, value);
+        fm_render_text(&elk_render_ops, 64, 190, value,
+                       FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 104, 190, "MIDI 0..127",
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222, "HOME EXIT", FM_RENDER_DIM);
     } else if (starter_glo) {
