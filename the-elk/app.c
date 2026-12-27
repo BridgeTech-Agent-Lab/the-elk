@@ -281,6 +281,17 @@ static void starter_int_text(int32_t value, char *out)
     *out = 0;
 }
 
+static void starter_spread_text(char *out)
+{
+    starter_int_text(starter_fingerbot_spread, out);
+    while (*out)
+        ++out;
+    *out++ = '/';
+    *out++ = '1';
+    *out++ = '6';
+    *out = 0;
+}
+
 static void starter_note_name(int32_t note, char *out)
 {
     static const char *const pitch_name[12] = {
@@ -1140,13 +1151,15 @@ static void starter_draw_seq(void)
     const StarterFingerbotChord *chord =
         &starter_fingerbot_chords[starter_fingerbot_chord];
     char note_count[12];
+    char spread[12];
 
     starter_int_text(starter_fingerbot_target_count(chord), note_count);
+    starter_spread_text(spread);
     const FmStandardFamilyRenderModel model = {
         starter_fingerbot ? "CHORD MAKER: ON" : "CHORD MAKER: OFF",
         "ACTIVE",
         {"CHORD", "SPREAD", "NOTES", 0},
-        {chord->label, "1/16", note_count, 0},
+        {chord->label, spread, note_count, 0},
         starter_arp_enabled ? "FINGERBOT ARP: ON" : "FINGERBOT ARP: OFF",
         "HOME: EXIT FINGERBOT",
         0,
