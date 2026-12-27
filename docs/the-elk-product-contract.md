@@ -46,8 +46,8 @@ product from any of those manufacturers.
   the centered blend to Shimmer emphasis while preserving total bank level.
 - The HOME page uses K1 for Strings level, K2 for Solo/Bass level, K3 for
   Tone, and K4 for the shared DECAY control. DECAY is a 0–127 release
-  control: strings range from approximately 25 ms to 6 seconds, while
-  Bass/Perc remains bounded to approximately 25–700 ms. The five-page
+  control: strings range from approximately 250 ms to 6 seconds, while
+  Bass/Perc remains bounded to approximately 25–350 ms. The five-page
   Stagline FX family now exposes
   input GAIN and the 120/180-degree phase relationship, independent high/low
   LFO frequency and level, and level, pan, and EQ selection for all three

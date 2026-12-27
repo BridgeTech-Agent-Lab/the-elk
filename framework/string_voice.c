@@ -17,11 +17,11 @@ static const uint16_t voice_mix_gain_q15[FM_STRING_VOICE_COUNT + 1u] = {
 };
 
 /* The player-facing DECAY control is a release time. Keep the mapping
- * integer-only for the FM-1 target: 25 ms at zero and 6 s at 127. */
+ * integer-only for the FM-1 target: 250 ms at zero and 6 s at 127. */
 static uint32_t string_release_step_q16(uint8_t release)
 {
     uint32_t squared = (uint32_t)release * (uint32_t)release;
-    uint32_t duration_ms = 25u + (squared * 5975u) / 16129u;
+    uint32_t duration_ms = 250u + (squared * 5750u) / 16129u;
     uint32_t frames = (duration_ms * 441u + 9u) / 10u;
     uint32_t step = (65535u << 16) / frames;
 

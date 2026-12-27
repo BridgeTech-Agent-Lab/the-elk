@@ -11,11 +11,11 @@ static const uint32_t mono_semitone_increment[12] = {
 };
 
 /* Bass/Perc shares HOME DECAY with the strings, but stays tight: 25 ms at
- * zero and 700 ms at 127, matching the intended percussive character. */
+ * zero and 350 ms at 127, matching the intended percussive character. */
 static uint32_t mono_release_step_q16(uint8_t release)
 {
     uint32_t squared = (uint32_t)release * (uint32_t)release;
-    uint32_t duration_ms = 25u + (squared * 675u) / 16129u;
+    uint32_t duration_ms = 25u + (squared * 325u) / 16129u;
     uint32_t frames = (duration_ms * 441u + 9u) / 10u;
     uint32_t step = (65535u << 16) / frames;
 
