@@ -9,6 +9,17 @@ press EDIT
 reboot
 wait 30
 expect dev_ui 1
+# DEV keeps the physical octave controls active and shows all accepted notes.
+expect octave 0
+tap OCT+
+expect octave 1
+tap OCT-
+expect octave 0
+key w0 down
+wait 100
+expect last_note 53
+expect note 53
+key w0 up
 # DEV diagnostics deliberately accept the complete MIDI note range.
 midi USB 90 17 7F
 wait 100
