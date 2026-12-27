@@ -1193,6 +1193,10 @@ void app_frame(void)
             starter_dev = 1u;
     }
     starter_apply_midi_policy();
+    /* Keep MIDI diagnostics responsive even when the audio callback is
+     * temporarily idle.  The render path also drains the queue for normal
+     * low-latency playing; this is only a fallback for the UI/input frame. */
+    starter_drain_midi();
     fm_touch_poll();
     fm_input_pump_touch(&starter_input, fm_touch_keys());
     FmGestureEvents events = fm_gesture_update(
