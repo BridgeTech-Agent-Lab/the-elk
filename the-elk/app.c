@@ -45,6 +45,7 @@ static uint8_t starter_credits;
 static uint8_t starter_glo;
 static uint8_t starter_glo_page;
 static uint8_t starter_midi_channel_slot;
+static uint8_t starter_seq;
 static uint8_t starter_fx;
 static uint8_t starter_fx_page;
 static FmCalibrationState starter_library_fx_calibration;
@@ -635,6 +636,8 @@ static void starter_fingerbot_start(int note, uint8_t velocity)
 static void starter_fingerbot_set_enabled(uint8_t enabled)
 {
     if (enabled) {
+        if (starter_fingerbot)
+            return;
         starter_fingerbot = 1u;
         starter_fingerbot_root = -1;
         starter_fingerbot_velocity = 127u;
@@ -645,6 +648,8 @@ static void starter_fingerbot_set_enabled(uint8_t enabled)
         if (starter_arp_enabled)
             fm_arp_start(&starter_arpeggiator);
     } else {
+        if (!starter_fingerbot)
+            return;
         starter_fingerbot_clear_chord();
         starter_fingerbot = 0u;
         if (starter_arp_enabled)
@@ -720,6 +725,7 @@ static void starter_input_panic(void *context)
     fm_dev_clear_note(&starter_dev_state);
     fm_arp_panic(&starter_arpeggiator);
     starter_arp_enabled = 0u;
+    starter_seq = 0u;
     starter_fingerbot = 0u;
     starter_fingerbot_root = -1;
     starter_fingerbot_note_count = 0u;
@@ -1057,6 +1063,7 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_howlin_phase);
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
     signature = fm_display_signature_mix(signature, starter_fingerbot);
+    signature = fm_display_signature_mix(signature, starter_seq);
     signature = fm_display_signature_mix(signature,
                                          (uint32_t)(starter_fingerbot_root + 1));
     signature = fm_display_signature_mix(signature,
@@ -1198,7 +1205,7 @@ static void starter_draw(void)
         return;
     }
 
-    if (starter_fingerbot) {
+    if (starter_seq) {
         starter_draw_seq();
         return;
     }
@@ -1548,7 +1555,7 @@ static void starter_update_lights(void)
     else if (starter_dev)
         bright_buttons |= (1u << B_EDIT) | (1u << B_HOME)
             | (1u << B_SEL);
-    else if (starter_fingerbot)
+    else if (starter_seq)
         bright_buttons |= (1u << B_SEQ) | (1u << B_HOME);
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME);
@@ -1638,6 +1645,7 @@ void app_init(void)
     starter_glo = 0u;
     starter_glo_page = 0u;
     starter_midi_channel_slot = 0u;
+    starter_seq = 0u;
     starter_fx = 0u;
     starter_fx_page = 0u;
     fm_calibration_init(&starter_library_fx_calibration);
@@ -1834,6 +1842,19 @@ void app_frame(void)
     if (!starter_howlin_active && !starter_credits && !starter_dev) {
         if (events.short_press & (1u << B_ARP))
             starter_arp_set_enabled(!starter_arp_enabled);
+        if (events.short_press & (1u << B_SEQ)) {
+            if (starter_seq) {
+                starter_seq = 0u;
+                starter_fingerbot_set_enabled(0u);
+            } else {
+                starter_seq = 1u;
+                starter_fingerbot_set_enabled(1u);
+                starter_glo = 0u;
+                starter_fx = 0u;
+                fm_calibration_exit(&starter_library_fx_calibration);
+                starter_stagline = 0u;
+            }
+        }
     }
     if (starter_howlin_active) {
         if (events.short_press & (1u << B_HOME))
@@ -1848,17 +1869,16 @@ void app_frame(void)
             fm_dev_next_page(&starter_dev_state);
         else
             starter_update_octave(events.pressed);
-    } else if (starter_fingerbot) {
+    } else if (starter_seq) {
         starter_update_octave(events.pressed);
-        if ((events.short_press & (1u << B_HOME))
-            || (events.short_press & (1u << B_SEQ)))
-            starter_fingerbot_set_enabled(0u);
+        if (events.short_press & (1u << B_HOME))
+            starter_seq = 0u;
         else if (events.short_press & (1u << B_GLO)) {
-            starter_fingerbot_set_enabled(0u);
+            starter_seq = 0u;
             starter_glo = 1u;
             starter_glo_page = 0u;
         } else if (events.short_press & (1u << B_FX)) {
-            starter_fingerbot_set_enabled(0u);
+            starter_seq = 0u;
             starter_fx = 1u;
             starter_fx_page = 0u;
             fm_library_fx_select(&library_fx, starter_fx_page);
@@ -1870,10 +1890,7 @@ void app_frame(void)
         else if (events.short_press & (1u << B_GLO))
             starter_glo_page = (starter_glo_page + 1u)
                 % THE_ELK_GLO_PAGE_COUNT;
-        else if (events.short_press & (1u << B_SEQ)) {
-            starter_glo = 0u;
-            starter_fingerbot_set_enabled(1u);
-        } else if (events.short_press & (1u << B_FX)) {
+        else if (events.short_press & (1u << B_FX)) {
             starter_glo = 0u;
             starter_fx = 1u;
             starter_fx_page = 0u;
@@ -1898,10 +1915,6 @@ void app_frame(void)
             fm_calibration_exit(&starter_library_fx_calibration);
             starter_glo = 1u;
             starter_glo_page = 0u;
-        } else if (events.short_press & (1u << B_SEQ)) {
-            starter_fx = 0u;
-            fm_calibration_exit(&starter_library_fx_calibration);
-            starter_fingerbot_set_enabled(1u);
         } else if (events.short_press & (1u << B_SEL))
             fm_calibration_advance(&starter_library_fx_calibration,
                                    starter_library_fx_descriptor());
@@ -1916,8 +1929,6 @@ void app_frame(void)
     } else if (events.short_press & (1u << B_GLO)) {
         starter_glo = 1u;
         starter_glo_page = 0u;
-    } else if (events.short_press & (1u << B_SEQ)) {
-        starter_fingerbot_set_enabled(1u);
     } else if (events.long_press & (1u << B_FX)) {
         starter_stagline = 1u;
         starter_stagline_page = 0u;
@@ -2042,15 +2053,15 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "seq_page")) {
-        *got = starter_fingerbot;
+        *got = starter_seq;
         return 1;
     }
     if (!__builtin_strcmp(what, "seq_page_number")) {
-        *got = starter_fingerbot ? 1 : 0;
+        *got = starter_seq ? 1 : 0;
         return 1;
     }
     if (!__builtin_strcmp(what, "seq_page_count")) {
-        *got = starter_fingerbot ? 1 : 0;
+        *got = starter_seq ? 1 : 0;
         return 1;
     }
     if (!__builtin_strcmp(what, "fingerbot_spread")) {
