@@ -565,7 +565,7 @@ static void starter_draw_howlin(void)
     cv_blit(0, 0);
 }
 
-static void starter_howlin_audio_start(void)
+static void starter_howlin_select_audio(void)
 {
 #ifdef PLAT_HOST
     starter_howlin_audio_clip = 0u;
@@ -574,6 +574,10 @@ static void starter_howlin_audio_start(void)
         (plat_ms() % THE_ELK_HOWLIN_AUDIO_RANDOM_DENOMINATOR)
         < THE_ELK_HOWLIN_AUDIO_ALTERNATE_CHANCE;
 #endif
+}
+
+static void starter_howlin_audio_start(void)
+{
     starter_howlin_background_only_until_ms = starter_howlin_audio_clip
         ? plat_ms() + THE_ELK_HOWLIN_AUDIO_ALTERNATE_BACKGROUND_MS : 0u;
     starter_howlin_audio_active = 1u;
@@ -607,13 +611,18 @@ static int32_t starter_howlin_audio_sample(uint32_t master_q12)
 
 static void starter_howlin_start(void)
 {
+    uint32_t now_ms = plat_ms();
+
     starter_howlin_active = 1u;
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
-    starter_howlin_next_ms = plat_ms() + THE_ELK_HOWLIN_FORWARD_MS;
+    starter_howlin_next_ms = now_ms + THE_ELK_HOWLIN_FORWARD_MS;
     starter_howlin_audio_active = 0u;
     starter_howlin_audio_position = 0u;
     starter_howlin_background_only_until_ms = 0u;
+    starter_howlin_select_audio();
+    if (starter_howlin_audio_clip)
+        starter_howlin_audio_start();
 }
 
 static void starter_howlin_stop(void)
@@ -633,7 +642,8 @@ static void starter_howlin_tick(uint32_t now_ms)
         case THE_ELK_HOWLIN_FORWARD:
             if (starter_howlin_frame + 1u < howlin_elk_frame_count) {
                 ++starter_howlin_frame;
-                if (starter_howlin_frame == 7u)
+                if (starter_howlin_frame == 7u
+                    && !starter_howlin_audio_active)
                     starter_howlin_audio_start();
                 starter_howlin_next_ms += THE_ELK_HOWLIN_FORWARD_MS;
             } else {
@@ -660,6 +670,9 @@ static void starter_howlin_tick(uint32_t now_ms)
         default:
             starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
             starter_howlin_frame = 0u;
+            starter_howlin_select_audio();
+            if (starter_howlin_audio_clip)
+                starter_howlin_audio_start();
             starter_howlin_next_ms = now_ms + THE_ELK_HOWLIN_FORWARD_MS;
             break;
         }
@@ -1307,6 +1320,9 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_howlin_active);
     signature = fm_display_signature_mix(signature, starter_howlin_phase);
     signature = fm_display_signature_mix(signature, starter_howlin_frame);
+    signature = fm_display_signature_mix(signature,
+                                         starter_howlin_audio_active);
+    signature = fm_display_signature_mix(signature, starter_howlin_audio_clip);
     signature = fm_display_signature_mix(signature, starter_fingerbot);
     signature = fm_display_signature_mix(signature, starter_seq);
     signature = fm_display_signature_mix(signature, starter_fingerbot_chord);
@@ -1371,7 +1387,7 @@ static void starter_draw(void)
 
     if (starter_credits) {
         const FmCreditsRenderModel model = {
-            &elk_credits, "HAZE ANDERSON / OPENAI CODEX ASSISTANCE",
+            &elk_credits, "HAZE ANDERSON / OPEN CODEX ASSIST",
             elk_credits_decoration
         };
         fm_standard_render_credits(&elk_render_ops, &model);
