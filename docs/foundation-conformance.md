@@ -5,7 +5,7 @@ This product was generated from the Foundation native-product starter.
 ## Foundation snapshot
 
 - Source: `https://github.com/BridgeTech-Agent-Lab/foundation`
-- Commit: `cdb49b9ee5871ac93984c47fc506a3674b81d294`
+- Commit: `f26c70972c23e23af5012a48b2524f11910edb70`
 
 ## Adopted Foundation services
 
@@ -21,6 +21,8 @@ The Elk currently adopts the generated Foundation starter services:
 - shared `framework/arp.h` held-note arpeggiation, internal timing, and MIDI
   realtime handling;
 - Foundation GLO family ordering with MIDI MANAGEMENT before MAIN OUTPUT;
+- shared `framework/calibration.h` descriptor, bounds, and page-state helpers;
+- shared Foundation calibration renderer for the Rad Bone internal trimpot;
 - shared `framework/output.h` MAIN attenuation, applied after voice rendering
   with the −24 dB safe boot default.
 - pinned Foundation Library integration through the product-owned reusable FX

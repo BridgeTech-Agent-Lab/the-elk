@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: MPL-2.0 */
 #include "render.h"
 
+#include <string.h>
+
 #define CHECK(condition) do { if (!(condition)) return __LINE__; } while (0)
 
 typedef struct {
@@ -8,6 +10,9 @@ typedef struct {
     uint32_t texts;
     uint32_t rects;
     uint32_t ends;
+    uint8_t saw_cal_title;
+    uint8_t saw_cal_help;
+    uint8_t saw_cal_exit;
 } RenderLog;
 
 static void begin(void *context) { ++((RenderLog *)context)->begins; }
@@ -17,7 +22,12 @@ static void text(void *context, int32_t x, int32_t y, const char *value,
     RenderLog *log = context;
     (void)x;
     (void)y;
-    (void)value;
+    if (value && strcmp(value, "FX CAL") == 0)
+        ((RenderLog *)context)->saw_cal_title = 1u;
+    if (value && strcmp(value, "SEL: NEXT CALIBRATE") == 0)
+        ((RenderLog *)context)->saw_cal_help = 1u;
+    if (value && strcmp(value, "FX: NORMAL FX PAGE") == 0)
+        ((RenderLog *)context)->saw_cal_exit = 1u;
     (void)style;
     ++log->texts;
 }
@@ -48,13 +58,35 @@ int main(void)
         "UP", "ALL", "--", "--", "IDLE", "--", 0u, "1", "3"
     };
     FmFxRenderModel fx = {0};
+    FmMainOutputRenderModel output = {
+        "-24 dB", "-24 dB", "50", "-24..0", "K1", "LOW", "4", "4"
+    };
+    FmLfoRenderModel lfo = {
+        "LFO 1 / PITCH", "120", "64", "SINE", "0", "-----", "250",
+        "ACTIVE", "1", "2"
+    };
+    FmCalibrationRenderModel calibration = {
+        1u, "TEST FX", "1", "2", "MIX TRIMPOT", "127", "dry/wet"
+    };
+    FmCalibrationRenderModel inactive_calibration = {0};
     FmStubRenderModel stub = {"EDIT", "1", "2"};
 
     fm_standard_render_credits(&ops, &credits_model);
     fm_standard_render_midi(&ops, &midi);
+    fm_standard_render_main_output(&ops, &output);
+    fm_standard_render_lfo(&ops, &lfo);
     fm_standard_render_fx(&ops, &fx);
+    fm_standard_render_calibration(&ops, &calibration);
+    CHECK(log.begins == 6u && log.ends == 6u);
+    CHECK(log.saw_cal_title && log.saw_cal_help && log.saw_cal_exit);
+    {
+        uint32_t begins = log.begins;
+        uint32_t ends = log.ends;
+        fm_standard_render_calibration(&ops, &inactive_calibration);
+        CHECK(log.begins == begins && log.ends == ends);
+    }
     fm_standard_render_stub(&ops, &stub);
-    CHECK(log.begins == 4u && log.ends == 4u);
+    CHECK(log.begins == 7u && log.ends == 7u);
     CHECK(log.texts > 20u && log.rects >= 2u);
     return 0;
 }

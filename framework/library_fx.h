@@ -4,6 +4,7 @@
 
 #include <stdint.h>
 
+#include "calibration.h"
 #include "foundation_library/rad_bone.h"
 #include "foundation_library/tremolo.h"
 
@@ -55,6 +56,44 @@ static inline const FmLibraryFxSlot *fm_library_fx_current_const(
         return 0;
     return &fx->slots[fx->selected < FM_LIBRARY_FX_SLOT_COUNT
         ? fx->selected : 0u];
+}
+
+/* Adapt the selected Foundation Library calibration metadata to the shared
+ * Foundation page contract. The product continues to own the stored values;
+ * this helper only translates the descriptor shape used by the Library. */
+static inline const FmCalibrationDescriptor *
+fm_library_fx_calibration_descriptor(
+    const FmLibraryFx *fx, FmCalibrationDescriptor *descriptor,
+    FmCalibrationParameter *parameters, uint8_t capacity)
+{
+    const FmLibraryFxSlot *slot = fm_library_fx_current_const(fx);
+    const FoundationLibraryCalibrationDescriptor *source;
+    uint8_t count;
+
+    if (!descriptor || !parameters || !capacity) {
+        if (descriptor)
+            *descriptor = (FmCalibrationDescriptor){0};
+        return descriptor;
+    }
+    *descriptor = (FmCalibrationDescriptor){0};
+    if (!slot || !slot->descriptor || !(source = slot->descriptor->calibration))
+        return descriptor;
+    count = source->parameter_count;
+    if (count > capacity)
+        count = capacity;
+    if (count > FM_CALIBRATION_MAX_PARAMETERS)
+        count = FM_CALIBRATION_MAX_PARAMETERS;
+    for (uint8_t index = 0u; index < count; ++index) {
+        const FoundationLibraryCalibrationParameter *parameter =
+            &source->parameters[index];
+        parameters[index] = (FmCalibrationParameter){
+            parameter->id, parameter->name, parameter->unit,
+            parameter->minimum, parameter->maximum, parameter->initial
+        };
+    }
+    descriptor->parameter_count = count;
+    descriptor->parameters = parameters;
+    return descriptor;
 }
 
 static inline void fm_library_fx_init_slot(

@@ -5,6 +5,7 @@
 #include "identity.h"
 #include "version.h"
 #include "framework/arp.h"
+#include "framework/calibration.h"
 #include "framework/display.h"
 #include "framework/encoder.h"
 #include "framework/gesture.h"
@@ -44,8 +45,10 @@ static uint8_t starter_glo_page;
 static uint8_t starter_midi_channel_slot;
 static uint8_t starter_fx;
 static uint8_t starter_fx_page;
-static uint8_t starter_library_fx_calibration;
-static uint8_t starter_library_fx_calibration_page;
+static FmCalibrationState starter_library_fx_calibration;
+static FmCalibrationDescriptor starter_library_fx_calibration_descriptor;
+static FmCalibrationParameter starter_library_fx_calibration_parameters[
+    FM_CALIBRATION_MAX_PARAMETERS];
 static uint8_t starter_stagline;
 static uint8_t starter_stagline_page;
 static uint8_t starter_howlin_active;
@@ -738,6 +741,14 @@ static void starter_apply_midi_policy(void)
         FM_MIDI_INPUT_ALL, starter_dev);
 }
 
+static const FmCalibrationDescriptor *starter_library_fx_descriptor(void)
+{
+    return fm_library_fx_calibration_descriptor(
+        &library_fx, &starter_library_fx_calibration_descriptor,
+        starter_library_fx_calibration_parameters,
+        FM_CALIBRATION_MAX_PARAMETERS);
+}
+
 static void starter_drain_encoders(void)
 {
     FmLibraryFxSlot *library_slot = fm_library_fx_current(&library_fx);
@@ -784,18 +795,28 @@ static void starter_drain_encoders(void)
         } else if (role == EN_K1 && starter_glo && delta) {
             int32_t value = (int32_t)main_output.db + delta;
             fm_main_output_set_db(&main_output, value);
-        } else if (starter_fx && !starter_library_fx_calibration
+        } else if (starter_fx && !fm_calibration_active(
+                       &starter_library_fx_calibration)
                    && role == EN_SELECT && delta) {
             library_slot->enabled = delta > 0 ? 1u : 0u;
             if (!library_slot->enabled)
                 fm_library_fx_reset(&library_fx);
-        } else if (starter_fx && starter_library_fx_calibration
+        } else if (starter_fx && fm_calibration_active(
+                       &starter_library_fx_calibration)
                    && role == EN_K1 && delta) {
-            fm_library_fx_set_calibration(
-                &library_fx, starter_library_fx_calibration_page,
-                (int32_t)library_slot->calibration[
-                    starter_library_fx_calibration_page] + delta);
-        } else if (starter_fx && !starter_library_fx_calibration && delta
+            const FmCalibrationDescriptor *descriptor =
+                starter_library_fx_descriptor();
+            int32_t next;
+            uint8_t page = starter_library_fx_calibration.page;
+            const FmCalibrationParameter *parameter =
+                fm_calibration_parameter(descriptor, page);
+            if (parameter && fm_calibration_adjust(
+                    descriptor, page,
+                    library_slot->calibration[page - 1u], delta, &next))
+                fm_library_fx_set_calibration(&library_fx,
+                                              (uint8_t)(page - 1u), next);
+        } else if (starter_fx && !fm_calibration_active(
+                       &starter_library_fx_calibration) && delta
                    && role >= EN_K1 && role <= EN_K4) {
             uint32_t parameter = (uint32_t)(role - EN_K1);
             fm_library_fx_set_parameter(
@@ -915,9 +936,10 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_midi_channel_slot);
     signature = fm_display_signature_mix(signature, starter_fx);
     signature = fm_display_signature_mix(signature,
-                                         starter_library_fx_calibration);
+                                         fm_calibration_active(
+                                             &starter_library_fx_calibration));
     signature = fm_display_signature_mix(signature,
-                                         starter_library_fx_calibration_page);
+                                         starter_library_fx_calibration.page);
     signature = fm_display_signature_mix(signature, starter_stagline);
     signature = fm_display_signature_mix(signature, starter_stagline_page);
     signature = fm_display_signature_mix(signature, library_slot->enabled);
@@ -1079,28 +1101,39 @@ static void starter_draw(void)
                        FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 222,
                        "GLO: NEXT PAGE / HOME EXIT", FM_RENDER_DIM);
-    } else if (starter_fx && starter_library_fx_calibration) {
-        char calibration[12];
+    } else if (starter_fx && fm_calibration_active(
+                   &starter_library_fx_calibration)) {
+        const FmCalibrationDescriptor *descriptor =
+            starter_library_fx_descriptor();
+        const FmCalibrationParameter *parameter = fm_calibration_parameter(
+            descriptor, starter_library_fx_calibration.page);
+        char calibration_label[32];
+        char calibration_value[12];
+        char calibration_page[4];
+        char calibration_count[4];
+        uint8_t page_count = fm_calibration_page_count(descriptor);
 
-        fm_render_text(&elk_render_ops, 8, 10, "FOUNDATION FX",
-                       FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
-                       FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 42, library_slot->descriptor->name,
-                       FM_RENDER_HEADING);
-        fm_render_text(&elk_render_ops, 8, 78,
-                       starter_fx_page == FM_LIBRARY_FX_SLOT_RAD_BONE
-                           ? "PHASE MIX TRIMPOT" : "MIX TRIMPOT",
-                       FM_RENDER_LABEL);
+        fm_calibration_label(parameter ? parameter->name : "CALIBRATE",
+                             calibration_label, sizeof calibration_label);
         starter_int_text(
-            library_slot->calibration[starter_library_fx_calibration_page],
-            calibration);
-        fm_render_text(&elk_render_ops, 8, 104, calibration,
-                       FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 196,
-                       "SEL: NEXT CALIBRATE", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 222,
-                       "FX: NORMAL / HOME: EXIT", FM_RENDER_DIM);
+            parameter ? library_slot->calibration[
+                starter_library_fx_calibration.page - 1u] : 0,
+            calibration_value);
+        starter_int_text(starter_library_fx_calibration.page,
+                         calibration_page);
+        starter_int_text(page_count, calibration_count);
+        {
+            const FmCalibrationRenderModel model = {
+                1u,
+                library_slot->descriptor ? library_slot->descriptor->name : "FX",
+                calibration_page,
+                calibration_count,
+                calibration_label,
+                calibration_value,
+                parameter ? parameter->unit : ""
+            };
+            fm_standard_render_calibration(&elk_render_ops, &model);
+        }
     } else if (starter_fx) {
         fm_render_text(&elk_render_ops, 8, 10, "FOUNDATION FX",
                        FM_RENDER_TITLE);
@@ -1431,8 +1464,7 @@ void app_init(void)
     starter_midi_channel_slot = 0u;
     starter_fx = 0u;
     starter_fx_page = 0u;
-    starter_library_fx_calibration = 0u;
-    starter_library_fx_calibration_page = 0u;
+    fm_calibration_init(&starter_library_fx_calibration);
     starter_stagline = 0u;
     starter_stagline_page = 0u;
     starter_howlin_active = 0u;
@@ -1642,32 +1674,22 @@ void app_frame(void)
                 % THE_ELK_GLO_PAGE_COUNT;
     } else if (starter_fx) {
         starter_update_octave(events.pressed);
-        if (events.short_press & (1u << B_HOME))
+        if (events.short_press & (1u << B_HOME)) {
             starter_fx = 0u;
+            fm_calibration_exit(&starter_library_fx_calibration);
+        }
         else if (events.short_press & (1u << B_FX)) {
-            if (starter_library_fx_calibration) {
-                starter_library_fx_calibration = 0u;
+            if (fm_calibration_active(&starter_library_fx_calibration)) {
+                fm_calibration_exit(&starter_library_fx_calibration);
             } else {
                 starter_fx_page = (starter_fx_page + 1u)
                     % FM_LIBRARY_FX_SLOT_COUNT;
                 fm_library_fx_select(&library_fx, starter_fx_page);
             }
         }
-        else if (starter_library_fx_calibration
-                 && (events.short_press & (1u << B_SEL))) {
-            const FmLibraryFxSlot *library_slot =
-                fm_library_fx_current_const(&library_fx);
-            uint32_t count = library_slot->descriptor
-                && library_slot->descriptor->calibration
-                ? library_slot->descriptor->calibration->parameter_count : 1u;
-            if (count)
-                starter_library_fx_calibration_page =
-                    (starter_library_fx_calibration_page + 1u) % count;
-        } else if (!starter_library_fx_calibration
-                   && (events.short_press & (1u << B_SEL))) {
-            starter_library_fx_calibration = 1u;
-            starter_library_fx_calibration_page = 0u;
-        }
+        else if (events.short_press & (1u << B_SEL))
+            fm_calibration_advance(&starter_library_fx_calibration,
+                                   starter_library_fx_descriptor());
     } else if (starter_stagline) {
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
@@ -1835,12 +1857,13 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_cal_page")) {
-        *got = starter_fx && starter_library_fx_calibration;
+        *got = starter_fx && fm_calibration_active(
+            &starter_library_fx_calibration);
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_cal_page_number")) {
-        *got = starter_library_fx_calibration
-            ? starter_library_fx_calibration_page + 1u : 0;
+        *got = fm_calibration_active(&starter_library_fx_calibration)
+            ? starter_library_fx_calibration.page : 0;
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_cal_param0")) {

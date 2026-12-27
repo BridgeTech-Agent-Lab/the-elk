@@ -7,6 +7,8 @@ int main(void)
 {
     FmLibraryFx fx;
     FmLibraryFxSlot *slot;
+    FmCalibrationDescriptor calibration;
+    FmCalibrationParameter calibration_parameters[FM_CALIBRATION_MAX_PARAMETERS];
     int32_t lr[256];
     int32_t direct_left[128];
     int32_t direct_right[128];
@@ -15,6 +17,13 @@ int main(void)
 
     fm_library_fx_init(&fx, 48000u);
     slot = fm_library_fx_current(&fx);
+    fm_library_fx_calibration_descriptor(
+        &fx, &calibration, calibration_parameters,
+        FM_CALIBRATION_MAX_PARAMETERS);
+    assert(fm_calibration_page_count(&calibration) == 1u);
+    assert(calibration.parameters[0].id != 0);
+    assert(calibration.parameters[0].minimum == 0);
+    assert(calibration.parameters[0].maximum == 127);
     assert(slot->descriptor == &foundation_library_rad_bone_effect);
     assert(slot->parameters[0] == 0u);
     assert(slot->parameters[1] == 32u);
