@@ -77,6 +77,25 @@ uses the base definition above; higher values add octave-displaced chord tones
 subject to the voice-range clamp. `NOTES` should report the actual generated
 count after that expansion and clamp, not merely the nominal Base tones value.
 
+## Proposed 6×6 Fingerbot matrix
+
+The proposed FM-1 layout places the 32 chord shapes in reading order and keeps
+four cells empty. The empty cells are reserved for future chord types or
+product functions.
+
+|  |  |  |  |  |  |
+|---|---|---|---|---|---|
+| `Maj` | `6` | `7` | `Maj7` | `9` | `Maj9` |
+| `Maj11` | `Maj13` | `m` | `m6` | `m7` | `mMaj7` |
+| `m7♭5` | `m9` | `m11` | `m13` | `dim` | `dim7` |
+| `7♭5` | `7♭9` | `sus2` | `sus4` | `7sus2` | `7sus4` |
+| `aug` | `aug7` | `7#5` | `7#9` | `3tone` | `<empty>` |
+| `3tone+9` | `6/9` | `9sus4` | `<empty>` | `<empty>` | `<empty>` |
+
+This is a visual/navigation proposal; the chord definitions remain the
+numbered vocabulary above. On the FM-1 display, flat labels may render with
+ASCII `b` (`m7b5`, `7b5`, `7b9`) if the selected font cannot display `♭`.
+
 ## Fingerbot design
 
 I recommend:
