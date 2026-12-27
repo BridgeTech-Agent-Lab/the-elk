@@ -121,12 +121,12 @@ wait 10
 expect octave 0
 tap OCT+
 expect octave 1
-key w26 down
+key 26 down
 wait 100
 expect note 91
 expect string_held 1
 expect string_active_voices 1
-key w26 up
+key 26 up
 wait 500
 expect string_held 0
 tap OCT+
@@ -151,7 +151,7 @@ key w0 down
 wait 100
 expect note 17
 expect bass_active 1
-expect string_held 0
+expect string_active_voices 0
 key w0 up
 tap OCT-
 expect octave -3
