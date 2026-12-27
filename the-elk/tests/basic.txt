@@ -199,7 +199,7 @@ expect fx_led 1
 expect fx_page_number 1
 expect octave 0
 expect library_fx_enabled 0
-expect library_fx_param0 64
+expect library_fx_param0 0
 expect library_fx_param1 32
 expect library_fx_param2 64
 expect library_fx_param3 0
@@ -207,7 +207,7 @@ turn K1 1
 turn K2 1
 turn K3 -1
 turn K4 1
-expect library_fx_param0 65
+expect library_fx_param0 1
 expect library_fx_param1 33
 expect library_fx_param2 63
 expect library_fx_param3 1
