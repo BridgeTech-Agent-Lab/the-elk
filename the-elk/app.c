@@ -766,6 +766,30 @@ static uint32_t starter_fingerbot_arp_target_mask(void)
     return (1u << starter_fingerbot_note_count) - 1u;
 }
 
+static uint32_t starter_fingerbot_active_key_mask(void)
+{
+    const int base_note = 53 + 12 * (int)starter_dev_state.octave;
+    uint32_t active_mask;
+    uint32_t keys = 0u;
+
+    if (!starter_fingerbot)
+        return 0u;
+    active_mask = starter_arp_enabled
+        ? starter_fingerbot_arp_played_mask
+        : starter_fingerbot_arp_target_mask();
+    for (uint32_t index = 0u;
+         index < starter_fingerbot_note_count; ++index) {
+        int key;
+
+        if (!(active_mask & (1u << index)))
+            continue;
+        key = (int)starter_fingerbot_notes[index] - base_note;
+        if (key >= 0 && key < NKEYS)
+            keys |= 1u << (uint32_t)key;
+    }
+    return keys;
+}
+
 static void starter_arp_note(void *context, int note)
 {
     int note_index;
@@ -1908,7 +1932,8 @@ static void starter_draw(void)
             const int32_t key_w = 13;
             const int32_t key_h = 32;
             const int32_t black_w = 8;
-            const uint32_t key_mask = starter_input.touch_keys;
+            const uint32_t key_mask = starter_input.touch_keys
+                | starter_fingerbot_active_key_mask();
 
             for (uint32_t white = 0u; white < 16u; ++white) {
                 uint8_t key = white_keys[white];
@@ -1960,31 +1985,7 @@ static void starter_update_lights(void)
                                        : THE_ELK_OCTAVE_MIN;
     const int octave_max = starter_dev ? THE_ELK_DEV_OCTAVE_MAX
                                        : THE_ELK_OCTAVE_MAX;
-    uint32_t fingerbot_keys = 0u;
-
-    if (starter_fingerbot) {
-        int base_note = 53 + 12 * (int)starter_dev_state.octave;
-        if (starter_arp_enabled) {
-            for (uint32_t index = 0u;
-                 index < starter_fingerbot_note_count; ++index) {
-                int key;
-
-                if (!(starter_fingerbot_arp_played_mask
-                      & (1u << index)))
-                    continue;
-                key = (int)starter_fingerbot_notes[index] - base_note;
-                if (key >= 0 && key < NKEYS)
-                    fingerbot_keys |= 1u << (uint32_t)key;
-            }
-        } else {
-            for (uint32_t index = 0u;
-                 index < starter_fingerbot_note_count; ++index) {
-                int key = (int)starter_fingerbot_notes[index] - base_note;
-                if (key >= 0 && key < NKEYS)
-                    fingerbot_keys |= 1u << (uint32_t)key;
-            }
-        }
-    }
+    uint32_t fingerbot_keys = starter_fingerbot_active_key_mask();
 
     if (starter_howlin_active)
         bright_buttons |= 1u << B_HOME;
