@@ -1053,6 +1053,19 @@ static const FmCalibrationDescriptor *starter_library_fx_descriptor(void)
         FM_CALIBRATION_MAX_PARAMETERS);
 }
 
+static void starter_library_fx_set_enabled(uint8_t slot_index,
+                                            uint8_t enabled)
+{
+    FmLibraryFxSlot *slot;
+
+    if (slot_index >= FM_LIBRARY_FX_SLOT_COUNT)
+        return;
+    slot = &library_fx.slots[slot_index];
+    slot->enabled = enabled;
+    if (!enabled && slot->descriptor && slot->descriptor->reset)
+        slot->descriptor->reset(&slot->state);
+}
+
 static void starter_drain_encoders(void)
 {
     FmLibraryFxSlot *library_slot = fm_library_fx_current(&library_fx);
@@ -1115,12 +1128,37 @@ static void starter_drain_encoders(void)
                     starter_fingerbot_start(starter_fingerbot_root,
                                             starter_fingerbot_velocity);
             }
+        } else if (!starter_dev && !starter_credits
+                   && !starter_howlin_active && !starter_glo
+                   && !starter_edit && !starter_seq && !starter_fx
+                   && !starter_stagline && role >= EN_K1 && role <= EN_K4
+                   && delta) {
+            if (role == EN_K1) {
+                starter_library_fx_set_enabled(
+                    FM_LIBRARY_FX_SLOT_RAD_BONE, delta > 0 ? 1u : 0u);
+            } else if (role == EN_K2) {
+                starter_library_fx_set_enabled(
+                    FM_LIBRARY_FX_SLOT_TREMOLO, delta > 0 ? 1u : 0u);
+            } else if (role == EN_K3) {
+                int32_t value = (int32_t)starter_controls[3] + delta;
+                if (value < 0)
+                    value = 0;
+                if (value > 127)
+                    value = 127;
+                starter_controls[3] = (uint8_t)value;
+            } else if (role == EN_K4) {
+                int32_t value = (int32_t)starter_arpeggiator.type + delta;
+                if (value < FM_ARP_TYPE_UP)
+                    value = FM_ARP_TYPE_UP;
+                if (value > FM_ARP_TYPE_RANDOM)
+                    value = FM_ARP_TYPE_RANDOM;
+                fm_arp_set_type(&starter_arpeggiator, (uint8_t)value);
+            }
         } else if (starter_fx && !fm_calibration_active(
                        &starter_library_fx_calibration)
                    && role == EN_SELECT && delta) {
-            library_slot->enabled = delta > 0 ? 1u : 0u;
-            if (!library_slot->enabled)
-                fm_library_fx_reset(&library_fx);
+            starter_library_fx_set_enabled(
+                library_fx.selected, delta > 0 ? 1u : 0u);
         } else if (starter_fx && fm_calibration_active(
                        &starter_library_fx_calibration)
                    && role == EN_K1 && delta) {
@@ -1363,6 +1401,10 @@ static void starter_draw(void)
     signature = fm_display_signature_mix(signature, starter_stagline);
     signature = fm_display_signature_mix(signature, starter_stagline_page);
     signature = fm_display_signature_mix(signature, library_slot->enabled);
+    signature = fm_display_signature_mix(signature,
+        library_fx.slots[FM_LIBRARY_FX_SLOT_RAD_BONE].enabled);
+    signature = fm_display_signature_mix(signature,
+        library_fx.slots[FM_LIBRARY_FX_SLOT_TREMOLO].enabled);
     for (uint32_t parameter = 0u; parameter < 4u; ++parameter)
         signature = fm_display_signature_mix(signature,
                                              library_slot->parameters[parameter]);
@@ -1794,23 +1836,31 @@ static void starter_draw(void)
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
     } else {
-        fm_render_text(&elk_render_ops, 8, 10, "STRING MACHINE",
+        static const char *const arp_type_names[] = {
+            "UP", "DOWN", "P-P", "RANDOM"
+        };
+        const char *phaser = library_fx.slots[
+            FM_LIBRARY_FX_SLOT_RAD_BONE].enabled ? "ACTIVE" : "BYPASS";
+        const char *tremolo = library_fx.slots[
+            FM_LIBRARY_FX_SLOT_TREMOLO].enabled ? "ACTIVE" : "BYPASS";
+
+        fm_render_text(&elk_render_ops, 8, 10,
+                       "SELECT: TOGGLE FINGERBOT",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 8, 42, APP_NAME, FM_RENDER_HEADING);
-        fm_render_text(&elk_render_ops, 8, 76, "K1 STRINGS", FM_RENDER_LABEL);
-        starter_int_text(starter_controls[0], value);
-        fm_render_text(&elk_render_ops, 160, 76, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 102, "K2 SOLO/BASS",
+        fm_render_text(&elk_render_ops, 8, 76, "K1 PHASER", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 160, 76, phaser, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 102, "K2 TREMOLO",
                        FM_RENDER_LABEL);
-        starter_int_text(starter_controls[1], value);
-        fm_render_text(&elk_render_ops, 160, 102, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 128, "K3 TONE", FM_RENDER_LABEL);
-        starter_int_text(starter_controls[2], value);
-        fm_render_text(&elk_render_ops, 160, 128, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 154, "K4 DECAY",
-                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 160, 102, tremolo, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 128, "K3 DECAY", FM_RENDER_LABEL);
         starter_int_text(starter_controls[3], value);
-        fm_render_text(&elk_render_ops, 160, 154, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 160, 128, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 154, "K4 ARP TYPE",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 160, 154,
+                       arp_type_names[starter_arpeggiator.type],
+                       FM_RENDER_VALUE);
         {
             static const uint8_t white_pitch_classes[7] = {0u, 2u, 4u, 5u,
                                                             7u, 9u, 11u};
@@ -2586,6 +2636,14 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "library_fx_enabled")) {
         *got = fm_library_fx_current_const(&library_fx)->enabled;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "rad_bone_enabled")) {
+        *got = library_fx.slots[FM_LIBRARY_FX_SLOT_RAD_BONE].enabled;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "tremolo_enabled")) {
+        *got = library_fx.slots[FM_LIBRARY_FX_SLOT_TREMOLO].enabled;
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_cal_page")) {

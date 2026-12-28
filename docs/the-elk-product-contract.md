@@ -45,10 +45,13 @@ product from any of those manufacturers.
   number and name from the keybed or MIDI input.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
   the centered blend to Shimmer emphasis while preserving total bank level.
-- The HOME page uses K1 for Strings level, K2 for Solo/Bass level, K3 for
-  Tone, and K4 for the shared DECAY control. DECAY is a 0–127 release
-  control: strings range from approximately 250 ms to 6 seconds, while
-  Bass/Perc remains bounded to approximately 25–350 ms. The five-page
+- The HOME page uses SELECT for Fingerbot on/off, K1 for Rad Bone phaser
+  bypass/active, K2 for Stereo Tremolo bypass/active, K3 for the shared
+  DECAY control, and K4 for the Foundation ARP pattern. DECAY is a 0–127
+  release control: strings range from approximately 250 ms to 6 seconds,
+  while Bass/Perc remains bounded to approximately 25–350 ms. The one-page
+  EDIT family retains K1 Strings, K2 Bass/Perc, K3 Tone, and K4 Decay as its
+  active voice controls. The five-page
   Stagline FX family now exposes
   input GAIN and the 120/180-degree phase relationship, independent high/low
   LFO frequency and level, and level, pan, and EQ selection for all three
@@ -159,8 +162,8 @@ Rad Bone's mono-source voicing remain before release-ready status.
 
 The player-facing interface should be immediate and Streichfett-inspired:
 
-- HOME page with Strings level, Solo/Bass level, Tone, and a simple MIDI
-  keybed display;
+- HOME page with direct Fingerbot, Library-effect, Decay, and ARP controls,
+  plus a simple MIDI keybed display;
 - short EDIT opens the one-page Foundation EDIT family with the same active
   Strings, Bass/Perc, Tone, and Decay controls as HOME; HOME exits the page;
   EDIT, GLO, and FX remain directly reachable peers with illuminated entry

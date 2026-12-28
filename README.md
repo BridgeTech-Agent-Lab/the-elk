@@ -30,17 +30,20 @@ MIDI 0–127 range for diagnostics; normal playing accepts F0–G6.
 
 On the HOME page:
 
-- K1 controls Strings level.
-- K2 controls Solo/Bass level.
-- K3 controls Tone.
-- K4 controls the shared Decay release.
+- The upper line says `SELECT: TOGGLE FINGERBOT`; turn SELECT to toggle
+  Fingerbot.
+- K1 activates or bypasses the Rad Bone phaser.
+- K2 activates or bypasses Stereo Tremolo.
+- K3 controls the shared Decay release.
+- K4 selects the Foundation ARP pattern.
 - OCT− and OCT+ shift the playing range.
 
 Short EDIT opens the one-page Foundation EDIT family. It provides the same
-four active controls as HOME: K1 Strings, K2 Bass/Perc, K3 Tone, and K4
-Decay. HOME exits EDIT. Hold EDIT on HOME to open Credits. Press HOME to
-leave Credits or any other utility page. EDIT, GLO, and FX are peer entry
-pages: each exposes the other two through its illuminated short-press buttons.
+four active voice controls formerly presented on HOME: K1 Strings, K2
+Bass/Perc, K3 Tone, and K4 Decay. HOME exits EDIT. Hold EDIT on HOME to open
+Credits. Press HOME to leave Credits or any other utility page. EDIT, GLO,
+and FX are peer entry pages: each exposes the other two through its
+illuminated short-press buttons.
 
 Press ARP to toggle the Foundation arpeggiator. While it is on, held notes
 are routed through the existing bass/string voice split and repeated at the

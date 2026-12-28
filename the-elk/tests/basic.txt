@@ -302,23 +302,28 @@ expect octave 0
 tap OCT+
 expect octave 0
 
-# Player-facing K controls are bounded and K1 also scales string output.
-expect strings_level 127
-expect solo_level 48
-expect tone 64
+# HOME now provides direct effect and performance controls. The original
+# Strings, Bass/Perc, and Tone controls remain available on EDIT.
+expect rad_bone_enabled 0
+expect tremolo_enabled 0
 expect decay 32
-turn K1 -20
-turn K2 10
+expect arp_type 0
+turn K1 1
+expect rad_bone_enabled 1
+turn K1 -1
+expect rad_bone_enabled 0
+turn K2 1
+expect tremolo_enabled 1
+turn K2 -1
+expect tremolo_enabled 0
 turn K3 10
-turn K4 10
-expect strings_level 107
-expect solo_level 58
-expect tone 74
+turn K4 1
 expect decay 42
-# Voice-count assertions below test note ownership, not release tails. Return
-# DECAY to zero after verifying the new default and control response.
-turn K4 -42
-expect decay 0
+expect arp_type 1
+turn K3 -10
+turn K4 -1
+expect decay 32
+expect arp_type 0
 
 # The Foundation ARP owns the held performance notes while enabled and feeds
 # the same bass/string routing as a directly played note.
