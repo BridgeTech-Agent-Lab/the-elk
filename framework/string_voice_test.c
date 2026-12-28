@@ -73,8 +73,8 @@ int main(void)
     fm_string_engine_render(&engine, block, 512u, 4096u);
     CHECK(fm_string_engine_active_voices(&engine) == FM_STRING_VOICE_COUNT);
     CHECK(engine.output_clip == 0u);
-    /* Notes 36..84 fill the 16 slots; the oldest retained note is 69. */
-    fm_string_engine_note_off(&engine, 69u);
+    /* Notes 36..84 fill the 20 slots; the oldest retained note is 65. */
+    fm_string_engine_note_off(&engine, 65u);
     for (uint32_t block_count = 0u; block_count < 22u; ++block_count)
         fm_string_engine_render(&engine, block, 512u, 4096u);
     CHECK(fm_string_engine_active_voices(&engine) == FM_STRING_VOICE_COUNT - 1u);

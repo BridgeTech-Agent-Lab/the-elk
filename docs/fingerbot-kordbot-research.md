@@ -141,7 +141,7 @@ Therefore, at Spread 16 the nominal counts are:
 `NOTES` displays the target count for the selected chord and Spread.
 The actual runtime count can be lower after octave expansion, range clamping,
 and duplicate removal. The 21-note seven-tone endpoint is the Fingerbot
-stress case. The Elk now caps the target at 16 notes to match its 16-voice
+stress case. The Elk now caps the target at 20 notes to match its 20-voice
 string engine; the separate Bass/Perc layer remains monophonic. The capped
 Spread 16 endpoint is asserted by the host contract and awaits hardware
 validation.
@@ -188,8 +188,8 @@ The current Fingerbot split behavior is:
 - The generated chord tones feed the string section.
 - Chord tones below C2 are folded upward by octaves into the string range.
 - Chord tones above G6 are discarded.
-- The 16-note string limit remains authoritative; Fingerbot target counts are
-  capped at 16 before range folding and duplicate removal.
+- The 20-note string limit remains authoritative; Fingerbot target counts are
+  capped at 20 before range folding and duplicate removal.
 
 This preserves the pressed bass root while allowing Fingerbot chords to sound properly through the string section.
 

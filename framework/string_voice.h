@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 enum {
-    FM_STRING_VOICE_COUNT = 16u,
+    FM_STRING_VOICE_COUNT = 20u,
     FM_STRING_BANK_COUNT = 3u,
     FM_STRING_VELOCITY_MAX = 127u
 };

@@ -106,7 +106,7 @@ are Stagline. There is no separate Stagline family or long-press entry route.
 The active product-owned string voice, fixed C3 split, MAIN trim, and Stagline
 Ensemble are documented in
 [`the-elk-product-contract.md`](the-elk-product-contract.md). The v1.0.0
-release candidate activates the 16-voice milestone, the complete five-page
+release candidate activates the 20-voice milestone, the complete five-page
 Stagline interface, the generated product artwork, two Foundation Library FX
 slots, and the completed Fingerbot MVP. Rad Bone's route
 and the Stereo Tremolo slot have passed native and hardware/audio validation,

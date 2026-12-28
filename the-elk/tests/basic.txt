@@ -435,7 +435,7 @@ expect fingerbot_target_count 9
 expect fingerbot_chord_count 6
 turn K1 7
 expect fingerbot_chord 7
-expect fingerbot_target_count 16
+expect fingerbot_target_count 20
 turn K1 -7
 expect fingerbot_chord 0
 turn K2 -15

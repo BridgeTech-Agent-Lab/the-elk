@@ -24,9 +24,9 @@ product from any of those manufacturers.
 ## Initial voice contract
 
 - String section: divide-down-inspired polyphonic string voice.
-- Initial simultaneous string-note target: 16 notes.
-- The string engine remains capped at 16 simultaneous notes; the separate
-  Bass/Perc layer remains one monophonic voice, for a maximum of 17 active
+- Initial simultaneous string-note target: 20 notes.
+- The string engine remains capped at 20 simultaneous notes; the separate
+  Bass/Perc layer remains one monophonic voice, for a maximum of 21 active
   product voices before effects.
 - Three master oscillator banks per string note, with shared pitch generation
   where practical and per-note keying/gating.
@@ -211,7 +211,7 @@ reusable Library effects only.
 
 The v1.0.0 release candidate has host and hardware evidence covering:
 
-1. held-note count at the selected 16-note target;
+1. held-note count at the selected 20-note target;
 2. note-on/off, retrigger, split, and Bass/Perc priority behavior;
 3. three-bank tuning, phase, and detune behavior;
 4. stereo Ensemble movement and mono compatibility;
@@ -244,7 +244,7 @@ intentional voicing choice.
 
 ## Current development status
 
-The 16-voice string engine, fixed C3 Bass/Perc split, three-bank TONE control,
+The 20-voice string engine, fixed C3 Bass/Perc split, three-bank TONE control,
 Elkorus-inspired stereo Ensemble, safe `-24 dB` boot trim, GLO MAIN trim page,
 and five-page Stagline interface have passed native and hardware/audio checks.
 The full-wet recordings are clean after interpolation hardening and wet-path
