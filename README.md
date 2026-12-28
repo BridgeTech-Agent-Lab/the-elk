@@ -45,7 +45,7 @@ Bass/Perc, K3 Tone, and K4 Decay. HOME exits EDIT. Hold EDIT on HOME to open
 Credits. Press HOME to leave Credits or any other utility page. EDIT, GLO,
 FX, and SEQ are peer entry pages. Their illuminated short-press navigation is:
 
-- HOME: EDIT, GLO, FX, SEQ
+- HOME: HOME, EDIT, GLO, FX, SEQ
 - HOME/Stagline pages: HOME, EDIT, GLO, FX, SEQ
 - EDIT: EDIT, GLO, FX, HOME, SEQ
 - GLO: GLO, FX, EDIT, HOME, SEQ

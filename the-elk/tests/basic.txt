@@ -95,6 +95,7 @@ tap HOME
 wait 10
 expect credits_page 0
 expect credits_home_led 0
+expect home_led 1
 
 # Short EDIT opens the Foundation EDIT family. It edits the same four
 # customer-facing controls as HOME; long EDIT remains reserved for Credits.

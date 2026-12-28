@@ -184,7 +184,7 @@ The final short-press navigation and LED contract is:
 
 | Page | Illuminated navigation buttons |
 |---|---|
-| HOME page 1 | EDIT, GLO, FX, SEQ |
+| HOME page 1 | HOME, EDIT, GLO, FX, SEQ |
 | HOME pages 2–6 / Stagline | HOME, EDIT, GLO, FX, SEQ |
 | EDIT | EDIT, GLO, FX, HOME, SEQ |
 | GLO | GLO, FX, EDIT, HOME, SEQ |

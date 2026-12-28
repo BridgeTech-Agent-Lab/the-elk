@@ -1964,7 +1964,7 @@ static void starter_update_lights(void)
             | (1u << B_SEL) | (1u << B_EDIT) | (1u << B_GLO)
             | (1u << B_SEQ);
     else
-        bright_buttons |= (1u << B_EDIT) | (1u << B_GLO)
+        bright_buttons |= (1u << B_HOME) | (1u << B_EDIT) | (1u << B_GLO)
             | (1u << B_FX) | (1u << B_SEQ);
     if (starter_arp_enabled && !starter_howlin_active && !starter_credits
         && !starter_dev)
