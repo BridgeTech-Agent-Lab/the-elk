@@ -766,34 +766,6 @@ static uint32_t starter_fingerbot_arp_target_mask(void)
     return (1u << starter_fingerbot_note_count) - 1u;
 }
 
-static uint32_t starter_fingerbot_home_keys(void)
-{
-    uint32_t active_mask;
-    uint32_t keys = 0u;
-
-    if (!starter_fingerbot)
-        return 0u;
-    active_mask = starter_arp_enabled
-        ? starter_fingerbot_arp_played_mask
-        : starter_fingerbot_arp_target_mask();
-    for (uint32_t index = 0u;
-         index < starter_fingerbot_note_count; ++index) {
-        int key;
-
-        if (!(active_mask & (1u << index)))
-            continue;
-        key = ((int)starter_fingerbot_notes[index] - THE_ELK_NOTE_MIN) % 12;
-        {
-            /* The HOME graphic ignores octave, so use one central visual
-             * position for each active pitch class. */
-            uint32_t display_key = (uint32_t)key + 12u;
-            if (display_key < NKEYS)
-                keys |= 1u << display_key;
-        }
-    }
-    return keys;
-}
-
 static void starter_arp_note(void *context, int note)
 {
     int note_index;
@@ -1936,8 +1908,7 @@ static void starter_draw(void)
             const int32_t key_w = 13;
             const int32_t key_h = 32;
             const int32_t black_w = 8;
-            const uint32_t key_mask = starter_input.touch_keys
-                | starter_fingerbot_home_keys();
+            const uint32_t key_mask = starter_input.touch_keys;
 
             for (uint32_t white = 0u; white < 16u; ++white) {
                 uint8_t key = white_keys[white];
