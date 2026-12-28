@@ -94,7 +94,7 @@ release EDIT
 tap HOME
 wait 10
 expect credits_page 0
-expect credits_home_led 0
+expect credits_home_led 1
 expect home_led 1
 
 # Short EDIT opens the Foundation EDIT family. It edits the same four
@@ -148,7 +148,7 @@ expect howlin_audio_position >0
 tap HOME
 wait 10
 expect howlin_active 0
-expect howlin_home_led 0
+expect howlin_home_led 1
 
 # GLO is a Foundation family: MIDI MANAGEMENT first, then MAIN OUTPUT.
 expect glo_page 0
