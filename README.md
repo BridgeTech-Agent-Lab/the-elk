@@ -6,6 +6,8 @@ The Elk is a 1970s-inspired stereo string machine for the M-VAVE FM-1. It is
 designed for lush, layered string sounds with a dedicated bass voice and a
 rich ensemble effect.
 
+For player instructions, see the [The Elk User Manual](docs/the-elk-manual.html).
+
 ## Features
 
 - Polyphonic string ensemble with three oscillator banks.
@@ -41,8 +43,9 @@ On the HOME page:
 
 Short EDIT opens the one-page Foundation EDIT family. It provides the same
 four active voice controls formerly presented on HOME: K1 Strings, K2
-Bass/Perc, K3 Tone, and K4 Decay. HOME exits EDIT. Hold EDIT on HOME to open
-Credits. Press HOME to leave Credits or any other utility page. EDIT, GLO,
+Bass/Perc, K3 Tone, and K4 Decay. HOME exits EDIT. Hold EDIT on the root HOME
+page to open Credits. Press HOME to leave Credits or any other utility page.
+EDIT, GLO,
 FX, and SEQ are peer entry pages. Their illuminated short-press navigation is:
 
 - HOME: HOME, EDIT, GLO, FX, SEQ
@@ -82,10 +85,11 @@ Library FX and Fingerbot families; HOME exits the active family.
 Use short FX to open the Foundation Library effects. FX cycles Rad Bone in
 slot 1 and Stereo Tremolo in slot 2; each page presents the controls supplied
 by its Foundation Library descriptor. Turn the SELECT encoder positive to
-activate the selected slot or negative to bypass it. Use HOME to cycle through
-the five-page Stagline ensemble editor, which provides gain, phase, high and
-low modulation, and controls for the three stereo delay lines. Use the second
-GLO page to adjust the MAIN output trim. From any FX page, short GLO and SEQ
+activate the selected slot or negative to bypass it. Use HOME to return to the
+HOME family; from the root HOME page, press HOME repeatedly to reach the five
+Stagline pages. Stagline provides gain, phase, high and low modulation, and
+controls for the three stereo delay lines. Use the second GLO page to adjust
+the MAIN output trim. From any FX page, short GLO and SEQ
 jump to the corresponding short-press families.
 
 For stereo ensemble effects, use headphones or USB audio. The built-in FM-1

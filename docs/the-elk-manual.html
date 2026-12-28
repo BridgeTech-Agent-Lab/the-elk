@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The Elk user manual for the M-VAVE FM-1.">
+  <title>The Elk User Manual</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <link rel="stylesheet" href="../assets/css/boaro.css">
+</head>
+<body class="boaro-page the-elk-page">
+  <header class="site-header">
+    <nav class="boaro-nav" aria-label="Primary navigation">
+      <a class="boaro-brand" href="../downloads.html">The Elk</a>
+      <a href="../install.html">Install</a>
+      <a href="the-elk-manual.html">User Manual</a>
+      <a href="../downloads.html">Downloads</a>
+    </nav>
+  </header>
+
+  <main>
+    <header class="page-header manual-page-header">
+      <div class="page-header-copy">
+        <p>M-VAVE FM-1 community firmware</p>
+        <h1>The Elk User Manual</h1>
+        <p>String machine, ensemble, effects, arpeggiator, and Fingerbot chord maker.</p>
+      </div>
+      <nav class="boaro-section-nav" aria-label="Manual sections">
+        <a href="#quick-start">Quick start</a>
+        <a href="#controls">Controls</a>
+        <a href="#home">HOME pages</a>
+        <a href="#fingerbot">Fingerbot</a>
+        <a href="#arp">ARP</a>
+        <a href="#effects">Effects</a>
+        <a href="#midi">MIDI</a>
+        <a href="#credits">Credits</a>
+      </nav>
+    </header>
+
+    <section id="quick-start">
+      <h2>Quick start</h2>
+      <ol>
+        <li>Connect headphones, an amplifier, or a mixer to the FM-1.</li>
+        <li>Turn the FM-1 output volume down before playing.</li>
+        <li>Press the keybed or send a MIDI note.</li>
+        <li>Use HOME, EDIT, GLO, FX, and SEQ to explore the instrument.</li>
+        <li>Use HOME repeatedly to browse the six HOME-family pages.</li>
+      </ol>
+      <p>
+        The Elk is a stereo string machine with a layered Bass/Perc voice, a
+        full-wet stereo ensemble, two reusable effects, a Foundation
+        arpeggiator, and a one-finger chord maker called Fingerbot.
+      </p>
+    </section>
+
+    <section id="safety">
+      <h2>Before you play</h2>
+      <ul>
+        <li>Start at a low listening level, especially when enabling an effect.</li>
+        <li>Use headphones or USB audio to hear the full stereo image. The built-in speaker is mono.</li>
+        <li>Raise the level gradually when connecting an amplifier, mixer, or interface.</li>
+        <li>Never interrupt an active firmware installation.</li>
+      </ul>
+      <p>
+        The installation page contains the current package checks and update
+        instructions.
+      </p>
+    </section>
+
+    <section id="controls">
+      <h2>FM-1 controls</h2>
+      <table>
+        <thead>
+          <tr><th>Control</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>MASTER</td><td>Controls the FM-1 output level.</td></tr>
+          <tr><td>HOME</td><td>Opens HOME or cycles the HOME family. From another page family, return to the root HOME page.</td></tr>
+          <tr><td>EDIT</td><td>Opens the one-page voice-control editor.</td></tr>
+          <tr><td>GLO</td><td>Opens the MIDI Management and MAIN Output pages.</td></tr>
+          <tr><td>FX</td><td>Opens and cycles the Library effects.</td></tr>
+          <tr><td>SEQ</td><td>Opens the Fingerbot page.</td></tr>
+          <tr><td>ARP</td><td>Toggles the Foundation arpeggiator.</td></tr>
+          <tr><td>OCT− / OCT+</td><td>Moves the playable range down or up.</td></tr>
+          <tr><td>SELECT</td><td>Toggles Fingerbot from the root HOME page or the Fingerbot page. On other pages it performs the control shown on screen.</td></tr>
+          <tr><td>K1–K4</td><td>Adjust the active page's four displayed controls.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        The illuminated buttons show the direct destinations available from
+        the current page. HOME-family pages keep HOME, EDIT, GLO, FX, and SEQ
+        available; the other families retain their corresponding peer routes.
+      </p>
+    </section>
+
+    <section id="home">
+      <h2>HOME family</h2>
+      <p>
+        The HOME family has six pages. Page 1 is the root Elk control page;
+        pages 2–6 are the five product-owned Stagline ensemble pages. Press
+        HOME repeatedly to move through all six pages. Stagline is part of the
+        HOME family, so it does not require a separate mode or long press.
+      </p>
+
+      <h3>Page 1/6 · Root HOME</h3>
+      <table>
+        <thead>
+          <tr><th>Control</th><th>Function</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>SELECT</td><td>Toggle Fingerbot on or off.</td></tr>
+          <tr><td>K1</td><td>Bypass or activate the Rad Bone phaser.</td></tr>
+          <tr><td>K2</td><td>Bypass or activate Stereo Tremolo.</td></tr>
+          <tr><td>K3</td><td>Set the shared Decay release. Higher values lengthen the string release and modestly lengthen Bass/Perc.</td></tr>
+          <tr><td>K4</td><td>Select the ARP pattern: UP, DOWN, P-P, or RANDOM.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        The root page also shows the current Fingerbot toggle instruction and
+        the active or bypassed state of the two Library effects.
+      </p>
+
+      <h3>Pages 2–6/6 · Stagline ensemble</h3>
+      <table>
+        <thead>
+          <tr><th>Page</th><th>Controls</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2/6 · Ensemble</td><td>K1 GAIN, K2 PHASE (120 or 180 degrees)</td></tr>
+          <tr><td>3/6 · LFO modulation</td><td>K1 HIGH FREQ, K2 HIGH LEVEL, K3 LOW FREQ, K4 LOW LEVEL</td></tr>
+          <tr><td>4/6 · Delay Line 1</td><td>K1 LEVEL, K2 PAN, K3 EQ</td></tr>
+          <tr><td>5/6 · Delay Line 2</td><td>K1 LEVEL, K2 PAN, K3 EQ</td></tr>
+          <tr><td>6/6 · Delay Line 3</td><td>K1 LEVEL, K2 PAN, K3 EQ</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Stagline is a full-wet stereo ensemble. Use headphones or USB audio
+        when evaluating its phase and stereo movement.
+      </p>
+    </section>
+
+    <section id="voice">
+      <h2>Voice controls and range</h2>
+      <p>
+        The Elk combines a polyphonic string section with a monophonic
+        Bass/Perc section. The normal playable range is F0–G6, shown by five
+        selectable F-to-G octave positions on the FM-1.
+      </p>
+      <ul>
+        <li>Bass/Perc: F0–C3.</li>
+        <li>String voice: C2–G6.</li>
+        <li>C2–C3 layers Bass/Perc and strings.</li>
+        <li>External MIDI uses the same normal product range.</li>
+      </ul>
+      <p>
+        Short EDIT opens the one-page voice editor. Its controls are K1
+        Strings, K2 Bass/Perc, K3 Tone, and K4 Decay. The EDIT page is useful
+        when you want to balance the two voices without changing the HOME
+        performance controls.
+      </p>
+    </section>
+
+    <section id="fingerbot">
+      <h2>Fingerbot chord maker</h2>
+      <p>
+        Fingerbot turns one held root into a selected chord. Press SEQ to open
+        its page; opening the page does not turn Fingerbot on. From the root
+        HOME page or the Fingerbot page, turn SELECT to toggle the chord maker.
+        The SEQ button remains illuminated while the Fingerbot page is open,
+        and its active state is shown on the page.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Control</th><th>Fingerbot function</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>K1</td><td>Cycle the 32 chord definitions. Turning counter-clockwise from Maj wraps to the final chord.</td></tr>
+          <tr><td>K2</td><td>Set SPREAD from 1–16. NOTES shows the nominal number of generated tones.</td></tr>
+          <tr><td>SELECT</td><td>Toggle CHORD MAKER on or off from HOME or SEQ.</td></tr>
+          <tr><td>ARP</td><td>Toggle the Fingerbot arpeggiator behavior while the chord maker is active.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        Fingerbot is monophonic at the input: hold one key or MIDI root at a
+        time. The pressed root follows the normal Bass/Perc and string split;
+        generated chord tones are voiced in the string range. Releasing the
+        root releases the generated chord.
+      </p>
+      <p>
+        The current chord vocabulary includes major, minor, seventh, major
+        seventh, extended, diminished, suspended, augmented, three-tone, and
+        related shapes. The display shows the selected chord name, spread,
+        note target, and Fingerbot ARP state.
+      </p>
+    </section>
+
+    <section id="arp">
+      <h2>ARP</h2>
+      <p>
+        Press ARP to toggle the Foundation arpeggiator. In normal play, hold
+        one or more notes and the arpeggiator repeats them using the selected
+        pattern and clock settings. The regular Bass/Perc and string split
+        remains active.
+      </p>
+      <p>
+        When Fingerbot is active, the selected chord notes join the arpeggio
+        one at a time. Each note remains held as later chord notes join, and
+        the complete generated chord releases when the root key is released.
+        Notes that fall within the physical keybed remain illuminated while
+        they are held.
+      </p>
+      <p>
+        The GLO MIDI Management page provides tempo, MIDI channel, clock
+        source, clock rate, and ARP pattern controls.
+      </p>
+    </section>
+
+    <section id="effects">
+      <h2>Library effects</h2>
+      <p>
+        Short FX opens the Foundation Library FX family. Press FX again to
+        select the next effect:
+      </p>
+      <ol>
+        <li><strong>Rad Bone</strong> — a Bad Stone-inspired phaser with Rate, Feedback, Manual Shift, and Auto/Manual controls.</li>
+        <li><strong>Stereo Tremolo</strong> — a stereo tremolo with its descriptor-defined controls.</li>
+      </ol>
+      <p>
+        Turn SELECT toward ACTIVE to enable the selected effect or toward
+        BYPASS to disable it. K1–K4 edit the controls displayed on the current
+        FX page. If an effect has a calibration page, press SEL from its normal
+        page to access it; press FX to return to the normal FX page. Use HOME
+        to return to the root HOME page.
+      </p>
+      <p>
+        The signal order is string voices and Bass/Perc, then Stagline, then
+        the enabled Library effects in slot order, and finally MAIN output.
+      </p>
+    </section>
+
+    <section id="midi">
+      <h2>GLO and MIDI</h2>
+      <p>
+        Short GLO opens the two-page Foundation GLO family. Press GLO again to
+        switch pages.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Page</th><th>Controls</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1/2 · MIDI MANAGEMENT</td><td>SELECT tempo; K1 MIDI channel; K2 clock source; K3 clock rate; K4 ARP pattern.</td></tr>
+          <tr><td>2/2 · MAIN OUTPUT</td><td>K1 sets the output trim from −24 dB to 0 dB.</td></tr>
+        </tbody>
+      </table>
+      <p>
+        MIDI channel OMNI is available as the first channel choice, followed by
+        channels 1–16. The FM-1 octave controls remain available on the utility
+        pages.
+      </p>
+    </section>
+
+    <section id="credits">
+      <h2>Credits</h2>
+      <p>
+        Hold EDIT on the root HOME page to open the Credits screen. Press HOME
+        to return to the instrument. The Credits screen identifies the
+        product, version, package, platform, and contributors.
+      </p>
+    </section>
+
+    <section id="range">
+      <h2>Developer diagnostics</h2>
+      <p>
+        DEV mode is intended for diagnostics rather than normal performance.
+        It displays the current MIDI note number and name, input source, gate
+        state, held-note count, octave, build identity, and package identity.
+        DEV accepts the full MIDI 0–127 range so the complete input path can be
+        checked; this does not expand the normal The Elk playing range.
+      </p>
+    </section>
+
+    <section id="about">
+      <h2>About The Elk</h2>
+      <p>
+        The Elk is an original instrument inspired by classic string machines.
+        It is a clean-room behavioral instrument, not an exact circuit clone or
+        an official product from any manufacturer.
+      </p>
+      <p>
+        The Elk was created by Haze Anderson with Open Codex assistance. It is
+        built on the open FM-1 platform foundation and the reusable Foundation
+        services. M-VAVE and FM-1 are trademarks of their respective owners;
+        The Elk is an independent community project.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>The Elk · Haze Anderson</p>
+  </footer>
+</body>
+</html>

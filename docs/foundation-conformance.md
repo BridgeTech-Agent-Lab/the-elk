@@ -98,7 +98,8 @@ Stagline remains a product-owned synth feature. Its five-page editor is now
 pages 2–6 of The Elk's HOME family; it is not presented as a Foundation Library
 effect. Its custom pages use the Foundation page indicator, typography, and
 spacing conventions while retaining Stagline-specific controls. HOME cycles
-the six-page HOME family.
+the six-page HOME family: page 1 is the root Elk control page and pages 2–6
+are Stagline. There is no separate Stagline family or long-press entry route.
 
 ## Product-owned extensions
 

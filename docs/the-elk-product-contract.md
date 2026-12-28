@@ -168,9 +168,10 @@ The player-facing interface should be immediate and Streichfett-inspired:
 - short FX opens the Foundation Library FX family; FX cycles Rad Bone and
   Stereo Tremolo, with each page using the Foundation Library descriptor's
   controls;
-- HOME cycles through the five-page product-owned Stagline editor with
-  independent high/low LFO frequency and level controls and Delay Line 1, 2,
-  and 3 level, pan, and EQ selection;
+- HOME cycles through the six-page HOME family: page 1 is the root Elk page,
+  and pages 2–6 are the product-owned Stagline editor with independent
+  high/low LFO frequency and level controls and Delay Line 1, 2, and 3 level,
+  pan, and EQ selection;
 - fixed C3 Bass/Perc behavior with EDIT K2 level control; deeper Bass/Perc
   controls remain future work;
 - stereo balance and master output behavior that remain safe and obvious;
@@ -190,6 +191,20 @@ The final short-press navigation and LED contract is:
 | GLO | GLO, FX, EDIT, HOME, SEQ |
 | FX | FX, GLO, EDIT, HOME, SEL, SEQ |
 | SEQ/Fingerbot | SEQ, FX, EDIT, HOME, GLO |
+
+### HOME-family classification
+
+Stagline is a product-owned sound feature, not a reusable Foundation Library
+effect. Its five editor pages are therefore HOME-family pages 2–6 rather than
+a separate page family or a long-press route. The root HOME page is page 1.
+Short HOME cycles through all six HOME-family pages; short EDIT, GLO, FX, and
+SEQ leave the HOME family for their respective peer families. Returning with
+HOME selects the root HOME page, after which HOME can cycle through Stagline
+again.
+
+This classification keeps the product-owned Stagline controls together with
+the product's main sound controls while leaving the Foundation FX family for
+reusable Library effects only.
 
 ## Release evidence
 
