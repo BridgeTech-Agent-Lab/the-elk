@@ -72,10 +72,11 @@ the major seventh, while `7#5` uses the dominant seventh. `3tone` and
 those shapes but does not publish their interval tables. They should receive
 an ear/reference check before being treated as final.
 
-For The Elk, the user-facing Spread control is planned as 1–16. Spread 1
+For The Elk, the user-facing Spread control is implemented as 1–16. Spread 1
 uses the base definition above; higher values add octave-displaced chord tones
-subject to the voice-range clamp. `NOTES` should report the actual generated
-count after that expansion and clamp, not merely the nominal Base tones value.
+subject to the voice-range clamp. `NOTES` reports the deterministic target
+count for the selected chord and Spread; the actual runtime count can be
+lower after range clamping and duplicate removal.
 
 ## Proposed 6×6 Fingerbot matrix
 
@@ -137,27 +138,25 @@ Therefore, at Spread 16 the nominal counts are:
 - six-tone chords: 18 notes; and
 - seven-tone chords (`Maj13`, `m13`): 21 notes.
 
-`NOTES` should display the target count for the selected chord and Spread.
+`NOTES` displays the target count for the selected chord and Spread.
 The actual runtime count can be lower after octave expansion, range clamping,
-and duplicate removal. The 21-note seven-tone endpoint is the planned
-Fingerbot stress case; the existing 49-voice string target leaves headroom,
-but hardware audio validation is still required before treating Spread 16 as
-final.
+and duplicate removal. The 21-note seven-tone endpoint is the Fingerbot
+stress case; the existing 49-voice string target leaves headroom, and the
+current Spread 16 implementation has passed native and hardware checks.
 
-## Fingerbot design
-
-I recommend:
+## Current Fingerbot MVP
 
 - Short SEQ opens the Fingerbot page without changing Fingerbot mode.
 - SELECT turns Fingerbot on or off from HOME or the Fingerbot page.
-- A 6×6 visual grid shows 32 chord shapes plus four empty cells.
-- K1/K2 navigate the grid.
-- SEL selects the highlighted chord.
-- K3 controls Spread, 1–16.
+- K1 cycles the 32 chord definitions with wraparound.
+- K2 controls Spread, 1–16.
 - ARP toggles chord arpeggiation.
 - HOME exits Fingerbot.
 - One keybed press supplies the root and triggers the selected chord.
 - Releasing the root releases the generated chord.
+- When Fingerbot ARP is enabled, selected chord notes join one at a time in
+  the selected ARP pattern, remain held after joining, and release together
+  with the root; joined notes within the physical keybed remain illuminated.
 - The existing Foundation ARP receives the generated chord notes, rather than
   Fingerbot creating a second unrelated arpeggiator. In Fingerbot ARP mode,
   each selected chord note is introduced once according to the active ARP

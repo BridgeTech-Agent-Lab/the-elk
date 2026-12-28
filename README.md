@@ -17,8 +17,8 @@ rich ensemble effect.
 - Foundation ARP mode for repeating held MIDI or keybed notes.
 - Fingerbot: 32 KordBot-style chord definitions from one held root key; K1
   cycles the CHORD control in both directions with wraparound.
-- SEQ/Fingerbot status page: selected CHORD, SPREAD 1/16, its nominal NOTES
-  count, and ARP state.
+- SEQ/Fingerbot status page: selected CHORD, current SPREAD, nominal NOTES
+  target, and ARP state.
 - Onboard keybed and MIDI input.
 - Adjustable output level for headphones, USB audio, and external equipment.
 
@@ -44,10 +44,11 @@ HOME, GLO, and FX. While it is on, the keybed and MIDI input are monophonic:
 one held root produces the selected chord, with generated tones voiced in the
 string range. K1 cycles all 32 chord definitions; counter-clockwise from the
 first entry wraps to the final entry. K2 selects SPREAD from 1–16 and the
-page reports the resulting note count. With ARP enabled, the selected chord
+page reports the nominal note target. With ARP enabled, the selected chord
 notes join one at a time according to the selected ARP pattern, remain held
 after the chord is complete, and release together when the root key is
-released. The ordinary non-Fingerbot ARP remains a repeating held-note
+released. Joined chord tones that fall within the physical keybed remain
+illuminated while the root is held. The ordinary non-Fingerbot ARP remains a repeating held-note
 arpeggiator. The full Kordbot-style button grid remains future work.
 
 Use short GLO to open the Foundation MIDI family. Page 1 is MIDI MANAGEMENT:
@@ -71,11 +72,12 @@ any other utility page.
 For stereo ensemble effects, use headphones or USB audio. The built-in FM-1
 speaker is mono. Start at a low listening volume.
 
-Version 0.2.0 is an early development snapshot that preserves the current
-validated instrument. Rad Bone and Stereo Tremolo have passed native and
-hardware checks, including Rad Bone's callback-load correction. Target
-performance measurement, presets, and final resource/release validation remain
-open.
+Version 0.2.0 established the validated instrument baseline. The current
+development line adds the completed Fingerbot MVP. Rad Bone and Stereo
+Tremolo have passed native and hardware checks, including Rad Bone's
+callback-load correction. Target performance measurement when required,
+presets if added, and final resource/release validation remain open before the
+next release.
 
 The Elk is an original instrument inspired by classic string machines. It is
 not an exact circuit clone.

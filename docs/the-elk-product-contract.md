@@ -224,9 +224,9 @@ Bone and Stereo Tremolo are integrated as the two
 bypassable Foundation Library slots, and the adapter now processes Library
 effects in full audio blocks rather than once per sample. Fingerbot is
 available from SEQ as a monophonic 32-chord selector and can feed the
-Foundation ARP. Formal post-fix
-target measurement, resource validation, presets, and release preparation
-remain open.
+Foundation ARP with stacking note accumulation and held-note LEDs. Formal
+target measurement when required, resource validation, presets if added, and
+release preparation remain open.
 
 GLO is a two-page Foundation family: MIDI MANAGEMENT is page 1 and MAIN
 OUTPUT is page 2. MIDI MANAGEMENT exposes the Foundation ARP controls for
@@ -249,8 +249,8 @@ selector:
   Fingerbot on or off from HOME or the Fingerbot page and illuminates SEQ while
   the feature is active;
 - while active, SEQ displays a Foundation-rendered status page with the
-  selected CHORD, SPREAD: 1/16, the selected chord's nominal NOTES count, and
-  live Fingerbot ARP ON/OFF state;
+  selected CHORD, current SPREAD, nominal NOTES target, and live Fingerbot
+  ARP ON/OFF state;
 - Fingerbot accepts one root at a time, replacing the previous root cleanly;
 - K1 cycles the 32 documented chord definitions; rotating counter-clockwise
   from the first entry wraps to the final entry;
@@ -259,20 +259,20 @@ selector:
 - when ARP is enabled, all notes in the selected chord feed the existing
   Foundation ARP. Fingerbot ARP introduces each selected note once according
   to the active ARP pattern, holds every note that has joined, and releases
-  the complete generated chord when the root key is released; ordinary
-  non-Fingerbot ARP remains repeating.
+  the complete generated chord when the root key is released; joined notes
+  within the physical keybed remain illuminated; ordinary non-Fingerbot ARP
+  remains repeating.
 
 The current step implements the 1–16 spread domain with K2/SPREAD editing;
 the physical button grid remains future work. The selected chord is changed
 by the existing K1/CHORD control.
-The full Fingerbot direction remains:
+The remaining Fingerbot direction is:
 
 - PRESETS and K4 address a matrix/Etch-a-Sketch-style selector for 32 chord
   types, including major, mMaj7, and three-tone-plus-ninth families;
-- a stacking polyphonic Fingerbot arpeggiator holds each chord note until the
-  chord is formed, with SPREAD determining how many notes are emitted; and
-- after chord selection, one keybed press triggers the selected chord at the
-  chosen SPREAD and optionally starts the stacking chord arpeggiator.
+- the physical 6×6 button grid can be evaluated as a future selector; and
+- the current stacking chord arpeggiator can be refined only if later testing
+  identifies a musical need.
 
 Before expanding the MVP, validate Kordbot MIDI behavior, chord vocabulary,
 selection ergonomics, note ownership, and the final relationship between

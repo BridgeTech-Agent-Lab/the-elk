@@ -108,5 +108,5 @@ five-page Stagline interface, the generated product artwork, and two
 Foundation Library FX slots. Rad Bone's route and the Stereo Tremolo slot have
 passed native and hardware/audio validation, including the block-processing
 correction for Rad Bone's deliberate callback-load stress case. Remaining work
-is formal post-fix target measurement, presets, final resource/release
-validation, and release preparation.
+is formal target measurement when required, presets if added to this product,
+final resource/release validation, and release preparation.
