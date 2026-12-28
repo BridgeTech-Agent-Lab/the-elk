@@ -12,7 +12,8 @@ rich ensemble effect.
 - F-to-G player range from F0 through G6 across five selectable octave
   positions (−4 through 0 in the FM-1 octave display).
 - Bass/Perc voice from F0 through C3, layered with strings from C2 through G6.
-- HOME controls for Strings, Solo/Bass, Tone, and shared DECAY release.
+- HOME controls for Fingerbot, Library-effect bypass, shared DECAY release,
+  and ARP pattern selection; EDIT provides voice controls.
 - Stereo Elkorus-inspired ensemble processing.
 - Foundation ARP mode for repeating held MIDI or keybed notes.
 - Fingerbot: 32 KordBot-style chord definitions from one held root key; K1

@@ -33,8 +33,8 @@ product from any of those manufacturers.
   -1/256 detune, and Shimmer at 1/4 level with a +1/256 detune. These are
   internal voice roles until the player-facing registrations are designed.
 - Monophonic Bass/Perc section spanning F0–C3 (MIDI 5–36 in the FM-1 C0=0
-  note-label convention), with lowest-note
-  priority, retrigger on priority changes, and K2 level control.
+  note-label convention), with lowest-note priority, retrigger on priority
+  changes, and EDIT K2 level control.
 - Polyphonic string voice spanning C2–G6 (MIDI 24–79 in the FM-1 C0=0
   note-label convention). Notes C2–C3 intentionally layer Bass/Perc and
   strings.
@@ -164,8 +164,8 @@ The player-facing interface should be immediate and Streichfett-inspired:
 
 - HOME page with direct Fingerbot, Library-effect, Decay, and ARP controls,
   plus a simple MIDI keybed display;
-- short EDIT opens the one-page Foundation EDIT family with the same active
-  Strings, Bass/Perc, Tone, and Decay controls as HOME; HOME exits the page;
+- short EDIT opens the one-page Foundation EDIT family with the active voice
+  controls Strings, Bass/Perc, Tone, and Decay; HOME exits the page;
   EDIT, GLO, and FX remain directly reachable peers with illuminated entry
   buttons;
 - short FX opens the Foundation Library FX family; FX cycles Rad Bone and
@@ -174,8 +174,8 @@ The player-facing interface should be immediate and Streichfett-inspired:
 - long FX opens the product-owned five-page Stagline editor with independent
   high/low LFO frequency and level controls and Delay Line 1, 2, and 3 level,
   pan, and EQ selection;
-- fixed C3 Bass/Perc behavior with K2 level control; deeper Bass/Perc controls
-  remain future work;
+- fixed C3 Bass/Perc behavior with EDIT K2 level control; deeper Bass/Perc
+  controls remain future work;
 - stereo balance and master output behavior that remain safe and obvious;
 - DEV access for build identity and diagnostics; deeper voice and effect
   calibration remains product-development work;
