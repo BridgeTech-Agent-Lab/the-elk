@@ -1960,13 +1960,14 @@ static void starter_update_lights(void)
         bright_buttons |= (1u << B_EDIT) | (1u << B_HOME)
             | (1u << B_GLO) | (1u << B_FX);
     else if (starter_seq)
-        bright_buttons |= (1u << B_SEQ) | (1u << B_HOME);
+        bright_buttons |= (1u << B_SEQ) | (1u << B_FX)
+            | (1u << B_EDIT) | (1u << B_HOME);
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME)
-            | (1u << B_EDIT);
+            | (1u << B_EDIT) | (1u << B_FX);
     else if (starter_fx || starter_stagline)
         bright_buttons |= (1u << B_FX) | (1u << B_HOME)
-            | (1u << B_SEL) | (1u << B_EDIT);
+            | (1u << B_SEL) | (1u << B_EDIT) | (1u << B_GLO);
     else
         bright_buttons |= (1u << B_EDIT) | (1u << B_GLO)
             | (1u << B_FX);
@@ -2524,6 +2525,14 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "seq_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_SEQ)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "home_led")) {
+        *got = (starter_leds.bright_buttons & (1u << B_HOME)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "glo_led")) {
+        *got = (starter_leds.bright_buttons & (1u << B_GLO)) != 0u;
         return 1;
     }
     if (!__builtin_strcmp(what, "edit_page")) {

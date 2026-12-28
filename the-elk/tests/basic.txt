@@ -206,23 +206,36 @@ tap GLO
 tap FX
 expect glo_page 0
 expect fx_page 1
+expect glo_led 1
+expect home_led 1
 tap GLO
 expect fx_page 0
 expect glo_page 1
+expect fx_led 1
+expect home_led 1
 tap SEQ
 expect glo_page 0
 expect fingerbot_active 0
 expect seq_page 1
+expect seq_led 1
+expect fx_led 1
+expect edit_led 1
+expect home_led 1
 tap FX
 expect fingerbot_active 0
 expect fx_page 1
+expect glo_led 1
+expect edit_led 1
 tap SEQ
 expect fx_page 0
 expect fingerbot_active 0
 expect seq_page 1
+expect fx_led 1
+expect edit_led 1
 tap GLO
 expect fingerbot_active 0
 expect glo_page 1
+expect fx_led 1
 tap HOME
 expect glo_page 0
 
