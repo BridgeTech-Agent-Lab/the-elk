@@ -1958,25 +1958,23 @@ static void starter_update_lights(void)
             | (1u << B_SEL);
     else if (starter_edit)
         bright_buttons |= (1u << B_EDIT) | (1u << B_HOME)
-            | (1u << B_GLO) | (1u << B_FX);
+            | (1u << B_GLO) | (1u << B_FX) | (1u << B_SEQ);
     else if (starter_seq)
         bright_buttons |= (1u << B_SEQ) | (1u << B_FX)
             | (1u << B_EDIT) | (1u << B_HOME);
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME)
-            | (1u << B_EDIT) | (1u << B_FX);
+            | (1u << B_EDIT) | (1u << B_FX) | (1u << B_SEQ);
     else if (starter_fx || starter_stagline)
         bright_buttons |= (1u << B_FX) | (1u << B_HOME)
-            | (1u << B_SEL) | (1u << B_EDIT) | (1u << B_GLO);
+            | (1u << B_SEL) | (1u << B_EDIT) | (1u << B_GLO)
+            | (1u << B_SEQ);
     else
         bright_buttons |= (1u << B_EDIT) | (1u << B_GLO)
-            | (1u << B_FX);
+            | (1u << B_FX) | (1u << B_SEQ);
     if (starter_arp_enabled && !starter_howlin_active && !starter_credits
         && !starter_dev)
         bright_buttons |= 1u << B_ARP;
-    if (starter_fingerbot && !starter_howlin_active && !starter_credits
-        && !starter_dev)
-        bright_buttons |= 1u << B_SEQ;
     fm_led_compose(&starter_leds, all_buttons, all_keys, bright_buttons,
                    fingerbot_keys, 0u, 1);
     fm_led_range_indicate(&starter_leds, starter_dev_state.octave,

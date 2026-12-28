@@ -102,6 +102,7 @@ tap EDIT
 wait 10
 expect edit_page 1
 expect edit_led 1
+expect seq_led 1
 expect edit_page_number 1
 expect edit_page_count 1
 expect edit_strings_level 127
@@ -131,6 +132,7 @@ expect edit_decay 32
 tap HOME
 expect edit_page 0
 expect edit_led 1
+expect seq_led 1
 
 # LFO is the hidden Howlin' Elk Easter-egg entry. HOME exits the animation.
 press LFO
@@ -208,11 +210,13 @@ expect glo_page 0
 expect fx_page 1
 expect glo_led 1
 expect home_led 1
+expect seq_led 1
 tap GLO
 expect fx_page 0
 expect glo_page 1
 expect fx_led 1
 expect home_led 1
+expect seq_led 1
 tap SEQ
 expect glo_page 0
 expect fingerbot_active 0
@@ -224,6 +228,7 @@ expect home_led 1
 tap FX
 expect fingerbot_active 0
 expect fx_page 1
+expect seq_led 1
 expect glo_led 1
 expect edit_led 1
 tap SEQ
@@ -232,10 +237,12 @@ expect fingerbot_active 0
 expect seq_page 1
 expect fx_led 1
 expect edit_led 1
+expect home_led 1
 tap GLO
 expect fingerbot_active 0
 expect glo_page 1
 expect fx_led 1
+expect seq_led 1
 tap HOME
 expect glo_page 0
 
@@ -489,7 +496,7 @@ expect seq_page 0
 expect fingerbot_active 1
 turn SELECT -1
 expect fingerbot_active 0
-expect seq_led 0
+expect seq_led 1
 
 expect fx_page 0
 tap FX
