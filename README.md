@@ -39,7 +39,8 @@ On the HOME page:
 Short EDIT opens the one-page Foundation EDIT family. It provides the same
 four active controls as HOME: K1 Strings, K2 Bass/Perc, K3 Tone, and K4
 Decay. HOME exits EDIT. Hold EDIT on HOME to open Credits. Press HOME to
-leave Credits or any other utility page.
+leave Credits or any other utility page. EDIT, GLO, and FX are peer entry
+pages: each exposes the other two through its illuminated short-press buttons.
 
 Press ARP to toggle the Foundation arpeggiator. While it is on, held notes
 are routed through the existing bass/string voice split and repeated at the

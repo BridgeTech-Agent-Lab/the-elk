@@ -1907,16 +1907,19 @@ static void starter_update_lights(void)
         bright_buttons |= (1u << B_EDIT) | (1u << B_HOME)
             | (1u << B_SEL);
     else if (starter_edit)
-        bright_buttons |= (1u << B_EDIT) | (1u << B_HOME);
+        bright_buttons |= (1u << B_EDIT) | (1u << B_HOME)
+            | (1u << B_GLO) | (1u << B_FX);
     else if (starter_seq)
         bright_buttons |= (1u << B_SEQ) | (1u << B_HOME);
     else if (starter_glo)
-        bright_buttons |= (1u << B_GLO) | (1u << B_HOME);
+        bright_buttons |= (1u << B_GLO) | (1u << B_HOME)
+            | (1u << B_EDIT);
     else if (starter_fx || starter_stagline)
         bright_buttons |= (1u << B_FX) | (1u << B_HOME)
-            | (1u << B_SEL);
+            | (1u << B_SEL) | (1u << B_EDIT);
     else
-        bright_buttons |= (1u << B_GLO) | (1u << B_FX);
+        bright_buttons |= (1u << B_EDIT) | (1u << B_GLO)
+            | (1u << B_FX);
     if (starter_arp_enabled && !starter_howlin_active && !starter_credits
         && !starter_dev)
         bright_buttons |= 1u << B_ARP;
@@ -2250,6 +2253,10 @@ void app_frame(void)
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
             starter_glo = 0u;
+        else if (events.short_press & (1u << B_EDIT)) {
+            starter_glo = 0u;
+            starter_edit = 1u;
+        }
         else if (events.short_press & (1u << B_GLO))
             starter_glo_page = (starter_glo_page + 1u)
                 % THE_ELK_GLO_PAGE_COUNT;
@@ -2267,6 +2274,11 @@ void app_frame(void)
         if (events.short_press & (1u << B_HOME)) {
             starter_fx = 0u;
             fm_calibration_exit(&starter_library_fx_calibration);
+        }
+        else if (events.short_press & (1u << B_EDIT)) {
+            starter_fx = 0u;
+            fm_calibration_exit(&starter_library_fx_calibration);
+            starter_edit = 1u;
         }
         else if (events.short_press & (1u << B_FX)) {
             if (fm_calibration_active(&starter_library_fx_calibration)) {
@@ -2292,6 +2304,10 @@ void app_frame(void)
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
             starter_stagline = 0u;
+        else if (events.short_press & (1u << B_EDIT)) {
+            starter_stagline = 0u;
+            starter_edit = 1u;
+        }
         else if (events.short_press & (1u << B_SEL))
             starter_stagline_page = (starter_stagline_page + 1u) % 5u;
         else if (events.short_press & (1u << B_FX))
@@ -2462,6 +2478,10 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "edit_page")) {
         *got = starter_edit;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "edit_led")) {
+        *got = (starter_leds.bright_buttons & (1u << B_EDIT)) != 0u;
         return 1;
     }
     if (!__builtin_strcmp(what, "edit_page_number")) {
