@@ -1927,29 +1927,24 @@ static void starter_draw(void)
         {
             const char *fingerbot_label = "FINGERBOT: ";
             const char *fingerbot_value = starter_fingerbot ? "ON" : "OFF";
-            const char *separator = " / ";
             const char *arp_label = "ARP: ";
             const char *arp_value = starter_arp_enabled ? "ON" : "OFF";
-            int32_t status_width = text_w(&FONT_XS, fingerbot_label)
-                + text_w(&FONT_XS, fingerbot_value)
-                + text_w(&FONT_XS, separator)
-                + text_w(&FONT_XS, arp_label)
-                + text_w(&FONT_XS, arp_value);
-            int32_t status_x = (FM_DISPLAY_WIDTH - status_width) / 2;
+            const int32_t status_y = 222;
+            const int32_t status_margin = 8;
+            int32_t fingerbot_x = status_margin;
+            int32_t arp_x = FM_DISPLAY_WIDTH - status_margin
+                - text_w(&FONT_XS, arp_label)
+                - text_w(&FONT_XS, arp_value);
 
-            fm_render_text(&elk_render_ops, status_x, 222,
+            fm_render_text(&elk_render_ops, fingerbot_x, status_y,
                            fingerbot_label, FM_RENDER_LABEL);
-            status_x += text_w(&FONT_XS, fingerbot_label);
-            fm_render_text(&elk_render_ops, status_x, 222,
+            fingerbot_x += text_w(&FONT_XS, fingerbot_label);
+            fm_render_text(&elk_render_ops, fingerbot_x, status_y,
                            fingerbot_value, FM_RENDER_VALUE);
-            status_x += text_w(&FONT_XS, fingerbot_value);
-            fm_render_text(&elk_render_ops, status_x, 222,
-                           separator, FM_RENDER_LABEL);
-            status_x += text_w(&FONT_XS, separator);
-            fm_render_text(&elk_render_ops, status_x, 222,
+            fm_render_text(&elk_render_ops, arp_x, status_y,
                            arp_label, FM_RENDER_LABEL);
-            status_x += text_w(&FONT_XS, arp_label);
-            fm_render_text(&elk_render_ops, status_x, 222,
+            arp_x += text_w(&FONT_XS, arp_label);
+            fm_render_text(&elk_render_ops, arp_x, status_y,
                            arp_value, FM_RENDER_VALUE);
         }
     }
