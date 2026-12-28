@@ -1870,17 +1870,17 @@ static void starter_draw(void)
                        "SELECT: TOGGLE FINGERBOT",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 8, 42, APP_NAME, FM_RENDER_HEADING);
-        fm_render_text(&elk_render_ops, 8, 76, "K1 PHASER", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 160, 76, phaser, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 102, "K2 TREMOLO",
+        fm_render_text(&elk_render_ops, 8, 104, "PHASER", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 122, phaser, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 68, 104, "TREMOLO",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 160, 102, tremolo, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 128, "K3 DECAY", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 68, 122, tremolo, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 128, 104, "DECAY", FM_RENDER_LABEL);
         starter_int_text(starter_controls[3], value);
-        fm_render_text(&elk_render_ops, 160, 128, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 154, "K4 ARP TYPE",
+        fm_render_text(&elk_render_ops, 128, 122, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 188, 104, "ARP TYPE",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 160, 154,
+        fm_render_text(&elk_render_ops, 188, 122,
                        arp_type_names[starter_arpeggiator.type],
                        FM_RENDER_VALUE);
         {
