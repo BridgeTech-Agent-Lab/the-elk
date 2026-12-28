@@ -1895,22 +1895,33 @@ static void starter_draw(void)
                 }
             }
         }
-        if (starter_fingerbot) {
-            const StarterFingerbotChord *chord =
-                &starter_fingerbot_chords[starter_fingerbot_chord];
-            fm_render_text(&elk_render_ops, 8, 222, "FINGERBOT",
-                           FM_RENDER_DIM);
-            fm_render_text(&elk_render_ops, 80, 222, chord->label,
-                           FM_RENDER_DIM);
-            fm_render_text(&elk_render_ops, 136, 222,
-                           starter_arp_enabled ? "/ ARP ON" : "/ ARP OFF",
-                           FM_RENDER_DIM);
-        } else {
-            fm_render_text(&elk_render_ops, 8, 222,
-                           starter_arp_enabled
-                               ? "ARP ON / FX RAD BONE"
-                               : "FX RAD BONE / HOLD FX STAGLINE",
-                           FM_RENDER_DIM);
+        {
+            const char *fingerbot_label = "FINGERBOT: ";
+            const char *fingerbot_value = starter_fingerbot ? "ON" : "OFF";
+            const char *separator = " / ";
+            const char *arp_label = "ARP: ";
+            const char *arp_value = starter_arp_enabled ? "ON" : "OFF";
+            int32_t status_width = text_w(&FONT_XS, fingerbot_label)
+                + text_w(&FONT_XS, fingerbot_value)
+                + text_w(&FONT_XS, separator)
+                + text_w(&FONT_XS, arp_label)
+                + text_w(&FONT_XS, arp_value);
+            int32_t status_x = (FM_DISPLAY_WIDTH - status_width) / 2;
+
+            fm_render_text(&elk_render_ops, status_x, 222,
+                           fingerbot_label, FM_RENDER_LABEL);
+            status_x += text_w(&FONT_XS, fingerbot_label);
+            fm_render_text(&elk_render_ops, status_x, 222,
+                           fingerbot_value, FM_RENDER_VALUE);
+            status_x += text_w(&FONT_XS, fingerbot_value);
+            fm_render_text(&elk_render_ops, status_x, 222,
+                           separator, FM_RENDER_LABEL);
+            status_x += text_w(&FONT_XS, separator);
+            fm_render_text(&elk_render_ops, status_x, 222,
+                           arp_label, FM_RENDER_LABEL);
+            status_x += text_w(&FONT_XS, arp_label);
+            fm_render_text(&elk_render_ops, status_x, 222,
+                           arp_value, FM_RENDER_VALUE);
         }
     }
     fm_render_end(&elk_render_ops);
