@@ -3,6 +3,7 @@
   "displayname": "The Elk",
   "author": "Haze Anderson",
   "kinds": ["synth"],
+  "image": "docs/card.png",
   "color": "#45B8C8",
   "sounds": "none",
   "verify": "hub-00000000"
