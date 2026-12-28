@@ -353,6 +353,22 @@ turn K3 -10
 turn K4 -1
 expect decay 32
 expect arp_type 0
+# PRESETS and ALGORITHM are intentionally silent HOME controls for Fingerbot.
+# They use the same chord and spread state as K1 and K2 on the SEQ page.
+expect fingerbot_chord 0
+expect fingerbot_spread 1
+turn PRESETS -1
+expect fingerbot_chord 31
+turn PRESETS 1
+expect fingerbot_chord 0
+turn PRESETS 3
+expect fingerbot_chord 3
+turn PRESETS -3
+expect fingerbot_chord 0
+turn ALGORITHM 1
+expect fingerbot_spread 2
+turn ALGORITHM -1
+expect fingerbot_spread 1
 # Voice-count assertions below test note ownership, not release tails. Return
 # DECAY to zero before the exact voice-count audio checks.
 turn K3 -32

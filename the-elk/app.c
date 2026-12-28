@@ -1136,6 +1136,26 @@ static void starter_drain_encoders(void)
         } else if (!starter_dev && !starter_credits
                    && !starter_howlin_active && !starter_glo
                    && !starter_edit && !starter_seq && !starter_fx
+                   && starter_home_page == 0u && role == EN_PRESET && delta) {
+            starter_fingerbot_adjust_chord(delta);
+        } else if (!starter_dev && !starter_credits
+                   && !starter_howlin_active && !starter_glo
+                   && !starter_edit && !starter_seq && !starter_fx
+                   && starter_home_page == 0u && role == EN_ALGO && delta) {
+            int32_t value = (int32_t)starter_fingerbot_spread + delta;
+            if (value < THE_ELK_FINGERBOT_SPREAD_MIN)
+                value = THE_ELK_FINGERBOT_SPREAD_MIN;
+            if (value > THE_ELK_FINGERBOT_SPREAD_MAX)
+                value = THE_ELK_FINGERBOT_SPREAD_MAX;
+            if ((uint8_t)value != starter_fingerbot_spread) {
+                starter_fingerbot_spread = (uint8_t)value;
+                if (starter_fingerbot_root >= FM_MIDI_NOTE_MIN)
+                    starter_fingerbot_start(starter_fingerbot_root,
+                                            starter_fingerbot_velocity);
+            }
+        } else if (!starter_dev && !starter_credits
+                   && !starter_howlin_active && !starter_glo
+                   && !starter_edit && !starter_seq && !starter_fx
                    && starter_home_page == 0u && role >= EN_K1
                    && role <= EN_K4 && delta) {
             if (role == EN_K1) {
