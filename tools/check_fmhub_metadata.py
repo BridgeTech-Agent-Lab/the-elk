@@ -22,7 +22,7 @@ DEVICES = {
 }
 HTTPS = re.compile(r"^https://")
 VERIFY = re.compile(r"^hub-[0-9a-f]{8}$")
-SOUNDS = re.compile(r"^(none|own|CC0: .+|public domain: .+|licensed: .+, .+)$")
+SOUNDS = re.compile(r"^(none|own|own: .+|CC0: .+|public domain: .+|licensed: .+, .+)$")
 
 
 def fail(message):

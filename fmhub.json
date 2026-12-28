@@ -6,6 +6,6 @@
   "cheat": "https://www.hazeanderson.com/the-elk/the-elk-manual.html",
   "image": "docs/card.png",
   "color": "#45B8C8",
-  "sounds": "none",
+  "sounds": "own: nature recordings from field mic",
   "verify": "hub-dfa4177d"
 }
