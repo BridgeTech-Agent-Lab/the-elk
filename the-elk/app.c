@@ -1842,10 +1842,17 @@ static void starter_update_lights(void)
     if (starter_fingerbot) {
         int base_note = 53 + 12 * (int)starter_dev_state.octave;
         if (starter_arp_enabled) {
-            int note = starter_arp_output_note;
-            int key = note - base_note;
-            if (key >= 0 && key < NKEYS)
-                fingerbot_keys |= 1u << (uint32_t)key;
+            for (uint32_t index = 0u;
+                 index < starter_fingerbot_note_count; ++index) {
+                int key;
+
+                if (!(starter_fingerbot_arp_played_mask
+                      & (1u << index)))
+                    continue;
+                key = (int)starter_fingerbot_notes[index] - base_note;
+                if (key >= 0 && key < NKEYS)
+                    fingerbot_keys |= 1u << (uint32_t)key;
+            }
         } else {
             for (uint32_t index = 0u;
                  index < starter_fingerbot_note_count; ++index) {
