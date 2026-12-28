@@ -324,6 +324,10 @@ turn K3 -10
 turn K4 -1
 expect decay 32
 expect arp_type 0
+# Voice-count assertions below test note ownership, not release tails. Return
+# DECAY to zero before the exact voice-count audio checks.
+turn K3 -32
+expect decay 0
 
 # The Foundation ARP owns the held performance notes while enabled and feeds
 # the same bass/string routing as a directly played note.
