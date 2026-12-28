@@ -1961,7 +1961,7 @@ static void starter_update_lights(void)
             | (1u << B_GLO) | (1u << B_FX) | (1u << B_SEQ);
     else if (starter_seq)
         bright_buttons |= (1u << B_SEQ) | (1u << B_FX)
-            | (1u << B_EDIT) | (1u << B_HOME);
+            | (1u << B_EDIT) | (1u << B_HOME) | (1u << B_GLO);
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME)
             | (1u << B_EDIT) | (1u << B_FX) | (1u << B_SEQ);
@@ -2288,6 +2288,10 @@ void app_frame(void)
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
             starter_seq = 0u;
+        else if (events.short_press & (1u << B_EDIT)) {
+            starter_seq = 0u;
+            starter_edit = 1u;
+        }
         else if (events.short_press & (1u << B_GLO)) {
             starter_seq = 0u;
             starter_glo = 1u;
