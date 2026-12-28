@@ -1826,7 +1826,14 @@ static void starter_draw(void)
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
     } else {
-        fm_standard_render_page_indicator(&elk_render_ops, "1", "6");
+        /* The root HOME title is long enough to overlap the standard
+         * centered page indicator, so keep this product-local indicator at
+         * the upper-right without changing the shared Foundation renderer. */
+        fm_render_text(&elk_render_ops, 208, 10, "1",
+                       FM_RENDER_SMALL_VALUE);
+        fm_render_text(&elk_render_ops, 220, 10, "/", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 226, 10, "6",
+                       FM_RENDER_SMALL_VALUE);
         static const char *const arp_type_names[] = {
             "UP", "DOWN", "P-P", "RANDOM"
         };
