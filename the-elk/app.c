@@ -1908,7 +1908,8 @@ static void starter_draw(void)
             const int32_t key_w = 13;
             const int32_t key_h = 32;
             const int32_t black_w = 8;
-            const uint32_t key_mask = starter_input.touch_keys;
+            const uint32_t key_mask = starter_input.touch_keys
+                | starter_leds.bright_keys;
 
             for (uint32_t white = 0u; white < 16u; ++white) {
                 uint8_t key = white_keys[white];
