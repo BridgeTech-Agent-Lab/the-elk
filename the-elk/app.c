@@ -54,8 +54,8 @@ static FmCalibrationState starter_library_fx_calibration;
 static FmCalibrationDescriptor starter_library_fx_calibration_descriptor;
 static FmCalibrationParameter starter_library_fx_calibration_parameters[
     FM_CALIBRATION_MAX_PARAMETERS];
-static uint8_t starter_stagline;
-static uint8_t starter_stagline_page;
+/* HOME family page 0 is The Elk; pages 1-5 are Stagline. */
+static uint8_t starter_home_page;
 static uint8_t starter_howlin_active;
 static uint8_t starter_howlin_phase;
 static uint8_t starter_howlin_frame;
@@ -256,7 +256,8 @@ enum {
     THE_ELK_HOWLIN_AUDIO_RANDOM_DENOMINATOR = 10,
     THE_ELK_HOWLIN_AUDIO_ALTERNATE_CHANCE = 1,
     THE_ELK_HOWLIN_AUDIO_ALTERNATE_BACKGROUND_MS = 5000,
-    THE_ELK_GLO_PAGE_COUNT = 2
+    THE_ELK_GLO_PAGE_COUNT = 2,
+    THE_ELK_HOME_PAGE_COUNT = 6
 };
 
 static int starter_key_to_note(void *context, uint8_t key)
@@ -1131,8 +1132,8 @@ static void starter_drain_encoders(void)
         } else if (!starter_dev && !starter_credits
                    && !starter_howlin_active && !starter_glo
                    && !starter_edit && !starter_seq && !starter_fx
-                   && !starter_stagline && role >= EN_K1 && role <= EN_K4
-                   && delta) {
+                   && starter_home_page == 0u && role >= EN_K1
+                   && role <= EN_K4 && delta) {
             if (role == EN_K1) {
                 starter_library_fx_set_enabled(
                     FM_LIBRARY_FX_SLOT_RAD_BONE, delta > 0 ? 1u : 0u);
@@ -1180,7 +1181,7 @@ static void starter_drain_encoders(void)
             fm_library_fx_set_parameter(
                 &library_fx, (uint8_t)parameter,
                 (int32_t)library_slot->parameters[parameter] + delta);
-        } else if (starter_stagline && starter_stagline_page == 0u
+        } else if (starter_home_page == 1u
                    && role == EN_K1 && delta) {
             int32_t value = (int32_t)starter_ensemble_gain + delta;
             if (value < 0)
@@ -1188,10 +1189,10 @@ static void starter_drain_encoders(void)
             if (value > 127)
                 value = 127;
             starter_ensemble_gain = (uint8_t)value;
-        } else if (starter_stagline && starter_stagline_page == 0u
+        } else if (starter_home_page == 1u
                    && role == EN_K2 && delta) {
             starter_ensemble_phase = delta > 0 ? 1u : 0u;
-        } else if (starter_stagline && starter_stagline_page == 1u && delta) {
+        } else if (starter_home_page == 2u && delta) {
             uint8_t *control = 0;
             if (role == EN_K1)
                 control = &starter_ensemble_high_rate;
@@ -1209,7 +1210,7 @@ static void starter_drain_encoders(void)
                     value = 127;
                 *control = (uint8_t)value;
             }
-        } else if (starter_stagline && starter_stagline_page == 2u && delta) {
+        } else if (starter_home_page == 3u && delta) {
             if (role == EN_K1 || role == EN_K2) {
                 uint8_t *control = role == EN_K1
                     ? &starter_ensemble_line1_level
@@ -1223,7 +1224,7 @@ static void starter_drain_encoders(void)
             } else if (role == EN_K3) {
                 starter_ensemble_line1_eq = delta > 0 ? 1u : 0u;
             }
-        } else if (starter_stagline && starter_stagline_page == 3u && delta) {
+        } else if (starter_home_page == 4u && delta) {
             if (role == EN_K1 || role == EN_K2) {
                 uint8_t *control = role == EN_K1
                     ? &starter_ensemble_line2_level
@@ -1237,7 +1238,7 @@ static void starter_drain_encoders(void)
             } else if (role == EN_K3) {
                 starter_ensemble_line2_eq = delta > 0 ? 1u : 0u;
             }
-        } else if (starter_stagline && starter_stagline_page == 4u && delta) {
+        } else if (starter_home_page == 5u && delta) {
             if (role == EN_K1 || role == EN_K2) {
                 uint8_t *control = role == EN_K1
                     ? &starter_ensemble_line3_level
@@ -1262,11 +1263,11 @@ static void starter_drain_encoders(void)
         } else if (role == EN_SELECT && delta && !starter_dev
                    && !starter_credits && !starter_howlin_active
                    && !starter_edit && !starter_glo && !starter_fx
-                   && !starter_stagline) {
+                   && starter_home_page == 0u) {
             starter_fingerbot_set_enabled(delta > 0 ? 1u : 0u);
         } else if (role >= EN_K1 && role <= EN_K4 &&
                    !starter_dev && !starter_credits && !starter_glo
-                   && !starter_edit && !starter_fx && !starter_stagline
+                   && !starter_edit && !starter_fx && starter_home_page == 0u
                    && delta) {
             uint32_t control = (uint32_t)(role - EN_K1);
             int32_t value = (int32_t)starter_controls[control] + delta;
@@ -1384,7 +1385,7 @@ static void starter_draw(void)
         fm_library_fx_current_const(&library_fx);
     char value[12];
     char phase[16];
-    char stagline_page[4];
+    char home_page[4];
     uint32_t signature = 2166136261u;
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_credits);
@@ -1398,8 +1399,7 @@ static void starter_draw(void)
                                              &starter_library_fx_calibration));
     signature = fm_display_signature_mix(signature,
                                          starter_library_fx_calibration.page);
-    signature = fm_display_signature_mix(signature, starter_stagline);
-    signature = fm_display_signature_mix(signature, starter_stagline_page);
+    signature = fm_display_signature_mix(signature, starter_home_page);
     signature = fm_display_signature_mix(signature, library_slot->enabled);
     signature = fm_display_signature_mix(signature,
         library_fx.slots[FM_LIBRARY_FX_SLOT_RAD_BONE].enabled);
@@ -1710,14 +1710,12 @@ static void starter_draw(void)
     }
 
     fm_render_begin(&elk_render_ops);
-    if (starter_stagline) {
-        starter_int_text(starter_stagline_page + 1u, stagline_page);
+    if (starter_home_page) {
+        starter_int_text(starter_home_page + 1u, home_page);
         fm_standard_render_page_indicator(&elk_render_ops,
-                                          stagline_page, "5");
+                                          home_page, "6");
     }
-    if (starter_stagline && starter_stagline_page == 0u) {
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
-                       FM_RENDER_LABEL);
+    if (starter_home_page == 1u) {
         fm_render_text(&elk_render_ops, 8, 10, "ALWAYS ON EFFECT",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 8, 42, "STAGLINE ENSEMBLE",
@@ -1741,15 +1739,13 @@ static void starter_draw(void)
                        FM_RENDER_BAR_VALUE);
         fm_render_text(&elk_render_ops, 8, 214, "K1 GAIN / K2 PHASE",
                        FM_RENDER_DIM);
-    } else if (starter_stagline && starter_stagline_page == 1u) {
+    } else if (starter_home_page == 2u) {
         char high_hz[8];
         char low_hz[8];
         starter_hz_text(starter_ensemble_high_rate, 1u, high_hz);
         starter_hz_text(starter_ensemble_low_rate, 0u, low_hz);
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
-                       FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "LFO MODULATION",
                        FM_RENDER_HEADING);
         fm_render_text(&elk_render_ops, 8, 82, "HIGH FREQ", FM_RENDER_LABEL);
@@ -1769,11 +1765,9 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 10, 214,
                        "K1 HFREQ / K2 HLVL / K3 LFREQ / K4 LLVL",
                        FM_RENDER_DIM);
-    } else if (starter_stagline && starter_stagline_page == 2u) {
+    } else if (starter_home_page == 3u) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
-                       FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 1",
                        FM_RENDER_HEADING);
         fm_render_text(&elk_render_ops, 8, 82, "LEVEL", FM_RENDER_LABEL);
@@ -1791,11 +1785,9 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 10, 214,
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
-    } else if (starter_stagline && starter_stagline_page == 3u) {
+    } else if (starter_home_page == 4u) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
-                       FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 2",
                        FM_RENDER_HEADING);
         fm_render_text(&elk_render_ops, 8, 82, "LEVEL", FM_RENDER_LABEL);
@@ -1813,11 +1805,9 @@ static void starter_draw(void)
         fm_render_text(&elk_render_ops, 10, 214,
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
-    } else if (starter_stagline) {
+    } else if (starter_home_page == 5u) {
         fm_render_text(&elk_render_ops, 8, 10, "STAGLINE",
                        FM_RENDER_TITLE);
-        fm_render_text(&elk_render_ops, 184, 10, "HOME EXIT",
-                       FM_RENDER_LABEL);
         fm_render_text(&elk_render_ops, 8, 42, "DELAY LINE 3",
                        FM_RENDER_HEADING);
         fm_render_text(&elk_render_ops, 8, 82, "LEVEL", FM_RENDER_LABEL);
@@ -1836,6 +1826,7 @@ static void starter_draw(void)
                        "K1 LEVEL / K2 PAN / K3 EQ",
                        FM_RENDER_DIM);
     } else {
+        fm_standard_render_page_indicator(&elk_render_ops, "1", "6");
         static const char *const arp_type_names[] = {
             "UP", "DOWN", "P-P", "RANDOM"
         };
@@ -1965,7 +1956,10 @@ static void starter_update_lights(void)
     else if (starter_glo)
         bright_buttons |= (1u << B_GLO) | (1u << B_HOME)
             | (1u << B_EDIT) | (1u << B_FX) | (1u << B_SEQ);
-    else if (starter_fx || starter_stagline)
+    else if (starter_home_page)
+        bright_buttons |= (1u << B_HOME) | (1u << B_EDIT)
+            | (1u << B_GLO) | (1u << B_FX) | (1u << B_SEQ);
+    else if (starter_fx)
         bright_buttons |= (1u << B_FX) | (1u << B_HOME)
             | (1u << B_SEL) | (1u << B_EDIT) | (1u << B_GLO)
             | (1u << B_SEQ);
@@ -2055,8 +2049,7 @@ void app_init(void)
     starter_fx = 0u;
     starter_fx_page = 0u;
     fm_calibration_init(&starter_library_fx_calibration);
-    starter_stagline = 0u;
-    starter_stagline_page = 0u;
+    starter_home_page = 0u;
     starter_howlin_active = 0u;
     starter_howlin_phase = THE_ELK_HOWLIN_FORWARD;
     starter_howlin_frame = 0u;
@@ -2269,8 +2262,10 @@ void app_frame(void)
             starter_update_octave(events.pressed);
     } else if (starter_edit) {
         starter_update_octave(events.pressed);
-        if (events.short_press & (1u << B_HOME))
+        if (events.short_press & (1u << B_HOME)) {
             starter_edit = 0u;
+            starter_home_page = 0u;
+        }
         else if (events.short_press & (1u << B_GLO)) {
             starter_edit = 0u;
             starter_glo = 1u;
@@ -2286,9 +2281,10 @@ void app_frame(void)
         }
     } else if (starter_seq) {
         starter_update_octave(events.pressed);
-        if (events.short_press & (1u << B_HOME))
+        if (events.short_press & (1u << B_HOME)) {
             starter_seq = 0u;
-        else if (events.short_press & (1u << B_EDIT)) {
+            starter_home_page = 0u;
+        } else if (events.short_press & (1u << B_EDIT)) {
             starter_seq = 0u;
             starter_edit = 1u;
         }
@@ -2304,9 +2300,10 @@ void app_frame(void)
         }
     } else if (starter_glo) {
         starter_update_octave(events.pressed);
-        if (events.short_press & (1u << B_HOME))
+        if (events.short_press & (1u << B_HOME)) {
             starter_glo = 0u;
-        else if (events.short_press & (1u << B_EDIT)) {
+            starter_home_page = 0u;
+        } else if (events.short_press & (1u << B_EDIT)) {
             starter_glo = 0u;
             starter_edit = 1u;
         }
@@ -2327,6 +2324,7 @@ void app_frame(void)
         if (events.short_press & (1u << B_HOME)) {
             starter_fx = 0u;
             fm_calibration_exit(&starter_library_fx_calibration);
+            starter_home_page = 0u;
         }
         else if (events.short_press & (1u << B_EDIT)) {
             starter_fx = 0u;
@@ -2353,26 +2351,35 @@ void app_frame(void)
         } else if (events.short_press & (1u << B_SEL))
             fm_calibration_advance(&starter_library_fx_calibration,
                                    starter_library_fx_descriptor());
-    } else if (starter_stagline) {
+    } else if (starter_home_page) {
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
-            starter_stagline = 0u;
+            starter_home_page = (starter_home_page + 1u)
+                % THE_ELK_HOME_PAGE_COUNT;
         else if (events.short_press & (1u << B_EDIT)) {
-            starter_stagline = 0u;
+            starter_home_page = 0u;
             starter_edit = 1u;
         }
-        else if (events.short_press & (1u << B_SEL))
-            starter_stagline_page = (starter_stagline_page + 1u) % 5u;
-        else if (events.short_press & (1u << B_FX))
-            starter_stagline_page = 0u;
+        else if (events.short_press & (1u << B_GLO)) {
+            starter_home_page = 0u;
+            starter_glo = 1u;
+            starter_glo_page = 0u;
+        } else if (events.short_press & (1u << B_SEQ)) {
+            starter_home_page = 0u;
+            starter_seq = 1u;
+        } else if (events.short_press & (1u << B_FX)) {
+            starter_home_page = 0u;
+            starter_fx = 1u;
+            starter_fx_page = 0u;
+            fm_library_fx_select(&library_fx, starter_fx_page);
+        }
+    } else if (events.short_press & (1u << B_HOME)) {
+        starter_home_page = 1u;
     } else if (events.short_press & (1u << B_GLO)) {
         starter_glo = 1u;
         starter_glo_page = 0u;
     } else if (events.short_press & (1u << B_SEQ)) {
         starter_seq = 1u;
-    } else if (events.long_press & (1u << B_FX)) {
-        starter_stagline = 1u;
-        starter_stagline_page = 0u;
     } else if (events.short_press & (1u << B_FX)) {
         starter_fx = 1u;
         starter_fx_page = 0u;
@@ -2637,12 +2644,19 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_page")) {
-        *got = starter_fx || starter_stagline;
+        *got = starter_fx;
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_page_number")) {
-        *got = starter_fx ? starter_fx_page + 1u
-                           : starter_stagline_page + 1u;
+        *got = starter_fx ? starter_fx_page + 1u : 0;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "home_page_number")) {
+        *got = starter_home_page ? starter_home_page + 1u : 1u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "home_page_count")) {
+        *got = THE_ELK_HOME_PAGE_COUNT;
         return 1;
     }
     if (!__builtin_strcmp(what, "library_fx_enabled")) {
@@ -2688,7 +2702,7 @@ int app_expect(const char *what, int *got)
         return 1;
     }
     if (!__builtin_strcmp(what, "stagline_page")) {
-        *got = starter_stagline ? starter_stagline_page + 1u : 0;
+        *got = starter_home_page ? starter_home_page : 0;
         return 1;
     }
     if (!__builtin_strcmp(what, "fx_led")) {

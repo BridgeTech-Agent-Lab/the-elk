@@ -52,7 +52,7 @@ product from any of those manufacturers.
   while Bass/Perc remains bounded to approximately 25–350 ms. The one-page
   EDIT family retains K1 Strings, K2 Bass/Perc, K3 Tone, and K4 Decay as its
   active voice controls. The five-page
-  Stagline FX family now exposes
+  Stagline HOME-family editor now exposes
   input GAIN and the 120/180-degree phase relationship, independent high/low
   LFO frequency and level, and level, pan, and EQ selection for all three
   delay lines. Stagline is full-wet in this model and uses three short
@@ -110,10 +110,8 @@ Ensemble succeeds.
 
 Stagline remains a product-owned synth feature. Its DSP, five-page control
 surface, calibrated defaults, and distinctive three-line stereo behavior are
-already hardware-tested. The current implementation places those pages under
-the physical FX route, which is an ownership mistake recorded in the
-Foundation incident log: the Foundation FX family is reserved for reusable
-Library effects.
+already hardware-tested. Its pages now belong to The Elk's HOME family; the
+Foundation FX family is reserved for reusable Library effects.
 
 The correction keeps the proven Stagline implementation and separates the
 audio and UI ownership models:
@@ -145,9 +143,9 @@ The current implementation:
    slot 1 and Stereo Tremolo is slot 2. FX cycles the Library slots; each
    selected page exposes the four parameters supplied by its Library
    descriptor, and SELECT activates or bypasses that slot.
-4. Opens the product-owned five-page Stagline editor with a long FX press.
-   SEL cycles its pages, HOME exits, and FX remains illuminated while it is
-   active.
+4. Makes the product-owned five-page Stagline editor pages 2–6 of the HOME
+   family. HOME cycles through the six HOME-family pages; Stagline retains its
+   existing controls and audio behavior.
 5. Covers adapter defaults, parameter mapping, bypass behavior, calibration,
    ordered slot processing, and bounded processing in native tests. On either
    Library page, SEL enters that effect's calibration page, K1 adjusts its
@@ -170,9 +168,9 @@ The player-facing interface should be immediate and Streichfett-inspired:
 - short FX opens the Foundation Library FX family; FX cycles Rad Bone and
   Stereo Tremolo, with each page using the Foundation Library descriptor's
   controls;
-- long FX opens the product-owned five-page Stagline editor with independent
-  high/low LFO frequency and level controls and Delay Line 1, 2, and 3 level,
-  pan, and EQ selection;
+- HOME cycles through the five-page product-owned Stagline editor with
+  independent high/low LFO frequency and level controls and Delay Line 1, 2,
+  and 3 level, pan, and EQ selection;
 - fixed C3 Bass/Perc behavior with EDIT K2 level control; deeper Bass/Perc
   controls remain future work;
 - stereo balance and master output behavior that remain safe and obvious;
@@ -186,7 +184,8 @@ The final short-press navigation and LED contract is:
 
 | Page | Illuminated navigation buttons |
 |---|---|
-| HOME | EDIT, GLO, FX, SEQ |
+| HOME page 1 | EDIT, GLO, FX, SEQ |
+| HOME pages 2–6 / Stagline | HOME, EDIT, GLO, FX, SEQ |
 | EDIT | EDIT, GLO, FX, HOME, SEQ |
 | GLO | GLO, FX, EDIT, HOME, SEQ |
 | FX | FX, GLO, EDIT, HOME, SEL, SEQ |
@@ -250,7 +249,7 @@ tempo, MIDI channel, clock source, clock rate, and pattern type; GLO cycles
 between the pages and HOME exits. From any GLO page, short FX opens the
 Library FX family and short SEQ opens Fingerbot.
 
-The three short-press families form a direct navigation set: from any FX page,
+The short-press families form a direct navigation set: from any FX page,
 short GLO opens MIDI MANAGEMENT and short SEQ opens Fingerbot; from the
 Fingerbot SEQ page, short FX opens the Library FX family and short GLO opens
 MIDI MANAGEMENT. HOME exits the active family.

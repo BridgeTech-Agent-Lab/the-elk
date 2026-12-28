@@ -46,6 +46,7 @@ Credits. Press HOME to leave Credits or any other utility page. EDIT, GLO,
 FX, and SEQ are peer entry pages. Their illuminated short-press navigation is:
 
 - HOME: EDIT, GLO, FX, SEQ
+- HOME/Stagline pages: HOME, EDIT, GLO, FX, SEQ
 - EDIT: EDIT, GLO, FX, HOME, SEQ
 - GLO: GLO, FX, EDIT, HOME, SEQ
 - FX: FX, GLO, EDIT, HOME, SEL, SEQ
@@ -67,6 +68,11 @@ released. Joined chord tones that fall within the physical keybed remain
 illuminated while the root is held. The ordinary non-Fingerbot ARP remains a repeating held-note
 arpeggiator. The full Kordbot-style button grid remains future work.
 
+The HOME family contains six pages. Page 1 is the main Elk control page;
+pages 2–6 are the five Stagline pages. Press HOME repeatedly to cycle through
+the family. Stagline keeps its calibrated ensemble controls, while EDIT, GLO,
+FX, and SEQ remain directly reachable from every HOME-family page.
+
 Use short GLO to open the Foundation MIDI family. Page 1 is MIDI MANAGEMENT:
 SELECT adjusts tempo, K1 selects MIDI channel (OMNI or 1–16), K2 selects the
 ARP clock source, K3 selects the clock rate, and K4 selects the ARP pattern.
@@ -76,11 +82,11 @@ Library FX and Fingerbot families; HOME exits the active family.
 Use short FX to open the Foundation Library effects. FX cycles Rad Bone in
 slot 1 and Stereo Tremolo in slot 2; each page presents the controls supplied
 by its Foundation Library descriptor. Turn the SELECT encoder positive to
-activate the selected slot or negative to bypass it. Hold FX to open the five-page
-Stagline ensemble editor, which provides gain, phase, high and low modulation,
-and controls for the three stereo delay lines. Use the second GLO page to
-adjust the MAIN output trim. From any FX page, short GLO and SEQ jump to the
-corresponding short-press families.
+activate the selected slot or negative to bypass it. Use HOME to cycle through
+the five-page Stagline ensemble editor, which provides gain, phase, high and
+low modulation, and controls for the three stereo delay lines. Use the second
+GLO page to adjust the MAIN output trim. From any FX page, short GLO and SEQ
+jump to the corresponding short-press families.
 
 For stereo ensemble effects, use headphones or USB audio. The built-in FM-1
 speaker is mono. Start at a low listening volume.

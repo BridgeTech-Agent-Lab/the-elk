@@ -94,11 +94,11 @@ into the product, routed after Stagline and before MAIN in slot order. Their
 normal player-facing pages use the shared Foundation FX renderer through the
 product's Library metadata adapter.
 
-Stagline remains a product-owned synth feature. Its five-page editor is
-reached through the product's long-FX route, but it is not presented as a
-Foundation Library effect. Its custom pages use the Foundation page indicator,
-title, HOME EXIT placement, typography, and spacing conventions while
-retaining Stagline-specific controls.
+Stagline remains a product-owned synth feature. Its five-page editor is now
+pages 2–6 of The Elk's HOME family; it is not presented as a Foundation Library
+effect. Its custom pages use the Foundation page indicator, typography, and
+spacing conventions while retaining Stagline-specific controls. HOME cycles
+the six-page HOME family.
 
 ## Product-owned extensions
 

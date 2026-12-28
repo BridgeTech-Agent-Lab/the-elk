@@ -570,16 +570,17 @@ expect library_fx_enabled 1
 turn SELECT -1
 expect library_fx_enabled 0
 tap HOME
+# Stagline is now part of HOME; a long FX press has no separate entry route.
 press FX
-# The shared gesture router measures long presses in foreground frames.
 wait 1600
 release FX
-expect fx_page 1
-expect stagline_page 1
-expect fx_page_number 1
+expect fx_page 0
+# HOME cycles the six-page HOME family: The Elk plus five Stagline pages.
+tap HOME
+expect home_page_number 2
+expect home_page_count 6
+expect fx_page 0
 expect octave 0
-tap OCT-
-expect octave -1
 expect ensemble_gain 64
 turn K1 10
 expect ensemble_gain 74
@@ -587,8 +588,8 @@ turn K2 1
 expect ensemble_phase 1
 turn K2 -1
 expect ensemble_phase 0
-tap SEL
-expect fx_page_number 2
+tap HOME
+expect home_page_number 3
 tap OCT+
 expect octave 0
 expect ensemble_high_rate 10
@@ -603,8 +604,8 @@ expect ensemble_high_rate 15
 expect ensemble_high_level 39
 expect ensemble_low_rate 9
 expect ensemble_low_level 75
-tap SEL
-expect fx_page_number 3
+tap HOME
+expect home_page_number 4
 expect ensemble_line1_level 64
 expect ensemble_line1_pan 7
 expect ensemble_line1_eq 0
@@ -614,8 +615,8 @@ turn K3 1
 expect ensemble_line1_level 54
 expect ensemble_line1_pan 27
 expect ensemble_line1_eq 1
-tap SEL
-expect fx_page_number 4
+tap HOME
+expect home_page_number 5
 expect ensemble_line2_level 97
 expect ensemble_line2_pan 64
 expect ensemble_line2_eq 0
@@ -625,8 +626,8 @@ turn K3 1
 expect ensemble_line2_level 85
 expect ensemble_line2_pan 79
 expect ensemble_line2_eq 1
-tap SEL
-expect fx_page_number 5
+tap HOME
+expect home_page_number 6
 expect ensemble_line3_level 86
 expect ensemble_line3_pan 121
 expect ensemble_line3_eq 0
@@ -636,9 +637,8 @@ turn K3 1
 expect ensemble_line3_level 72
 expect ensemble_line3_pan 101
 expect ensemble_line3_eq 1
-tap SEL
-expect fx_page_number 1
 tap HOME
+expect home_page_number 1
 wait 10
 expect fx_page 0
 # Return to the central playable range before the physical-key audio checks.
