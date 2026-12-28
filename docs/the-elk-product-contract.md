@@ -161,6 +161,8 @@ The player-facing interface should be immediate and Streichfett-inspired:
 
 - HOME page with Strings level, Solo/Bass level, Tone, and a simple MIDI
   keybed display;
+- short EDIT opens the one-page Foundation EDIT family with the same active
+  Strings, Bass/Perc, Tone, and Decay controls as HOME; HOME exits the page;
 - short FX opens the Foundation Library FX family; FX cycles Rad Bone and
   Stereo Tremolo, with each page using the Foundation Library descriptor's
   controls;

@@ -33,7 +33,13 @@ On the HOME page:
 - K1 controls Strings level.
 - K2 controls Solo/Bass level.
 - K3 controls Tone.
+- K4 controls the shared Decay release.
 - OCT− and OCT+ shift the playing range.
+
+Short EDIT opens the one-page Foundation EDIT family. It provides the same
+four active controls as HOME: K1 Strings, K2 Bass/Perc, K3 Tone, and K4
+Decay. HOME exits EDIT. Hold EDIT on HOME to open Credits. Press HOME to
+leave Credits or any other utility page.
 
 Press ARP to toggle the Foundation arpeggiator. While it is on, held notes
 are routed through the existing bass/string voice split and repeated at the
@@ -65,9 +71,6 @@ Stagline ensemble editor, which provides gain, phase, high and low modulation,
 and controls for the three stereo delay lines. Use the second GLO page to
 adjust the MAIN output trim. From any FX page, short GLO and SEQ jump to the
 corresponding short-press families.
-
-Hold EDIT on the HOME page to open Credits. Press HOME to leave Credits or
-any other utility page.
 
 For stereo ensemble effects, use headphones or USB audio. The built-in FM-1
 speaker is mono. Start at a low listening volume.

@@ -32,6 +32,8 @@ The Elk currently adopts the generated Foundation starter services:
 - shared Foundation MAIN OUTPUT renderer for the second GLO page;
 - shared Foundation SEQ family renderer for the one-page Fingerbot status
   screen;
+- shared Foundation EDIT family renderer for the one-page player control
+  editor; The Elk supplies its Strings, Bass/Perc, Tone, and Decay values;
 - shared Foundation normal-FX renderer for Rad Bone and Stereo Tremolo. The
   product adapts the Foundation Library metadata at this boundary so the
   shared renderer owns the normal Library-FX layout;

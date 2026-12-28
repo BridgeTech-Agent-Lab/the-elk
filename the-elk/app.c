@@ -44,6 +44,7 @@ static uint8_t starter_output_clip;
 static uint8_t starter_boot_sampled;
 static uint8_t starter_dev;
 static uint8_t starter_credits;
+static uint8_t starter_edit;
 static uint8_t starter_glo;
 static uint8_t starter_glo_page;
 static uint8_t starter_midi_channel_slot;
@@ -1212,13 +1213,23 @@ static void starter_drain_encoders(void)
             } else if (role == EN_K3) {
                 starter_ensemble_line3_eq = delta > 0 ? 1u : 0u;
             }
+        } else if (starter_edit && role >= EN_K1 && role <= EN_K4 && delta) {
+            uint32_t control = (uint32_t)(role - EN_K1);
+            int32_t value = (int32_t)starter_controls[control] + delta;
+            if (value < 0)
+                value = 0;
+            if (value > 127)
+                value = 127;
+            starter_controls[control] = (uint8_t)value;
         } else if (role == EN_SELECT && delta && !starter_dev
                    && !starter_credits && !starter_howlin_active
-                   && !starter_glo && !starter_fx && !starter_stagline) {
+                   && !starter_edit && !starter_glo && !starter_fx
+                   && !starter_stagline) {
             starter_fingerbot_set_enabled(delta > 0 ? 1u : 0u);
         } else if (role >= EN_K1 && role <= EN_K4 &&
                    !starter_dev && !starter_credits && !starter_glo
-                   && !starter_fx && !starter_stagline && delta) {
+                   && !starter_edit && !starter_fx && !starter_stagline
+                   && delta) {
             uint32_t control = (uint32_t)(role - EN_K1);
             int32_t value = (int32_t)starter_controls[control] + delta;
             if (value < 0)
@@ -1339,6 +1350,7 @@ static void starter_draw(void)
     uint32_t signature = 2166136261u;
     signature = fm_display_signature_mix(signature, starter_dev);
     signature = fm_display_signature_mix(signature, starter_credits);
+    signature = fm_display_signature_mix(signature, starter_edit);
     signature = fm_display_signature_mix(signature, starter_glo);
     signature = fm_display_signature_mix(signature, starter_glo_page);
     signature = fm_display_signature_mix(signature, starter_midi_channel_slot);
@@ -1506,6 +1518,30 @@ static void starter_draw(void)
             page, pages
         };
         fm_standard_render_dev(&elk_render_ops, &model);
+        return;
+    }
+
+    if (starter_edit) {
+        char strings[12];
+        char bass[12];
+        char tone[12];
+        char decay[12];
+        const FmStandardFamilyRenderModel model = {
+            "STRING MACHINE",
+            "ACTIVE CONTROLS",
+            {"STRINGS", "BASS/PERC", "TONE", "DECAY"},
+            {strings, bass, tone, decay},
+            "K1-K4 EDIT PARAMETERS",
+            "HOME: EXIT EDIT",
+            0,
+            0
+        };
+
+        starter_int_text(starter_controls[0], strings);
+        starter_int_text(starter_controls[1], bass);
+        starter_int_text(starter_controls[2], tone);
+        starter_int_text(starter_controls[3], decay);
+        fm_standard_render_edit(&elk_render_ops, &model);
         return;
     }
 
@@ -1870,6 +1906,8 @@ static void starter_update_lights(void)
     else if (starter_dev)
         bright_buttons |= (1u << B_EDIT) | (1u << B_HOME)
             | (1u << B_SEL);
+    else if (starter_edit)
+        bright_buttons |= (1u << B_EDIT) | (1u << B_HOME);
     else if (starter_seq)
         bright_buttons |= (1u << B_SEQ) | (1u << B_HOME);
     else if (starter_glo)
@@ -1957,6 +1995,7 @@ void app_init(void)
     starter_boot_sampled = 0u;
     starter_dev = 0u;
     starter_credits = 0u;
+    starter_edit = 0u;
     starter_glo = 0u;
     starter_glo_page = 0u;
     starter_midi_channel_slot = 0u;
@@ -2176,6 +2215,23 @@ void app_frame(void)
             fm_dev_next_page(&starter_dev_state);
         else
             starter_update_octave(events.pressed);
+    } else if (starter_edit) {
+        starter_update_octave(events.pressed);
+        if (events.short_press & (1u << B_HOME))
+            starter_edit = 0u;
+        else if (events.short_press & (1u << B_GLO)) {
+            starter_edit = 0u;
+            starter_glo = 1u;
+            starter_glo_page = 0u;
+        } else if (events.short_press & (1u << B_SEQ)) {
+            starter_edit = 0u;
+            starter_seq = 1u;
+        } else if (events.short_press & (1u << B_FX)) {
+            starter_edit = 0u;
+            starter_fx = 1u;
+            starter_fx_page = 0u;
+            fm_library_fx_select(&library_fx, starter_fx_page);
+        }
     } else if (starter_seq) {
         starter_update_octave(events.pressed);
         if (events.short_press & (1u << B_HOME))
@@ -2258,6 +2314,8 @@ void app_frame(void)
         /* LFO is reserved for the hidden Easter egg on the root page. */
     } else if (events.long_press & (1u << B_EDIT)) {
         starter_credits = 1u;
+    } else if (events.short_press & (1u << B_EDIT)) {
+        starter_edit = 1u;
     } else {
         starter_update_octave(events.pressed);
     }
@@ -2400,6 +2458,34 @@ int app_expect(const char *what, int *got)
     }
     if (!__builtin_strcmp(what, "seq_led")) {
         *got = (starter_leds.bright_buttons & (1u << B_SEQ)) != 0u;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "edit_page")) {
+        *got = starter_edit;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "edit_page_number")) {
+        *got = starter_edit ? 1 : 0;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "edit_page_count")) {
+        *got = starter_edit ? 1 : 0;
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "edit_strings_level")) {
+        *got = starter_controls[0];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "edit_bass_level")) {
+        *got = starter_controls[1];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "edit_tone")) {
+        *got = starter_controls[2];
+        return 1;
+    }
+    if (!__builtin_strcmp(what, "edit_decay")) {
+        *got = starter_controls[3];
         return 1;
     }
     if (!__builtin_strcmp(what, "seq_page")) {

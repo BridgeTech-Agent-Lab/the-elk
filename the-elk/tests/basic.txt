@@ -96,6 +96,40 @@ wait 10
 expect credits_page 0
 expect credits_home_led 0
 
+# Short EDIT opens the Foundation EDIT family. It edits the same four
+# customer-facing controls as HOME; long EDIT remains reserved for Credits.
+tap EDIT
+wait 10
+expect edit_page 1
+expect edit_page_number 1
+expect edit_page_count 1
+expect edit_strings_level 127
+expect edit_bass_level 48
+expect edit_tone 64
+expect edit_decay 32
+turn K1 -10
+turn K2 10
+turn K3 10
+turn K4 10
+expect edit_strings_level 117
+expect edit_bass_level 58
+expect edit_tone 74
+expect edit_decay 42
+expect strings_level 117
+expect solo_level 58
+expect tone 74
+expect decay 42
+turn K1 10
+turn K2 -10
+turn K3 -10
+turn K4 -10
+expect edit_strings_level 127
+expect edit_bass_level 48
+expect edit_tone 64
+expect edit_decay 32
+tap HOME
+expect edit_page 0
+
 # LFO is the hidden Howlin' Elk Easter-egg entry. HOME exits the animation.
 press LFO
 wait 3000
