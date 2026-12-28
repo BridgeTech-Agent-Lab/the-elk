@@ -114,13 +114,13 @@ slot 2. Both slots have passed native and hardware/audio checks, including the
 Rad Bone callback-load correction that changed the adapter from per-sample
 processing to full audio blocks.
 
-The v1.0.0 validation record is:
+The v1.0.0 release validation record is:
 
 1. formal post-fix target measurement and resource validation completed;
 2. Laboratory calibration completed for stereo behavior, output headroom, and
    full-wet operation; and
 3. public controls and internal calibration/trimpot behavior frozen for the
-   release candidate.
+   release baseline.
 
 The model should pursue behavioral character—regeneration, sweep shape,
 phase movement, and musical harshness limits—without copying a proprietary

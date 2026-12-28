@@ -143,8 +143,10 @@ The actual runtime count can be lower after octave expansion, range clamping,
 and duplicate removal. The 21-note seven-tone endpoint is the Fingerbot
 stress case. The Elk now caps the target at 20 notes to match its 20-voice
 string engine; the separate Bass/Perc layer remains monophonic. The capped
-Spread 16 endpoint is asserted by the host contract and awaits hardware
-validation.
+Spread 16 endpoint is asserted by the host contract and has passed the native
+and hardware validation path. The HOME keybed graphic follows the selected
+octave and shows only active Fingerbot notes, including notes joined by
+Fingerbot ARP, within its visible F-to-G range.
 
 ## Current Fingerbot MVP
 
@@ -158,7 +160,8 @@ validation.
 - Releasing the root releases the generated chord.
 - When Fingerbot ARP is enabled, selected chord notes join one at a time in
   the selected ARP pattern, remain held after joining, and release together
-  with the root; joined notes within the physical keybed remain illuminated.
+  with the root; joined notes within the selected physical keybed octave
+  remain illuminated.
 - The existing Foundation ARP receives the generated chord notes, rather than
   Fingerbot creating a second unrelated arpeggiator. In Fingerbot ARP mode,
   each selected chord note is introduced once according to the active ARP

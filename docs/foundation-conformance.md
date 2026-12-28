@@ -106,11 +106,13 @@ are Stagline. There is no separate Stagline family or long-press entry route.
 The active product-owned string voice, fixed C3 split, MAIN trim, and Stagline
 Ensemble are documented in
 [`the-elk-product-contract.md`](the-elk-product-contract.md). The v1.0.0
-release candidate activates the 20-voice milestone, the complete five-page
+public release activates the 20-voice milestone, the complete five-page
 Stagline interface, the generated product artwork, two Foundation Library FX
 slots, and the completed Fingerbot MVP. Rad Bone's route
 and the Stereo Tremolo slot have passed native and hardware/audio validation,
 including the block-processing correction for Rad Bone's deliberate
 callback-load stress case. No unresolved Foundation-conformance blocker
-remains for this release. Presets and the physical Fingerbot button grid are
-future product work.
+remains for this release. The root HOME keybed graphic follows the selected
+octave and shows active Fingerbot notes, including notes joined by Fingerbot
+ARP, only within the visible 27-key F-to-G range. Preset storage and the
+physical Fingerbot button grid remain future product work.

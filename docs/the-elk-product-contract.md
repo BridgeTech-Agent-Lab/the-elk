@@ -7,8 +7,9 @@ and Elkorus-inspired Ensemble described below. The first player-facing
 calibration pass is complete. Rad Bone is integrated as the first reusable
 Foundation Library effect in The Elk, while Stagline remains a product-owned
 feature family. The proven route, including Stereo Tremolo as the second
-reusable Library slot, is hardware-tested. The v1.0.0 release candidate is
-functionally complete; presets and the physical Fingerbot button grid remain
+reusable Library slot, is hardware-tested. The v1.0.0 public release is
+functionally complete. The current main branch contains subsequent interface
+maintenance; preset storage and the physical Fingerbot button grid remain
 future work.
 
 ## Product identity
@@ -46,9 +47,10 @@ product from any of those manufacturers.
   number and name from the keybed or MIDI input.
 - K3 TONE interpolates the string-bank balance from Core/Warm emphasis through
   the centered blend to Shimmer emphasis while preserving total bank level.
-- The HOME page uses SELECT for Fingerbot on/off, K1 for Rad Bone phaser
-  bypass/active, K2 for Stereo Tremolo bypass/active, K3 for the shared
-  DECAY control, and K4 for the Foundation ARP pattern. DECAY is a 0–127
+- The HOME page uses SELECT for Fingerbot on/off, PRESETS for the Fingerbot
+  chord, ALGORITHM for Fingerbot Spread, K1 for Rad Bone phaser bypass/active,
+  K2 for Stereo Tremolo bypass/active, K3 for the shared DECAY control, and K4
+  for the Foundation ARP pattern. DECAY is a 0–127
   release control: strings range from approximately 250 ms to 6 seconds,
   while Bass/Perc remains bounded to approximately 25–350 ms. The one-page
   EDIT family retains K1 Strings, K2 Bass/Perc, K3 Tone, and K4 Decay as its
@@ -70,7 +72,9 @@ product from any of those manufacturers.
 
 The supported MIDI note range and the number of simultaneously sounding notes
 are separate contracts. The FM-1's 27 physical keys do not limit external MIDI
-to the same range.
+to the same range. The root HOME keybed graphic follows the selected octave
+and shows active Fingerbot notes, including notes joined by Fingerbot ARP, only
+when they fall within that visible 27-key F-to-G window.
 
 ## Signature effect
 
@@ -154,14 +158,14 @@ The current implementation:
 
 The route has passed native and hardware/audio checks, including the Rad Bone
 callback-load correction under the deliberate diagnostic stress test. The
-release candidate has no unresolved audio, resource, or hardware blocker.
+v1.0.0 release has no unresolved audio, resource, or hardware blocker.
 
 ## Interface direction
 
 The player-facing interface should be immediate and Streichfett-inspired:
 
 - HOME page with direct Fingerbot, Library-effect, Decay, and ARP controls,
-  plus a simple MIDI keybed display;
+  plus a 27-key F-to-G display that follows the selected octave;
 - short EDIT opens the one-page Foundation EDIT family with the active voice
   controls Strings, Bass/Perc, Tone, and Decay; HOME exits the page;
   EDIT, GLO, and FX remain directly reachable peers with illuminated entry
@@ -180,7 +184,7 @@ The player-facing interface should be immediate and Streichfett-inspired:
   calibration remains product-development work;
 - Credits access by holding EDIT on HOME, with HOME as the exit;
 - OCT−/OCT+ remain available while the FX family is open;
-- presets later, after the voice and Ensemble behavior are stable.
+- preset storage later, after the voice and Ensemble behavior are stable.
 
 The final short-press navigation and LED contract is:
 
@@ -209,7 +213,7 @@ reusable Library effects only.
 
 ## Release evidence
 
-The v1.0.0 release candidate has host and hardware evidence covering:
+The v1.0.0 public release was backed by host and hardware evidence covering:
 
 1. held-note count at the selected 20-note target;
 2. note-on/off, retrigger, split, and Bass/Perc priority behavior;
@@ -256,8 +260,9 @@ bypassable Foundation Library slots, and the adapter now processes Library
 effects in full audio blocks rather than once per sample. Fingerbot is
 available from SEQ as a monophonic 32-chord selector and can feed the
 Foundation ARP with stacking note accumulation and held-note LEDs. This is
-the v1.0.0 release candidate; presets and the physical button grid remain
-future work.
+the v1.0.0 public release baseline; current main contains interface
+maintenance after that release. Preset storage and the physical button grid
+remain future work.
 
 GLO is a two-page Foundation family: MIDI MANAGEMENT is page 1 and MAIN
 OUTPUT is page 2. MIDI MANAGEMENT exposes the Foundation ARP controls for
@@ -291,17 +296,17 @@ selector:
   Foundation ARP. Fingerbot ARP introduces each selected note once according
   to the active ARP pattern, holds every note that has joined, and releases
   the complete generated chord when the root key is released; joined notes
-  within the physical keybed remain illuminated; ordinary non-Fingerbot ARP
-  remains repeating.
+  within the selected physical keybed octave remain illuminated; ordinary
+  non-Fingerbot ARP remains repeating.
 
 The current step implements the 1–16 spread domain with K2/SPREAD editing;
+the root HOME PRESETS encoder provides the same chord selection silently, and
 the physical button grid remains future work. The selected chord is changed
-by the existing K1/CHORD control.
+by the existing K1/CHORD control on SEQ.
 The remaining Fingerbot direction is:
 
-- PRESETS and K4 address a matrix/Etch-a-Sketch-style selector for 32 chord
-  types, including major, mMaj7, and three-tone-plus-ninth families;
-- the physical 6×6 button grid can be evaluated as a future selector; and
+- The physical 6×6 button grid can be evaluated as a selector for the 32 chord
+  types, including major, mMaj7, and three-tone-plus-ninth families; and
 - the current stacking chord arpeggiator can be refined only if later testing
   identifies a musical need.
 

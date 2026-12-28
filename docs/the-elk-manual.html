@@ -84,6 +84,8 @@
           <tr><td>ARP</td><td>Toggles the Foundation arpeggiator.</td></tr>
           <tr><td>OCT− / OCT+</td><td>Moves the playable range down or up.</td></tr>
           <tr><td>SELECT</td><td>Toggles Fingerbot from the root HOME page or the Fingerbot page. On other pages it performs the control shown on screen.</td></tr>
+          <tr><td>PRESETS</td><td>Selects the Fingerbot chord from the root HOME page.</td></tr>
+          <tr><td>ALGORITHM</td><td>Selects Fingerbot Spread from the root HOME page.</td></tr>
           <tr><td>K1–K4</td><td>Adjust the active page's four displayed controls.</td></tr>
         </tbody>
       </table>
@@ -114,11 +116,17 @@
           <tr><td>K2</td><td>Bypass or activate Stereo Tremolo.</td></tr>
           <tr><td>K3</td><td>Set the shared Decay release. Higher values lengthen the string release and modestly lengthen Bass/Perc.</td></tr>
           <tr><td>K4</td><td>Select the ARP pattern: UP, DOWN, P-P, or RANDOM.</td></tr>
+          <tr><td>PRESETS</td><td>Select the Fingerbot chord.</td></tr>
+          <tr><td>ALGORITHM</td><td>Select Fingerbot Spread from 1–16.</td></tr>
         </tbody>
       </table>
       <p>
         The root page also shows the current Fingerbot toggle instruction and
-        the active or bypassed state of the two Library effects.
+        the active or bypassed state of the two Library effects. Its 27-key
+        graphic follows the selected octave: active Fingerbot notes, including
+        notes joined by Fingerbot ARP, inside that F-to-G range are shown,
+        while notes outside the range are omitted from the graphic but remain
+        audible.
       </p>
 
       <h3>Pages 2–6/6 · Stagline ensemble</h3>
@@ -207,8 +215,8 @@
         When Fingerbot is active, the selected chord notes join the arpeggio
         one at a time. Each note remains held as later chord notes join, and
         the complete generated chord releases when the root key is released.
-        Notes that fall within the physical keybed remain illuminated while
-        they are held.
+        Notes that fall within the selected physical keybed octave remain
+        illuminated while they are held.
       </p>
       <p>
         The GLO MIDI Management page provides tempo, MIDI channel, clock
