@@ -99,6 +99,15 @@ jobs:
               raise SystemExit("unresolved ${version} placeholder in install.html")
           Path("site/install.html").write_text(install)
 
+          manual_source = Path("docs") / f"{slug}-manual.html"
+          if not manual_source.is_file():
+              raise SystemExit(f"missing product manual: {manual_source}")
+          manual = manual_source.read_text()
+          manual = manual.replace("${version}", version)
+          if "${version}" in manual:
+              raise SystemExit("unresolved ${version} placeholder in manual")
+          Path(f"site/{slug}-manual.html").write_text(manual)
+
           clean_version = version.split("-", 1)[0]
           import sys
           sys.path.insert(0, str(Path("tools").resolve()))
@@ -152,6 +161,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s site/install.html
+          test -s "site/${PRODUCT_SLUG}-manual.html"
           test -s "site/web/${PRODUCT_SLUG}-installer.js"
           release_version="${RELEASE_TAG#${PRODUCT_SLUG}-v}"
           versioned_package="${PRODUCT_SLUG}-${release_version}.fwsc"
@@ -171,6 +181,7 @@ jobs:
           grep -Fq "const RELEASE_VERSION = \"${RELEASE_TAG#${PRODUCT_SLUG}-v}\";" \
             "site/web/${PRODUCT_SLUG}-installer.js"
           ! grep -Fq '${version}' site/install.html
+          ! grep -Fq '${version}' "site/${PRODUCT_SLUG}-manual.html"
           ! grep -Fq '${version}' "site/web/${PRODUCT_SLUG}-installer.js"
           (cd site && sha256sum -c SHA256SUMS)
 
