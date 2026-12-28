@@ -783,9 +783,13 @@ static uint32_t starter_fingerbot_home_keys(void)
         if (!(active_mask & (1u << index)))
             continue;
         key = ((int)starter_fingerbot_notes[index] - THE_ELK_NOTE_MIN) % 12;
-        for (uint32_t display_key = (uint32_t)key;
-             display_key < NKEYS; display_key += 12u)
-            keys |= 1u << display_key;
+        {
+            /* The HOME graphic ignores octave, so use one central visual
+             * position for each active pitch class. */
+            uint32_t display_key = (uint32_t)key + 12u;
+            if (display_key < NKEYS)
+                keys |= 1u << display_key;
+        }
     }
     return keys;
 }
