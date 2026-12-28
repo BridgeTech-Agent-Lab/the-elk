@@ -1,15 +1,15 @@
 # The Elk product contract
 
 This is the working product contract for The Elk. The original bootstrap
-candidate contained safe silence only. The current development candidate adds
+candidate contained safe silence only. The current product adds
 the fixed-point string voice, Bass/Perc layer, MAIN trim, player-facing page,
 and Elkorus-inspired Ensemble described below. The first player-facing
 calibration pass is complete. Rad Bone is integrated as the first reusable
 Foundation Library effect in The Elk, while Stagline remains a product-owned
 feature family. The proven route, including Stereo Tremolo as the second
-reusable Library slot, is hardware-tested. Target performance measurement,
-presets, final resource/release validation, and release preparation remain
-open.
+reusable Library slot, is hardware-tested. The v1.0.0 release candidate is
+functionally complete; presets and the physical Fingerbot button grid remain
+future work.
 
 ## Product identity
 
@@ -154,9 +154,8 @@ The current implementation:
    internal trimpot, FX returns to the normal page, and HOME exits the family.
 
 The route has passed native and hardware/audio checks, including the Rad Bone
-callback-load correction under the deliberate diagnostic stress test. Formal
-target measurement, resource/release validation, and final confirmation of
-Rad Bone's mono-source voicing remain before release-ready status.
+callback-load correction under the deliberate diagnostic stress test. The
+release candidate has no unresolved audio, resource, or hardware blocker.
 
 ## Interface direction
 
@@ -183,9 +182,19 @@ The player-facing interface should be immediate and Streichfett-inspired:
 - OCT−/OCT+ remain available while the FX family is open;
 - presets later, after the voice and Ensemble behavior are stable.
 
-## Validation gates
+The final short-press navigation and LED contract is:
 
-Before a public release, host and hardware evidence must cover:
+| Page | Illuminated navigation buttons |
+|---|---|
+| HOME | EDIT, GLO, FX, SEQ |
+| EDIT | EDIT, GLO, FX, HOME, SEQ |
+| GLO | GLO, FX, EDIT, HOME, SEQ |
+| FX | FX, GLO, EDIT, HOME, SEL, SEQ |
+| SEQ/Fingerbot | SEQ, FX, EDIT, HOME, GLO |
+
+## Release evidence
+
+The v1.0.0 release candidate has host and hardware evidence covering:
 
 1. held-note count at the selected 49-note target;
 2. note-on/off, retrigger, split, and Bass/Perc priority behavior;
@@ -231,9 +240,9 @@ Bone and Stereo Tremolo are integrated as the two
 bypassable Foundation Library slots, and the adapter now processes Library
 effects in full audio blocks rather than once per sample. Fingerbot is
 available from SEQ as a monophonic 32-chord selector and can feed the
-Foundation ARP with stacking note accumulation and held-note LEDs. Formal
-target measurement when required, resource validation, presets if added, and
-release preparation remain open.
+Foundation ARP with stacking note accumulation and held-note LEDs. This is
+the v1.0.0 release candidate; presets and the physical button grid remain
+future work.
 
 GLO is a two-page Foundation family: MIDI MANAGEMENT is page 1 and MAIN
 OUTPUT is page 2. MIDI MANAGEMENT exposes the Foundation ARP controls for

@@ -43,8 +43,13 @@ Short EDIT opens the one-page Foundation EDIT family. It provides the same
 four active voice controls formerly presented on HOME: K1 Strings, K2
 Bass/Perc, K3 Tone, and K4 Decay. HOME exits EDIT. Hold EDIT on HOME to open
 Credits. Press HOME to leave Credits or any other utility page. EDIT, GLO,
-and FX are peer entry pages: each exposes the other two through its
-illuminated short-press buttons.
+FX, and SEQ are peer entry pages. Their illuminated short-press navigation is:
+
+- HOME: EDIT, GLO, FX, SEQ
+- EDIT: EDIT, GLO, FX, HOME, SEQ
+- GLO: GLO, FX, EDIT, HOME, SEQ
+- FX: FX, GLO, EDIT, HOME, SEL, SEQ
+- SEQ/Fingerbot: SEQ, FX, EDIT, HOME, GLO
 
 Press ARP to toggle the Foundation arpeggiator. While it is on, held notes
 are routed through the existing bass/string voice split and repeated at the
@@ -80,12 +85,11 @@ corresponding short-press families.
 For stereo ensemble effects, use headphones or USB audio. The built-in FM-1
 speaker is mono. Start at a low listening volume.
 
-Version 0.2.0 established the validated instrument baseline. The current
-development line adds the completed Fingerbot MVP. Rad Bone and Stereo
-Tremolo have passed native and hardware checks, including Rad Bone's
-callback-load correction. Target performance measurement when required,
-presets if added, and final resource/release validation remain open before the
-next release.
+The v1.0.0 release candidate includes the validated string-machine voices,
+Stagline ensemble, Rad Bone and Stereo Tremolo Library effects, Foundation
+ARP, and the completed Fingerbot MVP. Native and hardware checks passed,
+including Rad Bone's callback-load correction and the final family-navigation
+contract. The physical Fingerbot button grid and presets remain future work.
 
 The Elk is an original instrument inspired by classic string machines. It is
 not an exact circuit clone.

@@ -104,11 +104,12 @@ retaining Stagline-specific controls.
 
 The active product-owned string voice, fixed C3 split, MAIN trim, and Stagline
 Ensemble are documented in
-[`the-elk-product-contract.md`](the-elk-product-contract.md). The current
-development candidate activates the 49-voice milestone, the complete first
-five-page Stagline interface, the generated product artwork, and two
-Foundation Library FX slots. Rad Bone's route and the Stereo Tremolo slot have
-passed native and hardware/audio validation, including the block-processing
-correction for Rad Bone's deliberate callback-load stress case. Remaining work
-is formal target measurement when required, presets if added to this product,
-final resource/release validation, and release preparation.
+[`the-elk-product-contract.md`](the-elk-product-contract.md). The v1.0.0
+release candidate activates the 49-voice milestone, the complete five-page
+Stagline interface, the generated product artwork, two Foundation Library FX
+slots, and the completed Fingerbot MVP. Rad Bone's route
+and the Stereo Tremolo slot have passed native and hardware/audio validation,
+including the block-processing correction for Rad Bone's deliberate
+callback-load stress case. No unresolved Foundation-conformance blocker
+remains for this release. Presets and the physical Fingerbot button grid are
+future product work.
