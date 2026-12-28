@@ -98,7 +98,7 @@ static FmEncoderAcceleration starter_encoder_acceleration[NE];
 
 enum {
     THE_ELK_FINGERBOT_CHORD_COUNT = 32u,
-    THE_ELK_FINGERBOT_MAX_NOTES = 22u,
+    THE_ELK_FINGERBOT_MAX_NOTES = FM_STRING_VOICE_COUNT,
     THE_ELK_FINGERBOT_SPREAD_MIN = 1u,
     THE_ELK_FINGERBOT_SPREAD_MAX = 16u
 };
@@ -150,6 +150,7 @@ static void starter_fingerbot_set_enabled(uint8_t enabled);
 static uint8_t starter_fingerbot_target_count(
     const StarterFingerbotChord *chord)
 {
+    uint32_t target_count;
     uint32_t spread;
 
     if (!chord)
@@ -157,8 +158,11 @@ static uint8_t starter_fingerbot_target_count(
     spread = starter_fingerbot_spread > THE_ELK_FINGERBOT_SPREAD_MIN
         ? (uint32_t)(starter_fingerbot_spread
                      - THE_ELK_FINGERBOT_SPREAD_MIN) : 0u;
-    return (uint8_t)(chord->note_count
-        + (spread * 2u * chord->note_count) / 15u);
+    target_count = chord->note_count
+        + (spread * 2u * chord->note_count) / 15u;
+    if (target_count > THE_ELK_FINGERBOT_MAX_NOTES)
+        target_count = THE_ELK_FINGERBOT_MAX_NOTES;
+    return (uint8_t)target_count;
 }
 
 static void elk_render_begin(void *context)

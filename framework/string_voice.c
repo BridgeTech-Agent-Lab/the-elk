@@ -9,11 +9,7 @@
 static const uint16_t voice_mix_gain_q15[FM_STRING_VOICE_COUNT + 1u] = {
     0u, 32768u, 23170u, 18919u, 16384u, 14654u, 13377u, 12385u,
     11585u, 10923u, 10362u, 9880u, 9459u, 9088u, 8758u, 8461u,
-    8192u, 7947u, 7723u, 7517u, 7327u, 7151u, 6986u, 6833u,
-    6689u, 6554u, 6426u, 6306u, 6193u, 6085u, 5983u, 5885u,
-    5793u, 5704u, 5620u, 5539u, 5461u, 5387u, 5316u, 5247u,
-    5181u, 5118u, 5056u, 4997u, 4940u, 4885u, 4831u, 4780u,
-    4730u, 4681u
+    8192u
 };
 
 /* The player-facing DECAY control is a release time. Keep the mapping

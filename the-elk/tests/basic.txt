@@ -433,6 +433,11 @@ expect fingerbot_spread 16
 expect fingerbot_target_count 9
 # At C4, the third octave folds into duplicate C2–G6 notes.
 expect fingerbot_chord_count 6
+turn K1 7
+expect fingerbot_chord 7
+expect fingerbot_target_count 16
+turn K1 -7
+expect fingerbot_chord 0
 turn K2 -15
 expect fingerbot_spread 1
 expect fingerbot_target_count 3
@@ -645,7 +650,8 @@ expect fx_page 0
 # Return to the central playable range before the physical-key audio checks.
 expect octave 0
 
-# First audio milestone: one keybed note, release, and a full 49-note hold.
+# First audio milestone: one keybed note, release, and the normal held-note
+# voice-count checks.
 master 4096
 key w0 down
 wait 100
