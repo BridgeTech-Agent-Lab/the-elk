@@ -1898,35 +1898,30 @@ static void starter_draw(void)
                        arp_type_names[starter_arpeggiator.type],
                        FM_RENDER_VALUE);
         {
-            static const uint8_t white_pitch_classes[7] = {0u, 2u, 4u, 5u,
-                                                            7u, 9u, 11u};
-            static const uint8_t black_after_white[5] = {0u, 1u, 3u, 4u,
-                                                         5u};
-            static const uint8_t black_pitch_classes[5] = {1u, 3u, 6u, 8u,
-                                                            10u};
+            static const uint8_t white_keys[16] = PLAT_WHITE_KEYS;
+            static const uint8_t black_keys[11] = PLAT_BLACK_KEYS;
+            static const uint8_t black_after_white[11] = {
+                1u, 2u, 3u, 5u, 6u, 8u, 9u, 10u, 12u, 13u, 15u
+            };
             const int32_t key_x = 16;
             const int32_t key_y = 184;
-            const int32_t key_w = 9;
+            const int32_t key_w = 13;
             const int32_t key_h = 32;
-            for (uint32_t octave = 0u; octave < 3u; ++octave) {
-                for (uint32_t white = 0u; white < 7u; ++white) {
-                    uint8_t note = (uint8_t)(36u + octave * 12u
-                                             + white_pitch_classes[white]);
-                    uint32_t color = fm_note_tracker_note_active(
-                        &starter_notes, note) ? C_HI : C_WHITE;
-                    cv_rect(key_x + (int32_t)(octave * 7u + white) * key_w,
-                            key_y, key_w - 1, key_h, color);
-                }
-                for (uint32_t black = 0u; black < 5u; ++black) {
-                    uint8_t note = (uint8_t)(36u + octave * 12u
-                                             + black_pitch_classes[black]);
-                    uint32_t color = fm_note_tracker_note_active(
-                        &starter_notes, note) ? C_HI : C_BLACK;
-                    cv_rect(key_x + (int32_t)(octave * 7u
-                                              + black_after_white[black])
-                                * key_w - 3,
-                            key_y, 6, 18, color);
-                }
+            const int32_t black_w = 8;
+            const uint32_t key_mask = starter_input.touch_keys;
+
+            for (uint32_t white = 0u; white < 16u; ++white) {
+                uint8_t key = white_keys[white];
+                uint32_t color = key_mask & (1u << key) ? C_HI : C_WHITE;
+                cv_rect(key_x + (int32_t)white * key_w, key_y,
+                        key_w - 1, key_h, color);
+            }
+            for (uint32_t black = 0u; black < 11u; ++black) {
+                uint8_t key = black_keys[black];
+                uint32_t color = key_mask & (1u << key) ? C_HI : C_BLACK;
+                cv_rect(key_x + (int32_t)black_after_white[black] * key_w
+                            - black_w / 2,
+                        key_y, black_w, 18, color);
             }
         }
         {
