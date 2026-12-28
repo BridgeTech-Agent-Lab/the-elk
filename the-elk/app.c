@@ -1865,22 +1865,36 @@ static void starter_draw(void)
             FM_LIBRARY_FX_SLOT_RAD_BONE].enabled ? "ACTIVE" : "BYPASS";
         const char *tremolo = library_fx.slots[
             FM_LIBRARY_FX_SLOT_TREMOLO].enabled ? "ACTIVE" : "BYPASS";
+        const StarterFingerbotChord *chord =
+            &starter_fingerbot_chords[starter_fingerbot_chord];
+        char spread[12];
+
+        starter_spread_text(spread);
 
         fm_render_text(&elk_render_ops, 8, 10,
                        "SELECT: TOGGLE FINGERBOT",
                        FM_RENDER_TITLE);
         fm_render_text(&elk_render_ops, 8, 42, APP_NAME, FM_RENDER_HEADING);
-        fm_render_text(&elk_render_ops, 8, 82, "PHASER", FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 100, phaser, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 88, 82, "TREMOLO",
+        fm_render_text(&elk_render_ops, 8, 82, "AUTO", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 8, 100,
+                       starter_fingerbot ? "ON" : "OFF", FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 68, 82, "PHASER",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 88, 100, tremolo, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 168, 82, "DECAY", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 68, 100, phaser, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 128, 82, "TREMOLO",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 128, 100, tremolo, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 188, 82, "DECAY", FM_RENDER_LABEL);
         starter_int_text(starter_controls[3], value);
-        fm_render_text(&elk_render_ops, 168, 100, value, FM_RENDER_VALUE);
-        fm_render_text(&elk_render_ops, 8, 130, "ARP TYPE",
+        fm_render_text(&elk_render_ops, 188, 100, value, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 8, 130, "CHORD",
                        FM_RENDER_LABEL);
-        fm_render_text(&elk_render_ops, 8, 148,
+        fm_render_text(&elk_render_ops, 8, 148, chord->label, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 88, 130, "SPREAD", FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 88, 148, spread, FM_RENDER_VALUE);
+        fm_render_text(&elk_render_ops, 168, 130, "DIRECTION",
+                       FM_RENDER_LABEL);
+        fm_render_text(&elk_render_ops, 168, 148,
                        arp_type_names[starter_arpeggiator.type],
                        FM_RENDER_VALUE);
         {
