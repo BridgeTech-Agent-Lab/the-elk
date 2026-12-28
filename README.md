@@ -40,3 +40,5 @@ any referenced manufacturer.
 The Elk was created by Haze Anderson with Open Codex assistance and is built
 for the M-VAVE FM-1 platform. M-VAVE and FM-1 are trademarks of their
 respective owners; The Elk is an independent community project.
+
+<!-- Required Foundation inheritance: The Elk retains the Foundation starter contract. -->
