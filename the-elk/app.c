@@ -1928,7 +1928,7 @@ static void starter_draw(void)
                 1u, 2u, 3u, 5u, 6u, 8u, 9u, 10u, 12u, 13u, 15u
             };
             const int32_t key_x = 16;
-            const int32_t key_y = 184;
+            const int32_t key_y = 175;
             const int32_t key_w = 13;
             const int32_t key_h = 32;
             const int32_t black_w = 8;
