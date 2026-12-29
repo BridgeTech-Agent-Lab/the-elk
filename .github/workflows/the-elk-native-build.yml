@@ -87,6 +87,8 @@ jobs:
             --product-dir "${PRODUCT_DIR}" \
             --workflow ".github/workflows/${PRODUCT_SLUG}-native-build.yml" \
             --require-complete
+          grep -Fq 'fm_standard_render_calibration' \
+            "${PRODUCT_DIR}/app.c"
           python3 tools/check_touch_contract.py \
             --header "${PRODUCT_DIR}/app.h" \
             --source "${PRODUCT_DIR}/app.c"
