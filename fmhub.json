@@ -4,6 +4,7 @@
   "author": "Haze Anderson",
   "kinds": ["synth"],
   "cheat": "https://www.hazeanderson.com/the-elk/the-elk-manual.html",
+  "play": "https://hazeanderson.com/the-elk/emu/",
   "image": "docs/card.png",
   "color": "#45B8C8",
   "sounds": "own: nature recordings from field mic",
